@@ -114,8 +114,9 @@ necessário à plataforma do espaço e ligando-a à persistência/ações reais 
   (`poster_url`), o card mostra só a capa; sem capa, a arte é
   **tipográfica e gerada** (paletas escuras, motivos de fundo, grão de
   filme, inicial gigante, nome palavra por linha). Tocar no card abre a
-  ficha, onde vivem plataformas, nota completa com link do IMDb e as
-  ações (marcar visto, post original, editar, remover).
+  ficha, onde vivem plataformas, nota completa com link do IMDb, os
+  **posts salvos que originaram o título** e as ações (marcar visto,
+  editar, remover).
 - **Receitas no mesmo tema escuro**, com acento dourado e tipografia
   serifada: título "Receitas", subtítulo com contagens, grade de cartões
   largos com arte tipográfica quente, contagem de ingredientes/passos e
@@ -127,9 +128,13 @@ necessário à plataforma do espaço e ligando-a à persistência/ações reais 
   "Vistos") e tipo ("Filmes e séries", "Só filmes", "Só séries"). Buscar ou
   filtrar troca a vitrine (hero + fileiras) pelo **modo grade**, com
   "Limpar filtros" e estado vazio próprio.
-- **Ficha de detalhes** de título e receita (arte larga, ações, remoção com
-  confirmação inline "Remover do dashboard?", Escape fecha; no desktop,
-  clique fora também). No **celular a ficha ocupa a tela toda**, sem bordas
+- **Ficha de detalhes** de título e receita (arte larga, ações, Escape
+  fecha; no desktop, clique fora também). **Remover** pede confirmação em
+  **modal próprio no padrão visual do app** — título "Remover do
+  dashboard?", nome do item, aviso de que o post continua nos salvos,
+  botões **Cancelar / Remover (vermelho)** — nunca `confirm()` nativo nem
+  texto solto na ficha. **Editar** título abre **modal próprio** no mesmo
+  padrão, com o formulário caprichado (nome, tipo, ano, trailer). No **celular a ficha ocupa a tela toda**, sem bordas
   nem margens de modal — modal menor que a tela não faz sentido no mobile;
   no desktop pode ser um painel amplo centralizado. O botão de fechar fica
   **fixo no canto superior esquerdo**, sempre visível durante a rolagem (o
@@ -149,13 +154,30 @@ necessário à plataforma do espaço e ligando-a à persistência/ações reais 
   como atalho no desktop. O gesto só captura o toque com a ficha no topo
   e o dedo descendo — a rolagem normal não é afetada. Uma dica discreta
   sobre a imagem indica o gesto. Vale para pôster de filme/série e foto
-  de receita, quando houver imagem.
+  de receita, quando houver imagem. **Expandida, a imagem fica
+  centralizada em largura total, sem deslocamento lateral nem overflow
+  horizontal** (largura travada em 100% e proporção 16/9 desligada
+  durante o arrasto/expansão — correção 1.5.1).
 - **Trailer na ficha** (filme/série): quando o título tem `trailer_url`
-  confirmado, a ficha mostra um **playerzinho 16/9** — fachada com botão
-  de play que carrega o **embed oficial** (YouTube/Vimeo) ao tocar;
+  confirmado, a ficha mostra o player em **largura total 16:9
+  responsivo** (fachada e iframe ocupam toda a largura da ficha, nada de
+  playerzinho) — fachada com botão de play que carrega o **embed
+  oficial** (YouTube/Vimeo) ao tocar, com **controles clicáveis**,
+  `allowfullscreen` + `playsinline` (e `fs=1&controls=1` no YouTube);
   URL oficial não incorporável vira **botão visual de player** que abre
-  o trailer em nova aba. Sempre há link de reserva "Abrir trailer em
+  o trailer em nova aba. Sempre há botão de reserva claro —
+  **"▶ Assistir no YouTube"** quando é YouTube (saída garantida se o
+  fullscreen do embed travar dentro do espaço), senão "Abrir trailer em
   nova aba". Sem `trailer_url`, nada de player (seção 3).
+- **Posts que eu salvei** (fontes): no lugar do antigo botão "Ver no
+  Instagram", a ficha tem — **abaixo do trailer** (receita: ao fim da
+  ficha) — a seção **"Posts que eu salvei"** listando **todos os
+  posts/reels salvos que originaram aquele título/receita** (podem ser
+  3, 4, 5 reels do mesmo filme): cada fonte é um item clicável com
+  **autor** e **descrição curta** quando conhecidos, abrindo o post no
+  Instagram. O modelo guarda a lista em **`fontes`** (`url` + `autor` +
+  `descricao`, deduplicada pelo link); sem lista, mostra a única fonte
+  conhecida (`post_origem_url`/`contaFonte`). **Nunca inventar fonte.**
 - **Botão voltar do aparelho (histórico interno)**: abrir categoria
   (área especial ou lista simples), menu de ferramentas, busca global
   ou ficha (filme ou receita) **empilha uma camada no histórico**
@@ -310,6 +332,12 @@ Fluxo de cada leva:
    pedido explícito da pessoa.
 6. Para posts de filmes/séries e de receitas, criar/atualizar o item
    correspondente no dashboard (seções 3 e 4), com enriquecimento de IMDb,
+   **agrupando por título/receita**: se outro post salvo já gerou ficha do
+   **mesmo filme/série ou da mesma receita**, **não duplicar a ficha** —
+   acrescentar o post à lista **`fontes`** da ficha existente (link +
+   autor + descrição curta quando conhecidos, sem repetir link já
+   presente), preservando marcações e enriquecimento. Vale para a
+   classificação pelo botão e para a tarefa diária.
    capa, **trailer oficial (`trailer_url`)** e onde assistir quando
    confirmados — título novo já nasce com `trailer_url` quando houver
    trailer oficial confirmado para ele; sem confirmação, fica nulo. Para posts das **categorias comuns**,

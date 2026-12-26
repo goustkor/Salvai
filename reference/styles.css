@@ -952,10 +952,17 @@ a.item-simples:hover .item-seta{color:var(--text)}
 .modal-fundo{z-index:88}
 
 /* Pôster/foto da ficha expansível: arrastar para baixo a partir do
-   topo expande até a imagem inteira, sem corte; tocar ou rolar volta. */
-.detalhe-hero.com-imagem{cursor:zoom-in;transition:height .38s ease}
+   topo expande até a imagem inteira, sem corte; tocar ou rolar volta.
+   Correção 1.5.1: a largura é travada em 100% e a proporção 16/9 é
+   desligada ao arrastar/expandir — sem isso, a altura inline combinada
+   com aspect-ratio fazia o navegador derivar uma largura maior que a
+   tela, deslocando a imagem para a direita com overflow horizontal. */
+.modal-fundo{overflow-x:hidden}
+.detalhe-hero.com-imagem{width:100%;max-width:100%;margin-inline:auto;overflow:hidden;cursor:zoom-in;transition:height .38s ease}
+.detalhe-hero.com-imagem img.fundo{left:0;right:0;margin-inline:auto;max-width:100%;object-position:center center}
+.detalhe-hero.com-imagem.expandido,.detalhe-hero.com-imagem.arrastando{aspect-ratio:auto}
 .detalhe-hero.com-imagem.expandido{cursor:zoom-out;background:#000}
-.detalhe-hero.com-imagem.expandido img.fundo{object-fit:contain}
+.detalhe-hero.com-imagem.expandido img.fundo{object-fit:contain;object-position:center center}
 .detalhe-hero.com-imagem.arrastando{transition:none}
 .detalhe-hero.com-imagem.sem-transicao{transition:none!important}
 .detalhe-hero .grao,.detalhe-hero .hero-inicial{transition:opacity .3s ease}
@@ -972,3 +979,34 @@ a.item-simples:hover .item-seta{color:var(--text)}
 .trailer-iframe{display:block;width:100%;max-width:640px;aspect-ratio:16/9;border:0;border-radius:10px;background:#000}
 .trailer-reserva{display:inline-block;margin-top:.7rem;color:var(--muted);font-size:.92rem}
 .trailer-reserva:hover{color:var(--text)}
+
+/* ===== 1.5.1 (continuação): trailer grande, diálogos, fontes ===== */
+
+/* Trailer em largura total 16:9, controles clicáveis (nada de
+   playerzinho): fachada e iframe ocupam toda a largura da ficha. */
+.trailer{width:100%}
+.trailer-player,.trailer-iframe{width:100%;max-width:none;aspect-ratio:16/9;height:auto}
+.trailer-iframe{min-height:0}
+.trailer-reserva{display:inline-flex;align-items:center;gap:.4rem;margin-top:.8rem;padding:.65rem 1.1rem;border:1px solid rgba(255,255,255,.35);border-radius:999px;color:var(--text);font-weight:700;text-decoration:none}
+.trailer-reserva:hover{background:rgba(255,255,255,.12)}
+
+/* Diálogos próprios (confirmação de remoção e editar): modal bonito
+   no padrão do app, nunca diálogo nativo do navegador. */
+.dialogo-fundo{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:1.2rem}
+.dialogo{width:min(92vw,420px);background:#1c1c1c;border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:1.6rem;box-shadow:0 24px 70px rgba(0,0,0,.75)}
+.dialogo-titulo{font-size:1.35rem;margin-bottom:.6rem}
+.dialogo-nome{font-weight:800;font-size:1.08rem;line-height:1.35}
+.dialogo-texto{color:var(--muted);line-height:1.55;margin-top:.5rem}
+.dialogo-acoes{display:flex;gap:.7rem;justify-content:flex-end;margin-top:1.5rem;flex-wrap:wrap}
+.dialogo-form{width:min(94vw,520px);max-height:88dvh;overflow-y:auto}
+.dialogo-form .formulario{border-top:0;margin-top:.4rem;padding-top:0}
+
+/* Posts que eu salvei: fontes do título/receita abaixo do trailer. */
+.fontes{margin-top:1.8rem}
+.fontes-lista{display:flex;flex-direction:column;gap:.55rem}
+.fonte-item{display:flex;align-items:center;gap:1rem;background:#161616;border:1px solid #2c2c2c;border-radius:10px;padding:.85rem 1rem;text-decoration:none;color:var(--text)}
+.fonte-item:hover{background:#1d1d1d;border-color:rgba(255,255,255,.3)}
+.fonte-textos{display:flex;flex-direction:column;gap:.2rem;min-width:0}
+.fonte-autor{font-weight:700}
+.fonte-descricao{color:var(--muted);font-size:.92rem;line-height:1.45}
+.fonte-seta{margin-left:auto;flex:0 0 auto;color:var(--muted)}

@@ -18,7 +18,7 @@
 "use strict";
 
 window.SALVAI_DEMO = {
-  versaoModelo: "1.5.0",
+  versaoModelo: "1.5.1",
 
   progresso: {
     totalSalvos: 340,
@@ -301,6 +301,16 @@ window.SALVAI_DEMO = {
       // real, só entra trailer oficial confirmado (ver SPEC seção 3).
       trailerUrl: "https://example.com/trailer-exemplo",
       postOrigemUrl: "https://www.instagram.com/",
+      // Exemplo de agrupamento: 3 posts salvos do mesmo título viram
+      // uma ficha só, listados em "Posts que eu salvei".
+      fontes: [
+        { url: "https://www.instagram.com/", autor: "@cinema.exemplo",
+          descricao: "Exemplo fictício: reel indicando o filme (exemplo)." },
+        { url: "https://www.instagram.com/exemplo2", autor: "@filmes.exemplo",
+          descricao: "Exemplo fictício: cena comentada do mesmo filme (exemplo)." },
+        { url: "https://www.instagram.com/exemplo3", autor: "@dicas.exemplo",
+          descricao: null }
+      ],
       imdb: { nota: 7.8, url: "https://www.imdb.com/" },
       ondeAssistirBr: {
         assinatura: ["Plataforma Exemplo", "Streaming Exemplo"],

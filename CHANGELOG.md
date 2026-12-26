@@ -13,6 +13,40 @@ semântico (`MAIOR.MENOR.CORREÇÃO`):
 - **MENOR**: funcionalidade nova compatível com os dados existentes.
 - **CORREÇÃO**: ajuste pequeno de visual, texto ou regra.
 
+## [1.5.1] - 2026-12-26
+
+### Corrigido
+
+- **Pôster expansível deslocado para a direita**: ao expandir, a altura
+  inline combinada com a proporção 16/9 do topo da ficha fazia o
+  navegador derivar uma largura maior que a tela, jogando a imagem
+  para a direita com overflow horizontal. A largura do topo fica
+  travada em 100%, a proporção é desligada durante o arrasto/expansão
+  e a imagem expandida fica centralizada (`object-position: center`),
+  em largura total, sem corte e sem rolagem lateral. Gesto,
+  transição e recolher ao tocar/rolar seguem como na 1.5.0.
+- **Trailer em largura total**: fachada e iframe ocupam toda a largura
+  da ficha em 16:9 (antes o player ficava pequeno, com controles
+  inclicáveis), com `allowfullscreen` + `playsinline` e botão de
+  reserva claro **"▶ Assistir no YouTube"** para quando o fullscreen do
+  embed travar dentro do espaço.
+- **Remover/editar sem diálogo feio**: a confirmação de remoção vira
+  **modal próprio no padrão do app** (título, nome do item, Cancelar /
+  Remover em vermelho) e **editar título** abre modal caprichado no
+  mesmo padrão — nada de `confirm()` nativo ou texto solto.
+
+### Adicionado
+
+- **"Posts que eu salvei"** (fontes): sai o botão "Ver no Instagram" da
+  ficha; abaixo do trailer (receita: ao fim da ficha) entra a seção
+  listando **todos os posts/reels salvos que originaram o
+  título/receita**, com autor e descrição curta quando conhecidos.
+  Novo campo **`fontes`** nos schemas de filme/série e receita
+  (`url` + `autor` + `descricao`, deduplicado pelo link; sem lista,
+  vale a única fonte conhecida). **Classificação (botão e diária)
+  agrupa por título/receita**: post novo do mesmo filme/receita entra
+  nas `fontes` da ficha existente em vez de duplicá-la.
+
 ## [1.5.0] - 2026-12-25
 
 ### Adicionado

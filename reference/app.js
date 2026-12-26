@@ -1183,18 +1183,75 @@ function arteLarga(item, paletas, receita) {
   return hero;
 }
 
-function confirmacaoRemocao(rotulo, aoConfirmar) {
-  const caixa = el("div", "confirmar-remocao");
-  caixa.append(el("span", null, "Remover do dashboard?"));
-  const sim = el("button", "btn btn-vermelho btn-pequeno", "Sim, remover");
-  sim.type = "button";
-  sim.addEventListener("click", aoConfirmar);
-  const nao = el("button", "btn btn-contorno btn-pequeno", "Cancelar");
-  nao.type = "button";
-  nao.addEventListener("click", () => caixa.remove());
-  caixa.append(sim, nao);
-  caixa.setAttribute("aria-label", rotulo);
-  return caixa;
+/* Confirmação de remoção em modal próprio, no padrão visual do app
+ * (nunca confirm() nativo): título, nome do item, Cancelar / Remover
+ * em vermelho. Fecha com Escape ou toque fora. */
+function abrirConfirmacaoRemocao(nome, aoConfirmar) {
+  const fundo = el("div", "dialogo-fundo");
+  const caixa = el("div", "dialogo");
+  caixa.setAttribute("role", "alertdialog");
+  caixa.setAttribute("aria-modal", "true");
+  caixa.setAttribute("aria-label", "Confirmar remoção de " + nome);
+  caixa.append(el("h3", "dialogo-titulo", "Remover do dashboard?"));
+  caixa.append(el("p", "dialogo-nome", nome));
+  caixa.append(el("p", "dialogo-texto",
+    "Ele sai do catálogo, mas o post continua nos seus salvos do Instagram."));
+  const acoes = el("div", "dialogo-acoes");
+  const cancelar = el("button", "btn btn-contorno", "Cancelar");
+  cancelar.type = "button";
+  const remover = el("button", "btn btn-vermelho", "Remover");
+  remover.type = "button";
+  acoes.append(cancelar, remover);
+  caixa.append(acoes);
+  fundo.append(caixa);
+  const fechar = () => { fundo.remove(); document.removeEventListener("keydown", tecla); };
+  const tecla = (e) => { if (e.key === "Escape") fechar(); };
+  cancelar.addEventListener("click", fechar);
+  fundo.addEventListener("click", (e) => { if (e.target === fundo) fechar(); });
+  document.addEventListener("keydown", tecla);
+  remover.addEventListener("click", async () => { fechar(); await aoConfirmar(); });
+  document.body.append(fundo);
+  cancelar.focus();
+}
+
+/* Fontes salvas do item: lista de posts/reels que originaram o título
+ * ou a receita (pode haver vários do mesmo filme). Sem lista, usa o
+ * post de origem conhecido — nunca inventa fonte. */
+function fontesDoItem(item) {
+  const vistas = new Set();
+  const fontes = [];
+  const lista = Array.isArray(item.fontes) && item.fontes.length
+    ? item.fontes
+    : (item.postOrigemUrl
+        ? [{ url: item.postOrigemUrl, autor: item.contaFonte || null, descricao: null }]
+        : []);
+  lista.forEach((f) => {
+    if (!f || !f.url || !urlSegura(f.url) || vistas.has(f.url)) return;
+    vistas.add(f.url);
+    fontes.push(f);
+  });
+  return fontes;
+}
+
+function secaoFontes(item) {
+  const fontes = fontesDoItem(item);
+  if (!fontes.length) return null;
+  const secao = el("section", "fontes");
+  secao.append(el("h3", "secao", "Posts que eu salvei"));
+  const lista = el("div", "fontes-lista");
+  fontes.forEach((f) => {
+    const link = el("a", "fonte-item");
+    link.href = f.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    const textos = el("span", "fonte-textos");
+    textos.append(el("span", "fonte-autor", f.autor || "Post salvo no Instagram"));
+    if (f.descricao) textos.append(el("span", "fonte-descricao", f.descricao));
+    link.append(textos, el("span", "fonte-seta", "↗"));
+    lista.append(link);
+  });
+  secao.append(lista);
+  return secao;
 }
 
 function secaoOndeAssistir(item) {
@@ -1265,13 +1322,15 @@ function trailerEmbed(url) {
     const id = u.searchParams.get("v") ||
       (u.pathname.match(/^\/(?:embed|shorts|live)\/([\w-]{6,})/) || [])[1];
     if (id && /^[\w-]{6,}$/.test(id)) {
-      return "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0";
+      return "https://www.youtube-nocookie.com/embed/" + id +
+        "?autoplay=1&rel=0&playsinline=1&fs=1&controls=1";
     }
   }
   if (host === "youtu.be") {
     const id = u.pathname.slice(1);
     if (/^[\w-]{6,}$/.test(id)) {
-      return "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0";
+      return "https://www.youtube-nocookie.com/embed/" + id +
+        "?autoplay=1&rel=0&playsinline=1&fs=1&controls=1";
     }
   }
   if (host === "vimeo.com" || host === "player.vimeo.com") {
@@ -1301,7 +1360,9 @@ function secaoTrailer(item) {
       const iframe = el("iframe", "trailer-iframe");
       iframe.src = embed;
       iframe.title = "Trailer oficial de " + item.titulo;
-      iframe.allow = "accelerometer; autoplay; encrypted-media; picture-in-picture";
+      iframe.allow = "accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen";
+      iframe.setAttribute("allowfullscreen", "");
+      iframe.setAttribute("playsinline", "");
       iframe.allowFullscreen = true;
       fachada.replaceWith(iframe);
     });
@@ -1320,7 +1381,9 @@ function secaoTrailer(item) {
     botao.append(play, el("span", "trailer-rotulo", "Assistir ao trailer oficial"));
     secao.append(botao);
   }
-  const reserva = el("a", "trailer-reserva", "Abrir trailer em nova aba ↗");
+  const ehYoutube = /youtube|youtu\.be/.test(item.trailerUrl);
+  const reserva = el("a", "trailer-reserva",
+    ehYoutube ? "▶ Assistir no YouTube" : "Abrir trailer em nova aba ↗");
   reserva.href = item.trailerUrl;
   reserva.target = "_blank";
   reserva.rel = "noopener noreferrer";
@@ -1335,13 +1398,6 @@ function abrirModalTitulo(item, manter) {
   const corpo = el("div", "detalhe-corpo");
 
   const acoes = el("div", "detalhe-acoes");
-  if (item.postOrigemUrl) {
-    const ver = el("a", "btn btn-primario", "▶ Ver no Instagram");
-    ver.href = item.postOrigemUrl;
-    ver.target = "_blank";
-    ver.rel = "noopener noreferrer";
-    acoes.append(ver);
-  }
   const marcar = el("button", "btn btn-secundario",
     item.visto ? "✓ Visto" : "+ Marcar como visto");
   marcar.type = "button";
@@ -1387,18 +1443,13 @@ function abrirModalTitulo(item, manter) {
 
   const trailer = secaoTrailer(item);
   if (trailer) corpo.append(trailer);
+  const fontes = secaoFontes(item);
+  if (fontes) corpo.append(fontes);
   const onde = secaoOndeAssistir(item);
   if (onde) corpo.append(onde);
-  if (item.contaFonte) {
-    const origem = el("p", "nota-livre", "Salvo de " + item.contaFonte);
-    origem.style.color = "var(--muted)";
-    origem.style.marginTop = "1.4rem";
-    corpo.append(origem);
-  }
 
   remover.addEventListener("click", () => {
-    if (corpo.querySelector(".confirmar-remocao")) return;
-    acoes.after(confirmacaoRemocao("Confirmar remoção de " + item.titulo, async () => {
+    abrirConfirmacaoRemocao(item.titulo, async () => {
       try {
         await adapter.removerTitulo(item.id);
         estado.titulos = estado.titulos.filter((t) => t.id !== item.id);
@@ -1406,12 +1457,11 @@ function abrirModalTitulo(item, manter) {
         renderTudo();
         aviso("Removido do dashboard. O post continua nos seus salvos.");
       } catch (e) { aviso("Algo não deu certo. Tente de novo."); }
-    }));
+    });
   });
 
   editar.addEventListener("click", () => {
-    if (corpo.querySelector(".formulario")) return;
-    corpo.append(formularioTitulo(item, () => abrirModalTitulo(item, true)));
+    abrirFormularioTitulo(item, () => abrirModalTitulo(item, true));
   });
 
   conteudo.append(corpo);
@@ -1426,6 +1476,24 @@ function campo(rotulo, controle) {
   controle.id = id;
   caixa.append(label, controle);
   return caixa;
+}
+
+/* Editar título em modal próprio, mesmo padrão visual da confirmação
+ * de remoção (sem diálogos nativos). Adicionar manualmente segue
+ * inline na área do catálogo. */
+function abrirFormularioTitulo(item, aoSalvar) {
+  const fundo = el("div", "dialogo-fundo");
+  const caixa = el("div", "dialogo dialogo-form");
+  caixa.setAttribute("role", "dialog");
+  caixa.setAttribute("aria-modal", "true");
+  caixa.setAttribute("aria-label", "Editar " + item.titulo);
+  caixa.append(el("h3", "dialogo-titulo", "Editar título"));
+  caixa.append(formularioTitulo(item, aoSalvar));
+  fundo.append(caixa);
+  fundo.addEventListener("click", (e) => { if (e.target === fundo) fundo.remove(); });
+  document.body.append(fundo);
+  const primeiro = caixa.querySelector("input");
+  if (primeiro) primeiro.focus();
 }
 
 function formularioTitulo(item, aoSalvar) {
@@ -1474,7 +1542,7 @@ function formularioTitulo(item, aoSalvar) {
   salvar.type = "submit";
   const cancelar = el("button", "btn btn-contorno btn-pequeno", "Cancelar");
   cancelar.type = "button";
-  cancelar.addEventListener("click", () => form.remove());
+  cancelar.addEventListener("click", () => (form.closest(".dialogo-fundo") || form).remove());
   acoes.append(salvar, cancelar);
   form.append(acoes);
 
@@ -1498,6 +1566,7 @@ function formularioTitulo(item, aoSalvar) {
         item.ano = anoTexto ? Number(anoTexto) : null;
         item.trailerUrl = trailerTexto || null;
         await adapter.salvarTitulo(item);
+        (form.closest(".dialogo-fundo") || form).remove();
         renderTudo();
         aoSalvar();
       } else {
@@ -1510,6 +1579,7 @@ function formularioTitulo(item, aoSalvar) {
           sinopse: descricao.value.trim(),
           contaFonte: null,
           postOrigemUrl: null,
+          fontes: [],
           imdb: null,
           trailerUrl: trailerTexto || null,
           ondeAssistirBr: null,
@@ -1660,13 +1730,6 @@ function abrirModalReceita(receita, manter) {
   const corpo = el("div", "detalhe-corpo");
 
   const acoes = el("div", "detalhe-acoes");
-  if (receita.postOrigemUrl) {
-    const ver = el("a", "btn btn-primario", "▶ Ver no Instagram");
-    ver.href = receita.postOrigemUrl;
-    ver.target = "_blank";
-    ver.rel = "noopener noreferrer";
-    acoes.append(ver);
-  }
   const marcar = el("button", "btn btn-secundario btn-feita" + (receita.jaFiz ? " marcado" : ""),
     receita.jaFiz ? "✓ Já fiz" : "+ Marcar já fiz");
   marcar.type = "button";
@@ -1678,8 +1741,7 @@ function abrirModalReceita(receita, manter) {
   acoes.append(marcar, remover);
   corpo.append(acoes);
   remover.addEventListener("click", () => {
-    if (corpo.querySelector(".confirmar-remocao")) return;
-    acoes.after(confirmacaoRemocao("Confirmar remoção de " + receita.titulo, async () => {
+    abrirConfirmacaoRemocao(receita.titulo, async () => {
       try {
         await adapter.removerReceita(receita.id);
         estado.receitas = estado.receitas.filter((r) => r.id !== receita.id);
@@ -1687,7 +1749,7 @@ function abrirModalReceita(receita, manter) {
         renderTudo();
         aviso("Removida do dashboard. O post continua nos seus salvos.");
       } catch (e) { aviso("Algo não deu certo. Tente de novo."); }
-    }));
+    });
   });
 
   const meta = el("p", "nota-livre",
@@ -1737,6 +1799,8 @@ function abrirModalReceita(receita, manter) {
       ". Nada disso foi inventado aqui."));
   }
   if (receita.nota) corpo.append(el("p", "nota-receita", receita.nota));
+  const fontes = secaoFontes(receita);
+  if (fontes) corpo.append(fontes);
 
   conteudo.append(corpo);
   abrirModal(conteudo, "Receita " + receita.titulo, manter);

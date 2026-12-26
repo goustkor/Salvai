@@ -43,7 +43,11 @@ Todo dia, nesta ordem:
    (título curto, breve descrição resumida fielmente da fonte, autor,
    tipo e link). Atualize contagens das categorias e o progresso, sem
    duplicar nada (o link do post é a chave de deduplicação) e sem apagar
-   marcações de "visto" / "já fiz".
+   marcações de "visto" / "já fiz". **Agrupe por título/receita:** post
+   novo de filme/série ou receita que já tem ficha não duplica a ficha —
+   acrescente o post à lista `fontes` dela (link + autor + descrição
+   curta quando conhecidos, sem repetir link), para a seção "Posts que
+   eu salvei" mostrar todos os posts daquele título.
 4. **Refresque o catálogo.** Atualize nota do IMDb, capa (`poster_url`, só de título confirmado),
    `trailer_url` (preencha quando um trailer oficial confirmado
    aparecer; sem confirmação, deixe nulo) e onde assistir dos

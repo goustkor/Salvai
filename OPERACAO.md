@@ -201,7 +201,11 @@ existiam antes. Quem instala recria o botão exatamente assim:
   até a leva terminar (a referência usa 8s).
 - **Sem duplicar:** item já no dashboard (mesmo link de post) é
   atualizado, não duplicado; post já em alguma coleção — inclusive
-  preexistente — não entra na leva.
+  preexistente — não entra na leva. **Agrupar por título/receita:** post
+  novo de filme/série ou receita que **já tem ficha** não cria ficha
+  duplicada — entra na lista **`fontes`** da ficha existente (link +
+  autor + descrição curta quando conhecidos, deduplicado pelo link),
+  preservando marcações e enriquecimento. Mesma regra na tarefa diária.
 - **Autorização:** o clique da pessoa é a autorização daquela leva. O
   botão nunca roda sozinho, nunca enfileira a leva seguinte e a tarefa
   diária não o substitui para o backlog.
