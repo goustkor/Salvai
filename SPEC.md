@@ -6,7 +6,11 @@ da pessoa criar um espaço equivalente, com os dados dela. Quem atualiza usa
 [`prompts/atualizar.md`](prompts/atualizar.md) e o
 [`CHANGELOG.md`](CHANGELOG.md).
 
-Versão desta especificação: ver [`VERSION`](VERSION).
+Versão desta especificação: ver [`VERSION`](VERSION). Limites de
+requisição do Instagram, orçamento por operação, o que fazer em erro de
+limite, tarefa agendada diária e a especificação completa do botão de
+classificação estão em [`OPERACAO.md`](OPERACAO.md) — leitura obrigatória
+antes de qualquer leitura ou escrita no Instagram da pessoa.
 
 ## 1. Visão geral
 
@@ -172,22 +176,42 @@ Regras de integridade:
 
 ## 5. Progresso e botão "Classificar próximos 50"
 
+Especificação completa (estados, textos, parcial por limite) em
+[`OPERACAO.md`](OPERACAO.md) seção 5. Resumo:
+
 - O dashboard mostra o progresso: **"X de Y classificados · faltam Z"**,
   onde Y é o total de salvos da conta no momento da última contagem. A
   faixa de classificação (progresso + botão) fica **na tela inicial de
   categorias**, logo ao abrir, e continua também nas áreas especiais.
-- O botão **"Classificar próximos 50"** dispara, em segundo plano, a
-  classificação dos próximos 50 salvos ainda sem coleção (seção 6), atualiza
-  o progresso e traz os novos filmes/séries e receitas para o dashboard,
-  **sem duplicar** itens que já estejam lá.
-- Enquanto uma leva está rodando, o botão mostra estado de andamento e não
-  dispara outra leva em paralelo.
-- Classificar é uma ação que mexe na conta do Instagram da pessoa (criar
-  coleções e adicionar posts a elas): só roda quando a pessoa pede — pelo
-  botão ou no chat. A atualização diária **não** classifica salvos novos
-  sozinha (seção 8).
+- O botão **"Classificar próximos 50"** é o **único caminho do backlog
+  antigo**: dispara, em segundo plano, a classificação dos próximos até
+  50 salvos ainda sem coleção (seção 6), atualiza progresso, contagens e
+  listas e traz os novos filmes/séries, receitas e itens simples para o
+  dashboard, **sem duplicar** itens que já estejam lá. Rótulo vira
+  "Classificar os N que faltam" quando faltam menos de 50 e "✓ Tudo
+  classificado" (desabilitado) quando não falta nenhum.
+- Estados do botão: *pronto* (habilitado, com resumo da última leva),
+  *classificando* (desabilitado, spinner, "Classificando…", status
+  avisando que pode fechar e voltar; clique repetido e o botão de
+  atualizar não disparam nada em paralelo), *concluído* (progresso e
+  categorias atualizados, status com quantos entraram e baixa confiança
+  relatada), *erro ao começar* (reabilita, status pede para tentar de
+  novo, nada marcado como classificado) e *limite/erro no meio*
+  (parcial honesto: o que entrou nas coleções fica, o progresso reflete
+  só o real, status avisa do limite e a continuação é em outra sessão —
+  nunca retry automático; ver `OPERACAO.md` seção 3).
+- Classificar mexe na conta do Instagram da pessoa (criar coleções e
+  adicionar posts a elas). O backlog só anda com o clique dela no botão
+  ou pedido explícito no chat; a tarefa diária classifica **somente os
+  salvos novos desde a última verificação**, porque a pessoa autorizou
+  isso ao instalar e escolher o horário (seção 8).
 
 ## 6. Classificação dos salvos em coleções
+
+Toda leitura/escrita no Instagram segue o orçamento e as regras de limite
+de [`OPERACAO.md`](OPERACAO.md): no máximo 50 posts por leva, uma coleção
+por vez, reutilizar o que já foi lido, gravar progresso parcial item a
+item e, no primeiro 429, parar tudo sem retry e reportar o parcial.
 
 Fluxo de cada leva:
 
@@ -237,9 +261,12 @@ Fluxo de cada leva:
   - `categoria.schema.json` — categorias da tela inicial (especiais,
     comuns e preexistentes), com contagem e itens simples das comuns/
     preexistentes;
-  - `progresso.schema.json` — progresso de classificação e contagens;
+  - `progresso.schema.json` — progresso de classificação, contagens,
+    estado da última leva (pronto/classificando/concluído/erro/limite) e
+    data/hora da última verificação de salvos novos;
   - `instalacao.schema.json` — versão instalada do modelo, para o fluxo de
-    atualização comparar com a versão do repositório.
+    atualização comparar com a versão do repositório, e o registro da
+    tarefa diária (horário e fuso escolhidos pela pessoa).
 - Marcações ("visto", "já fiz"), progresso e itens já classificados são
   **dados da pessoa**: atualizações do modelo nunca os apagam nem os
   sobrescrevem. Se uma versão nova mudar o esquema, a atualização migra os
@@ -247,24 +274,37 @@ Fluxo de cada leva:
 - Nenhum dado pessoal vai para este repositório. O repositório contém apenas
   o modelo vazio.
 
-## 8. Atualização diária
+## 8. Tarefa agendada diária
 
-Uma rotina diária (agendada no Muse da pessoa) mantém o dashboard fresco,
-**sem classificar salvos novos**:
+A instalação **cria** uma tarefa agendada diária no Muse da pessoa, em
+**horário escolhido por ela** (padrão sugerido: manhã, ex. 8h) e no fuso
+dela, registrada no registro de instalação. O texto-modelo completo da
+tarefa é [`prompts/tarefa-diaria.md`](prompts/tarefa-diaria.md) e as
+regras de limite são as de [`OPERACAO.md`](OPERACAO.md) seções 2–4.
+Todo dia, a tarefa:
 
-- Traz para o dashboard filmes/séries e receitas de posts que já estejam nas
-  coleções correspondentes mas ainda não estejam no dashboard (sem duplicar).
-- Atualiza as **categorias da tela inicial** a partir das coleções já
-  classificadas e das preexistentes (só leitura): nome, contagem e itens
-  simples novos das categorias comuns/preexistentes, sem duplicar e sem
-  alterar coleção nenhuma.
-- Refresca nota do IMDb e onde assistir dos títulos existentes, registrando
-  a nova data de verificação, preservando marcações.
-- Atualiza a contagem total de salvos e o progresso exibido.
+- Lê os salvos **novos desde a última verificação** (o espaço guarda
+  data/hora da última verificação e links conhecidos; nada já conhecido
+  é relido).
+- **Classifica só esses novos** nas coleções/categorias (seção 6) — a
+  autorização é a instalação com o horário escolhido. Teto de segurança:
+  50 por execução; sobrando novidade, avisa e deixa para o dia seguinte
+  ou para o botão. **Nunca ataca o backlog antigo.**
+- Atualiza o dashboard sem duplicar: novos filmes/séries e receitas nas
+  áreas especiais (IMDb/onde assistir quando confirmado), itens simples
+  novos nas categorias comuns, contagens, total de salvos e progresso.
+- Refresca nota do IMDb e onde assistir dos títulos existentes,
+  registrando a nova data de verificação, preservando marcações.
+- Respeita o orçamento de requisições; em 429, para tudo sem retry,
+  salva o parcial e reporta o que entrou e o que faltou.
+- Sem novidade, silêncio (ou resumo curto, se a pessoa pediu); com
+  novidade, resumo curto com quantidades por categoria e baixa
+  confiança.
 
-Também pode existir um botão "Atualizar agora" que roda essa mesma rotina na
-hora. Ele **não** substitui o "Classificar próximos 50": atualizar traz o que
-já foi classificado; classificar olha os salvos ainda sem coleção.
+Também pode existir um botão "Atualizar agora" que roda a parte de
+atualização na hora. Ele **não** substitui o "Classificar próximos 50":
+atualizar traz o que já foi classificado e refresca o catálogo;
+classificar o backlog antigo é só pelo botão (seção 5).
 
 ## 9. Instalação e atualização do modelo
 
@@ -278,20 +318,27 @@ mantém o projeto, que é uma instância como as outras.
 
 - **Instalar**: a pessoa cola o prompt de
   [`prompts/instalar.md`](prompts/instalar.md) no Muse dela, apontando para
-  este repositório. O Muse lê esta especificação, a referência visual e os
-  esquemas, cria o espaço full-stack equivalente (com persistência, ações dos
-  botões e rotina diária), conecta o Instagram dela com autorização, grava a
-  versão instalada e classifica a primeira leva de 50 salvos — já montando
-  a tela inicial de categorias (especiais, comuns com itens simples e
-  preexistentes marcadas como dela).
+  este repositório. O Muse lê esta especificação, o
+  [`OPERACAO.md`](OPERACAO.md), a referência visual e os esquemas, cria o
+  espaço full-stack equivalente (com persistência e ações dos botões,
+  incluindo o "Classificar próximos 50" com todos os estados da seção 5),
+  conecta o Instagram dela com autorização, grava a versão instalada,
+  **pergunta o horário preferido e cria a tarefa agendada diária** nesse
+  horário e fuso (seção 8, texto de
+  [`prompts/tarefa-diaria.md`](prompts/tarefa-diaria.md)) e classifica a
+  primeira leva de 50 salvos dentro do orçamento de requisições — já
+  montando a tela inicial de categorias (especiais, comuns com itens
+  simples e preexistentes marcadas como dela).
 - **Atualizar**: a pessoa cola o prompt de
   [`prompts/atualizar.md`](prompts/atualizar.md). O Muse compara a versão
   instalada com a do repositório, lê o changelog entre as versões, aplica as
   mudanças de visual/comportamento/esquema **preservando todos os dados e
   marcações** — inclusive coletando, quando a versão nova pedir, nome,
   contagem e itens simples das categorias a partir das coleções já
-  classificadas/preexistentes, sem reclassificar nem mover post nenhum — e
-  grava a nova versão instalada.
+  classificadas/preexistentes, sem reclassificar nem mover post nenhum —,
+  **garante a tarefa agendada diária** (cria perguntando o horário se a
+  instalação antiga não tiver; se já tiver, não duplica e só alinha o
+  texto com o modelo atual) e grava a nova versão instalada.
 - A implementação em [`reference/`](reference/) roda com dados fictícios de
   demonstração e marcações só na memória: ela fixa visual e comportamento,
   mas quem instala deve **reutilizá-la como base** do espaço de verdade,
@@ -308,6 +355,10 @@ mantém o projeto, que é uma instância como as outras.
   são lidas para aparecer na tela inicial marcadas como dela.
 - Não inventa título nem descrição de item simples: resume fielmente o que
   a fonte mostra.
-- Não classifica salvos novos sem a pessoa pedir.
+- Não classifica o backlog antigo sem a pessoa pedir (botão ou chat); a
+  tarefa diária só classifica os salvos novos do dia, no horário que a
+  pessoa escolheu na instalação.
+- Não insiste contra o limite do Instagram: em 429, para, salva o
+  parcial e reporta, sem retry na mesma sessão.
 - Não promete disponibilidade em plataforma nenhuma sem confirmação para o
   Brasil na data da verificação.

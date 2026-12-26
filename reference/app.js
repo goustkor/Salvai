@@ -33,13 +33,22 @@ const adapter = {
     return { id, jaFiz, feitaEm: jaFiz ? new Date().toISOString() : null };
   },
   async classificarProximos50() {
-    // Espaço real: dispara a classificação em segundo plano (leva de até
-    // 50 salvos ainda sem coleção) e a página reconsulta a cada 8s.
+    // Espaço real: dispara em segundo plano a classificação do backlog
+    // (até 50 salvos ainda sem coleção — único caminho do backlog antigo;
+    // ver OPERACAO.md seção 5) e a página reconsulta o estado a cada 8s
+    // até terminar. O resultado da leva vem no progresso:
+    // estado_classificacao pronto|classificando|concluido|erro|limite,
+    // classificados_ultima_leva e mensagem_status. Em limite (429) a
+    // leva para sem retry, o parcial real fica classificado e o status
+    // avisa com honestidade.
     return { iniciado: true };
   },
   async atualizarAgora() {
     // Espaço real: traz itens novos das coleções já classificadas e
     // refresca nota do IMDb / onde assistir, sem apagar marcações.
+    // Não classifica backlog (isso é o botão) nem substitui a tarefa
+    // diária, que classifica só os salvos novos desde a última
+    // verificação, no horário escolhido pela pessoa (OPERACAO.md §4).
     return { atualizado: true };
   },
   async salvarTitulo(item) { return item; },
@@ -64,6 +73,8 @@ const estado = {
   progresso: null,
   classificando: false,
   atualizando: false,
+  // pronto | classificando | concluido | erro | limite (OPERACAO.md §5)
+  estadoClassificacao: "pronto",
   statusClassificacao: "",
   versaoModelo: "—"
 };
@@ -185,7 +196,10 @@ function faixaClassificacao(noFluxo) {
   linha.append(btn);
   faixa.append(linha);
 
-  const status = el("p", "status", estado.statusClassificacao);
+  const status = el("p",
+    "status" + (estado.estadoClassificacao === "erro" ||
+      estado.estadoClassificacao === "limite" ? " alerta" : ""),
+    estado.statusClassificacao);
   status.setAttribute("role", "status");
   faixa.append(status);
   return faixa;
@@ -194,27 +208,46 @@ function faixaClassificacao(noFluxo) {
 async function classificar() {
   if (estado.classificando) return;
   estado.classificando = true;
+  estado.estadoClassificacao = "classificando";
   estado.statusClassificacao =
     "Classificando os próximos salvos — leva alguns minutos. Pode fechar e voltar depois.";
   renderTudo();
+  let resultado;
   try {
-    await adapter.classificarProximos50();
+    resultado = await adapter.classificarProximos50();
   } catch (e) {
+    // Erro ao começar: nada foi classificado, botão volta a habilitar.
     estado.classificando = false;
+    estado.estadoClassificacao = "erro";
     estado.statusClassificacao = "Não consegui começar a classificação agora. Tente de novo.";
     renderTudo();
     return;
   }
   // Demonstração: simula o fim da leva. No espaço real, a página
-  // reconsulta os dados a cada 8s até a leva terminar.
+  // reconsulta os dados a cada 8s até a leva terminar e lê o resultado
+  // do progresso (estado_classificacao, classificados_ultima_leva,
+  // mensagem_status). resultado.estado pode ser "concluido", "erro" ou
+  // "limite" (parcial por limite do Instagram, sem retry automático).
   setTimeout(() => {
     const p = estado.progresso;
-    const leva = Math.min(50, Math.max(0, p.totalSalvos - p.classificados));
+    const restantes = Math.max(0, p.totalSalvos - p.classificados);
+    const leva = Math.min(
+      resultado?.classificadosUltimaLeva ?? 50, restantes);
     p.classificados += leva;
     estado.classificando = false;
-    estado.statusClassificacao = leva === 0
-      ? "A última tentativa não classificou nenhum salvo. Tente de novo."
-      : "Última leva: " + leva + " classificados.";
+    if (resultado?.estado === "limite") {
+      estado.estadoClassificacao = "limite";
+      estado.statusClassificacao = resultado.mensagemStatus ||
+        ("O Instagram limitou as consultas: " + leva +
+          " classificados nesta leva. Tente continuar mais tarde.");
+    } else if (resultado?.estado === "erro" || leva === 0) {
+      estado.estadoClassificacao = "erro";
+      estado.statusClassificacao = resultado?.mensagemStatus ||
+        "A última tentativa não classificou nenhum salvo. Tente de novo.";
+    } else {
+      estado.estadoClassificacao = "concluido";
+      estado.statusClassificacao = "Última leva: " + leva + " classificados.";
+    }
     renderTudo();
   }, 2600);
 }

@@ -20,6 +20,10 @@ posts salvos do seu Instagram em:
 - **Coleções organizadas no próprio Instagram** — seus salvos são
   classificados em coleções (filmes e séries, receitas, música, humor etc.),
   em levas, sem tirar nada dos Salvos.
+- **Tarefa diária no horário que você escolher** — a instalação cria uma
+  tarefa agendada que, todo dia, lê o que você salvou de novo, classifica
+  só as novidades e atualiza o dashboard. O backlog antigo anda pelo
+  botão "Classificar próximos 50", quando você quiser.
 
 O projeto foi pensado para rodar dentro do **Muse**: você aponta o seu Muse
 para este repositório, ele cria um espaço (dashboard) equivalente na sua
@@ -65,10 +69,13 @@ está no repositório, não é o Salvaí.
    conectada) e autorize a leitura dos seus salvos quando ele pedir.
 2. Abra [`prompts/instalar.md`](prompts/instalar.md), copie o prompt pronto e
    cole no seu Muse, junto com o link (ou a pasta) deste repositório.
-3. O Muse vai ler a especificação ([`SPEC.md`](SPEC.md)), reutilizar a
+3. O Muse vai ler a especificação ([`SPEC.md`](SPEC.md)) e o documento de
+   operação ([`OPERACAO.md`](OPERACAO.md): limites do Instagram, tarefa
+   diária e botão de classificação), reutilizar a
    implementação de referência ([`reference/`](reference/)) como base
    visual e comportamental fiel e o esquema de dados
-   ([`schema/`](schema/)), criar o espaço na sua conta e classificar a
+   ([`schema/`](schema/)), criar o espaço na sua conta, perguntar o
+   horário da sua tarefa diária e criá-la, e classificar a
    primeira leva de salvos.
 
 ## Como atualizar
@@ -88,9 +95,11 @@ nada manualmente nem perder suas marcações:
 
 | Arquivo/pasta | Para quê |
 | --- | --- |
-| [`SPEC.md`](SPEC.md) | Especificação completa: tela inicial de categorias, visual, fluxos, regras de classificação, IMDb/onde assistir, receitas, listas simples, botões, atualização diária e a regra da fonte única. |
-| [`prompts/instalar.md`](prompts/instalar.md) | Prompt pronto para instalar o projeto no Muse de quem for usar. |
-| [`prompts/atualizar.md`](prompts/atualizar.md) | Prompt pronto para atualizar uma instalação existente sem perder dados. |
+| [`SPEC.md`](SPEC.md) | Especificação completa: tela inicial de categorias, visual, fluxos, regras de classificação, IMDb/onde assistir, receitas, listas simples, botões, tarefa diária e a regra da fonte única. |
+| [`OPERACAO.md`](OPERACAO.md) | Operação para a IA instaladora: limites de requisição do Instagram observados na prática, orçamento por operação, o que fazer em 429/erro, tarefa agendada diária e especificação completa do botão "Classificar próximos 50". |
+| [`prompts/instalar.md`](prompts/instalar.md) | Prompt pronto para instalar o projeto no Muse de quem for usar (inclui criar a tarefa diária no horário escolhido). |
+| [`prompts/atualizar.md`](prompts/atualizar.md) | Prompt pronto para atualizar uma instalação existente sem perder dados (garante a tarefa diária sem duplicar). |
+| [`prompts/tarefa-diaria.md`](prompts/tarefa-diaria.md) | Texto-modelo completo da tarefa agendada diária, para a IA instaladora copiar adaptando conta, horário e fuso. |
 | [`schema/`](schema/) | Modelo de dados vazio (JSON Schema) para filmes/séries, receitas, categorias, progresso e versão instalada. |
 | [`reference/`](reference/) | Implementação canônica do front-end (HTML/CSS/JS, dados de demonstração fictícios): tela inicial de categorias, hero, fileiras, busca/filtros, modais, onde assistir, receitas, listas simples, progresso e botões. Quem instala reutiliza esta base e liga-a à persistência/ações do espaço full-stack. |
 | [`VERSION`](VERSION) | Versão atual do modelo. |
@@ -111,7 +120,10 @@ nada manualmente nem perder suas marcações:
   coleções; ela não remove nada dos Salvos nem das coleções que você já
   tinha, e não renomeia nem apaga nada sem você pedir.
 - **Em levas, com calma.** A classificação anda de 50 em 50 salvos, para
-  você revisar o resultado antes de escalar para centenas de posts.
+  você revisar o resultado antes de escalar para centenas de posts — e
+  respeitando os limites de requisição do Instagram documentados no
+  [`OPERACAO.md`](OPERACAO.md): orçamento conservador, nada de retry
+  contra o limite, progresso parcial sempre salvo e reportado.
 - **Dados de cada pessoa ficam com ela.** Este repositório não guarda
   salvos, títulos, receitas nem marcações de ninguém.
 

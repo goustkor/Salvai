@@ -24,6 +24,10 @@ window.SALVAI_DEMO = {
     totalSalvos: 340,
     classificados: 131,
     levaEmAndamento: false,
+    estadoClassificacao: "pronto",
+    mensagemStatus: null,
+    classificadosUltimaLeva: null,
+    ultimaVerificacaoNovosEm: "2026-01-10T08:00:00-03:00",
     ultimaLevaEm: "2026-01-10T12:00:00-03:00",
     porColecao: {
       "Filmes e séries": 18,

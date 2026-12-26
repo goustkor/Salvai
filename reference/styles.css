@@ -723,6 +723,7 @@ body{background:var(--bg);color:var(--text)}
 .faixa .btn{margin-left:auto}
 .faixa .status{color:var(--muted);font-size:.92rem;margin-top:.7rem;line-height:1.5}
 .faixa .status:empty{display:none}
+.faixa .status.alerta{color:#f5c518}
 @media(max-width:760px){.faixa .btn{margin-left:0;width:100%;justify-content:center}}
 .filtros .divisoria{width:1px;align-self:stretch;background:var(--border);margin:0 .35rem}
 .chip{background:transparent;border-color:rgba(255,255,255,.25);color:rgba(255,255,255,.75)}

@@ -1,1 +1,92 @@
-{"$id":"salvai/instalacao","$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false,"description":"Registro da versão do modelo instalada no espaço, usado pelo fluxo de atualização para comparar com o VERSION do repositório.","properties":{"atualizado_em":{"format":"date-time","type":"string"},"historico":{"default":[],"items":{"additionalProperties":false,"properties":{"de":{"type":["string","null"]},"em":{"format":"date-time","type":"string"},"para":{"type":"string"}},"required":["de","para","em"],"type":"object"},"type":"array"},"instalado_em":{"format":"date-time","type":"string"},"repositorio_url":{"description":"De onde o modelo foi instalado/atualizado, se conhecido.","format":"uri","type":["string","null"]},"versao_instalada":{"description":"Versão do modelo (arquivo VERSION do repositório) que gerou o estado atual do espaço.","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$","type":"string"}},"required":["versao_instalada","instalado_em","atualizado_em"],"title":"Instalação do modelo","type":"object"}
+{
+  "$id": "salvai/instalacao",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Registro da versão do modelo instalada no espaço, usado pelo fluxo de atualização para comparar com o VERSION do repositório.",
+  "properties": {
+    "atualizado_em": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "historico": {
+      "default": [],
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "de": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "em": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "para": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "de",
+          "para",
+          "em"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "instalado_em": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "repositorio_url": {
+      "description": "De onde o modelo foi instalado/atualizado, se conhecido.",
+      "format": "uri",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "versao_instalada": {
+      "description": "Versão do modelo (arquivo VERSION do repositório) que gerou o estado atual do espaço.",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "type": "string"
+    },
+    "tarefa_diaria": {
+      "description": "Registro da tarefa agendada diária criada na instalação (horário escolhido pela pessoa). Ausente/null em instalações antigas; a atualização cria a tarefa e preenche este campo.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "horario": {
+          "description": "Horário local de execução, HH:MM.",
+          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+          "type": "string"
+        },
+        "fuso": {
+          "description": "Fuso horário da pessoa (IANA), ex. America/Sao_Paulo.",
+          "type": "string"
+        },
+        "criada_em": {
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "required": [
+        "horario",
+        "fuso",
+        "criada_em"
+      ]
+    }
+  },
+  "required": [
+    "versao_instalada",
+    "instalado_em",
+    "atualizado_em"
+  ],
+  "title": "Instalação do modelo",
+  "type": "object"
+}

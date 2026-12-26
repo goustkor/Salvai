@@ -32,8 +32,12 @@ pasta com um servidor estático simples).
 2. **Ligue o `adapter`** no topo de `app.js` às ações reais do espaço:
    carregar dados (títulos, receitas, categorias e progresso), marcar
    visto/já fiz persistente (com data), classificar os próximos 50 em
-   segundo plano (com reconsulta periódica), atualizar a partir das
-   coleções classificadas, adicionar/editar/remover itens.
+   segundo plano (com reconsulta periódica e os estados
+   pronto/classificando/concluído/erro/limite da faixa), atualizar a
+   partir das coleções classificadas, adicionar/editar/remover itens.
+   A tarefa agendada diária (horário escolhido pela pessoa, só salvos
+   novos) e os limites do Instagram estão em
+   [`../OPERACAO.md`](../OPERACAO.md).
 3. **Comece vazio**: troque `demo-data.js` pelos dados reais da pessoa,
    vindos da classificação dos salvos dela. Nenhum título, receita,
    contagem ou marcação de demonstração pode vazar para o catálogo real.
@@ -42,5 +46,7 @@ pasta com um servidor estático simples).
    [`../prompts/instalar.md`](../prompts/instalar.md)).
 
 As regras de produto (classificação em coleções, IMDb/onde assistir sem
-chutar, receitas sem inventar, atualização diária) estão em
-[`../SPEC.md`](../SPEC.md).
+chutar, receitas sem inventar, tarefa diária) estão em
+[`../SPEC.md`](../SPEC.md); limites de requisição, orçamento por operação
+e o comportamento completo do botão de classificação, em
+[`../OPERACAO.md`](../OPERACAO.md).

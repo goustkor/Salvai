@@ -15,7 +15,9 @@ Faça o seguinte:
    `VERSION` do repositório. Se forem iguais, me avise que já estou na versão
    mais nova e pare por aí.
 2. Leia o `CHANGELOG.md` e identifique tudo o que mudou entre a minha versão
-   instalada e a versão do repositório. Leia também o `SPEC.md`, os esquemas
+   instalada e a versão do repositório. Leia também o `SPEC.md`, o
+   `OPERACAO.md` (limites do Instagram, tarefa diária e botão de
+   classificação), os esquemas
    em `schema/` e a implementação de referência em `reference/` atualizados.
 3. Aplique as mudanças no meu espaço existente reutilizando a implementação
    de `reference/` como base fiel (sem redesenhar do zero) — o repositório
@@ -33,9 +35,21 @@ Faça o seguinte:
    das coleções já classificadas/preexistentes, só leitura.
 4. Não reclassifique meus salvos nem mexa nas minhas coleções do Instagram
    como parte da atualização (coletar categorias/itens simples das coleções
-   existentes é só leitura e não move post nenhum), a menos que o changelog
+   existentes é só leitura e não move post nenhum — e mesmo a leitura
+   segue o orçamento de requisições do `OPERACAO.md`: uma coleção por
+   vez, reutilizar o que já foi lido, em 429 parar sem retry e reportar
+   o parcial), a menos que o changelog
    diga explicitamente que a versão nova exige mexer — e, nesse caso, me
    explique antes e espere meu OK.
-5. Ao terminar, grave a nova versão instalada no espaço e me resuma: de qual
-   versão eu saí, para qual fui, o que mudou no meu dashboard e a confirmação
+5. **Garanta a minha tarefa agendada diária:** se a minha instalação ainda
+   não tiver uma, crie agora — me pergunte o horário que eu prefiro
+   (sugira um padrão de manhã, ex. 8h), crie no meu fuso com o
+   texto-modelo de `prompts/tarefa-diaria.md` e registre horário/fuso no
+   espaço. Se eu já tiver a tarefa, **não duplique**: só confira se o
+   texto dela está alinhado com o modelo atual (salvos novos do dia,
+   limites, sem atacar o backlog antigo) e ajuste se eu concordar, sem
+   mudar o horário que eu já escolhi.
+6. Ao terminar, grave a nova versão instalada no espaço e me resuma: de qual
+   versão eu saí, para qual fui, o que mudou no meu dashboard, a situação
+   da tarefa diária (criada agora com horário X, ou já existia) e a confirmação
    de que meus dados e marcações continuam lá.

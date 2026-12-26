@@ -1,1 +1,27 @@
-{"_comentario":"Estado inicial vazio de uma instalação nova. Nenhum dado pessoal: os itens nascem da classificação dos salvos da própria pessoa.","categorias":[],"filmes_series":[],"instalacao":{"atualizado_em":"1970-01-01T00:00:00Z","historico":[],"instalado_em":"1970-01-01T00:00:00Z","repositorio_url":null,"versao_instalada":"1.2.0"},"progresso":{"atualizado_em":"1970-01-01T00:00:00Z","baixa_confianca":[],"classificados":0,"leva_em_andamento":false,"por_colecao":{},"total_salvos":0,"ultima_leva_em":null},"receitas":[]}
+{
+  "_comentario": "Estado inicial vazio de uma instalação nova. Nenhum dado pessoal: os itens nascem da classificação dos salvos da própria pessoa.",
+  "categorias": [],
+  "filmes_series": [],
+  "instalacao": {
+    "atualizado_em": "1970-01-01T00:00:00Z",
+    "historico": [],
+    "instalado_em": "1970-01-01T00:00:00Z",
+    "repositorio_url": null,
+    "versao_instalada": "1.3.0",
+    "tarefa_diaria": null
+  },
+  "progresso": {
+    "atualizado_em": "1970-01-01T00:00:00Z",
+    "baixa_confianca": [],
+    "classificados": 0,
+    "leva_em_andamento": false,
+    "por_colecao": {},
+    "total_salvos": 0,
+    "ultima_leva_em": null,
+    "estado_classificacao": "pronto",
+    "mensagem_status": null,
+    "classificados_ultima_leva": null,
+    "ultima_verificacao_novos_em": null
+  },
+  "receitas": []
+}

@@ -10,7 +10,10 @@ repositório: <LINK_DO_REPOSITORIO>
 
 Faça o seguinte:
 
-1. Leia o `README.md`, o `SPEC.md`, os esquemas em `schema/` e a
+1. Leia o `README.md`, o `SPEC.md`, o `OPERACAO.md` (limites de
+   requisição do Instagram, tarefa diária e especificação completa do
+   botão de classificação — leitura obrigatória antes de tocar no meu
+   Instagram), os esquemas em `schema/` e a
    implementação de referência em `reference/` do repositório. Eles são o
    modelo distribuível recriado fielmente — não é o código interno do
    espaço de ninguém e não há dados de outra pessoa para copiar (os itens
@@ -32,22 +35,40 @@ Faça o seguinte:
    busca/filtro, modais de título/receita, selo IMDb, onde assistir no
    Brasil (assinatura/aluguel/compra) quando confirmado, receitas
    serifadas com ingredientes marcáveis, marcar visto/já fiz,
-   edição/remoção, adição manual e rotina de atualização diária. **Não
+   edição/remoção e adição manual. O botão **"Classificar próximos 50"**
+   precisa nascer completo, como especificado no `OPERACAO.md` seção 5:
+   na faixa de classificação da tela inicial (e nas áreas especiais),
+   estados pronto/classificando/concluído/erro/limite com os textos e o
+   comportamento de parcial honesto, disparando em segundo plano a leva
+   de até 50 salvos sem coleção sem duplicar itens — ele é o único
+   caminho do meu backlog antigo. **Não
    redesenhe nem reinterprete a interface do zero**; adapte só o
    necessário à plataforma do espaço e ligue o `adapter` de `app.js` à
    persistência e às ações reais (banco do espaço, classificação em
-   segundo plano, atualização diária). O catálogo nasce vazio.
+   segundo plano, atualização). O catálogo nasce vazio.
 3. Grave no espaço a versão instalada, lendo o arquivo `VERSION` do
    repositório, para eu poder atualizar depois sem perder meus dados.
-4. Conecte o meu Instagram (peça minha autorização se precisar) e classifique
+4. **Crie a minha tarefa agendada diária** (parte obrigatória da
+   instalação): me pergunte o horário que eu prefiro para ela rodar
+   (sugira um padrão de manhã, ex. 8h, se eu não tiver preferência) e
+   crie a tarefa diária nesse horário, no meu fuso, usando o
+   texto-modelo de `prompts/tarefa-diaria.md` adaptado à minha conta.
+   Ela vai ler os salvos novos desde a última verificação, classificar
+   só esses novos, atualizar o dashboard e refrescar IMDb/onde assistir,
+   respeitando os limites do `OPERACAO.md` — sem atacar meu backlog
+   antigo. Registre horário e fuso no registro de instalação do espaço.
+5. Conecte o meu Instagram (peça minha autorização se precisar) e classifique
    a primeira leva: os 50 salvos mais recentes ainda sem coleção, seguindo as
-   regras do `SPEC.md` — inspecionar cada post, manter tudo nos Salvos e nas
+   regras do `SPEC.md` e o orçamento de requisições do `OPERACAO.md`
+   (uma coleção por vez, reutilizar o que já foi lido, gravar progresso
+   parcial; se bater o limite 429, pare tudo sem retry, salve o parcial
+   e me reporte o que entrou e o que faltou) — inspecionar cada post, manter tudo nos Salvos e nas
    coleções que eu já tenho, não renomear nem remover nada, criar coleção só
    quando nenhuma existente servir, e me relatar as classificações de baixa
    confiança. Registre também as coleções que eu já tinha antes do projeto
    como categorias preexistentes (só leitura, marcadas como minhas na tela
    inicial, sem alterar nada nelas).
-5. Para os filmes/séries dessa leva, enriqueça com IMDb e onde assistir no
+6. Para os filmes/séries dessa leva, enriqueça com IMDb e onde assistir no
    Brasil somente quando a correspondência estiver confirmada; o que não der
    para confirmar fica como "título a confirmar", sem ficha. Para as
    receitas, extraia ingredientes e preparo da fonte, sem inventar nada.
@@ -55,8 +76,11 @@ Faça o seguinte:
    contagem e os **itens simples** de cada uma — título curto, breve
    descrição resumida fielmente da fonte (sem inventar), autor, tipo e link
    do post — para montar a tela inicial e as listas simples.
-6. No fim, me mostre o espaço pronto abrindo na tela inicial de categorias,
-   o progresso (quantos classificados de quantos salvos no total) e o
-   resumo da primeira leva por coleção.
+7. No fim, me mostre o espaço pronto abrindo na tela inicial de categorias,
+   o progresso (quantos classificados de quantos salvos no total), o
+   resumo da primeira leva por coleção e a confirmação da tarefa diária
+   criada, com o horário e o fuso que eu escolhi.
 
-Não classifique além da primeira leva de 50 sem eu pedir.
+Não classifique além da primeira leva de 50 sem eu pedir — o backlog
+antigo anda pelo botão "Classificar próximos 50", e a tarefa diária só
+classifica os salvos novos de cada dia.

@@ -1,1 +1,120 @@
-{"$id":"salvai/progresso","$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false,"description":"Estado da classificação dos salvos em coleções, exibido no dashboard como 'X de Y classificados · faltam Z'.","properties":{"atualizado_em":{"format":"date-time","type":"string"},"baixa_confianca":{"default":[],"description":"Classificações ambíguas relatadas à pessoa para revisão.","items":{"additionalProperties":false,"properties":{"alternativa":{"type":["string","null"]},"colecao_escolhida":{"type":"string"},"motivo":{"type":"string"},"post_url":{"format":"uri","type":"string"}},"required":["post_url","colecao_escolhida","motivo"],"type":"object"},"type":"array"},"classificados":{"description":"Salvos já colocados em alguma coleção pelo projeto.","minimum":0,"type":"integer"},"leva_em_andamento":{"default":false,"description":"True enquanto uma leva de classificação está rodando; impede disparo em paralelo.","type":"boolean"},"por_colecao":{"additionalProperties":{"minimum":0,"type":"integer"},"default":{},"description":"Contagem de posts por coleção criada/gerenciada pelo projeto.","type":"object"},"total_salvos":{"description":"Total de salvos na conta na última contagem.","minimum":0,"type":"integer"},"ultima_leva_em":{"format":"date-time","type":["string","null"]}},"required":["total_salvos","classificados","atualizado_em"],"title":"Progresso de classificação","type":"object"}
+{
+  "$id": "salvai/progresso",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Estado da classificação dos salvos em coleções, exibido no dashboard como 'X de Y classificados · faltam Z'.",
+  "properties": {
+    "atualizado_em": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "baixa_confianca": {
+      "default": [],
+      "description": "Classificações ambíguas relatadas à pessoa para revisão.",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "alternativa": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "colecao_escolhida": {
+            "type": "string"
+          },
+          "motivo": {
+            "type": "string"
+          },
+          "post_url": {
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "post_url",
+          "colecao_escolhida",
+          "motivo"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "classificados": {
+      "description": "Salvos já colocados em alguma coleção pelo projeto.",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "leva_em_andamento": {
+      "default": false,
+      "description": "True enquanto uma leva de classificação está rodando; impede disparo em paralelo.",
+      "type": "boolean"
+    },
+    "por_colecao": {
+      "additionalProperties": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "default": {},
+      "description": "Contagem de posts por coleção criada/gerenciada pelo projeto.",
+      "type": "object"
+    },
+    "total_salvos": {
+      "description": "Total de salvos na conta na última contagem.",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "ultima_leva_em": {
+      "format": "date-time",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "estado_classificacao": {
+      "description": "Estado da classificação para a faixa do dashboard: pronto (botão habilitado), classificando (leva rodando), concluido (última leva terminou), erro (não começou ou falhou) ou limite (parou por limite do Instagram, com parcial salvo). Ver OPERACAO.md seção 5.",
+      "enum": [
+        "pronto",
+        "classificando",
+        "concluido",
+        "erro",
+        "limite"
+      ],
+      "default": "pronto",
+      "type": "string"
+    },
+    "mensagem_status": {
+      "description": "Texto de status exibido na faixa de classificação (resumo da última leva, aviso de limite/erro etc.).",
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "classificados_ultima_leva": {
+      "description": "Quantos salvos entraram na última leva (inclusive parcial por limite).",
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ],
+      "default": null
+    },
+    "ultima_verificacao_novos_em": {
+      "description": "Data/hora da última verificação de salvos novos pela tarefa diária; a próxima execução lê só salvos posteriores a ela.",
+      "format": "date-time",
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "total_salvos",
+    "classificados",
+    "atualizado_em"
+  ],
+  "title": "Progresso de classificação",
+  "type": "object"
+}

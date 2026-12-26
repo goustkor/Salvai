@@ -13,6 +13,46 @@ semântico (`MAIOR.MENOR.CORREÇÃO`):
 - **MENOR**: funcionalidade nova compatível com os dados existentes.
 - **CORREÇÃO**: ajuste pequeno de visual, texto ou regra.
 
+## [1.3.0] - 2026-12-25
+
+### Adicionado
+
+- **`OPERACAO.md`**: documento de operação para a IA que instala/atualiza
+  o Salvaí, registrando os limites de requisição do Instagram observados
+  na prática (429 após algumas dezenas de chamadas individuais numa
+  sessão com muita leitura — sem inventar número oficial), o orçamento
+  prático por operação (instalação/primeira leva, coleta de categorias,
+  botão, tarefa diária), reutilização de resultados, uma coleção por
+  vez, progresso parcial gravado item a item e o que fazer em 429/erro:
+  parar tudo sem retry, salvar e reportar o parcial, retomar em outra
+  sessão sem duplicar nem reler.
+- **Tarefa agendada diária como parte obrigatória da instalação**: o
+  prompt de instalação manda perguntar o horário preferido da pessoa
+  (padrão sugerido de manhã) e criar a tarefa diária nesse horário e
+  fuso, com o texto-modelo completo em `prompts/tarefa-diaria.md`. A
+  tarefa lê os salvos **novos desde a última verificação**, classifica
+  só esses novos, atualiza o dashboard e refresca IMDb/onde assistir,
+  respeitando os limites — **sem atacar o backlog antigo**, que continua
+  só pelo botão. O prompt de atualização garante a tarefa em instalações
+  antigas (cria perguntando o horário) sem duplicar quem já tem.
+- **Especificação completa do botão "Classificar próximos 50"** no
+  `OPERACAO.md` (onde fica, rótulos, estados
+  pronto/classificando/concluído/erro/limite com parcial honesto, o que
+  dispara em segundo plano, deduplicação e interação com o limite), e a
+  referência (`reference/app.js`/`styles.css`) ganhou os estados de erro
+  e limite com status de alerta.
+- Esquemas: `instalacao.schema.json` ganhou `tarefa_diaria`
+  (horário/fuso/criada_em) e `progresso.schema.json` ganhou
+  `estado_classificacao`, `mensagem_status`,
+  `classificados_ultima_leva` e `ultima_verificacao_novos_em`.
+
+### Alterado
+
+- A rotina diária deixa de ser só "atualização sem classificar": ela
+  classifica os salvos novos do dia (autorização dada na instalação, ao
+  escolher o horário). Backlog antigo continua exigindo o botão ou
+  pedido explícito.
+
 ## [1.2.0] - 2026-12-25
 
 ### Adicionado
