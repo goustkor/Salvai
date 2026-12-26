@@ -1,15 +1,40 @@
-# Referência visual
+# Implementação de referência do front-end
 
-`index.html` é uma página estática, autocontida e **vazia** (sem nenhum dado
-pessoal), que fixa o visual do dashboard: fundo preto cinematográfico, logo
-SALVAÍ vermelha, hero grande, fileiras horizontais de pôsteres, área de
-receitas no mesmo tema, busca, progresso de classificação e os botões
-"Classificar próximos 50" e "Atualizar agora".
+Esta pasta é uma **recriação fiel e completa do dashboard do Salvaí** —
+visual e comportamento — para o Muse de quem instala reproduzir o mesmo
+produto sem reinterpretar do zero. Ela **não** é o código interno do espaço
+de nenhuma pessoa (esse código não é exportável) e **não** contém dados
+pessoais: os itens exibidos são fictícios, rotulados como exemplo.
 
-Ela **não** é o produto final: não tem banco de dados, não classifica nada e
-não guarda marcações. Quem instala o projeto usa esta referência (junto com o
-[`../SPEC.md`](../SPEC.md) e os esquemas em [`../schema/`](../schema/)) para o
-Muse da pessoa criar o espaço full-stack equivalente, com persistência,
-ações e atualização diária.
+## Arquivos
 
-Para ver a referência, basta abrir `index.html` em qualquer navegador.
+| Arquivo | O que é |
+| --- | --- |
+| [`index.html`](index.html) | Estrutura da página: barra superior fixa, hero, faixa de classificação, painéis de filmes/séries e receitas, rodapé. |
+| [`styles.css`](styles.css) | Tema escuro cinematográfico completo: tokens, hero, fileiras de pôsteres com arte tipográfica gerada, chips, grade, modais, receitas serifadas douradas, formulários, estados e responsivo. |
+| [`app.js`](app.js) | Comportamento completo: vitrine ↔ grade, busca instantânea, filtros, destaque do hero, faixa de classificação, modais de título/receita, onde assistir agrupado, selo IMDb, baixa confiança sem ficha, marcar visto/já fiz, edição/remoção, adição manual, estados de carregamento/erro/vazio. |
+| [`demo-data.js`](demo-data.js) | Dados de demonstração **fictícios** no formato dos esquemas em [`../schema/`](../schema/). Não copie estes itens para o espaço de ninguém. |
+
+Para ver funcionando, abra `index.html` em qualquer navegador (ou sirva a
+pasta com um servidor estático simples).
+
+## Como quem instala deve usar
+
+1. **Reutilize esta implementação como base** do espaço full-stack —
+   estrutura, textos, estados e interações — adaptando só o necessário à
+   plataforma do espaço. Não redesenhe a interface nem invente um layout
+   novo.
+2. **Ligue o `adapter`** no topo de `app.js` às ações reais do espaço:
+   carregar dados, marcar visto/já fiz persistente (com data), classificar
+   os próximos 50 em segundo plano (com reconsulta periódica), atualizar a
+   partir das coleções classificadas, adicionar/editar/remover itens.
+3. **Comece vazio**: troque `demo-data.js` pelos dados reais da pessoa,
+   vindos da classificação dos salvos dela. Nenhum título, receita,
+   contagem ou marcação de demonstração pode vazar para o catálogo real.
+4. Parametrize textos que dependem da pessoa (ex.: a conta exibida no
+   rodapé) e grave a versão instalada do modelo (ver
+   [`../prompts/instalar.md`](../prompts/instalar.md)).
+
+As regras de produto (classificação em coleções, IMDb/onde assistir sem
+chutar, receitas sem inventar, atualização diária) estão em
+[`../SPEC.md`](../SPEC.md).

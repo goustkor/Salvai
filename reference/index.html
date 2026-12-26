@@ -3,276 +3,82 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SALVAÍ — referência visual (dashboard vazio)</title>
+<title>SALVAÍ — implementação de referência</title>
 <!--
-  Referência visual portátil do projeto "Salvaí" (versão 1.0.0).
+  Salvaí — implementação de referência do front-end (versão 1.1.0).
 
-  Isto é uma página estática de demonstração, sem dados e sem persistência.
-  Ela fixa o visual (escuro, cinematográfico, estilo streaming). Quem instala
-  o projeto deve pedir ao Muse dela para criar o espaço full-stack equivalente,
-  com banco de dados, ações (classificar, marcar visto/já fiz) e atualização
-  diária — ver ../SPEC.md e ../prompts/instalar.md.
+  Recriação fiel e completa do dashboard do Salvaí: barra superior fixa,
+  hero cinematográfico com arte tipográfica gerada, faixa de classificação
+  dos salvos, chips de filtro, fileiras horizontais de pôsteres, modo grade
+  na busca/filtro, modais de título e de receita, onde assistir no Brasil,
+  selo IMDb, receitas em serifada dourada e formulários de adição manual.
+
+  NÃO é o código interno do espaço de nenhuma pessoa e NÃO contém dados
+  pessoais: os itens são fictícios (demo-data.js, rotulados como exemplo) e
+  as marcações vivem só na memória da página. Quem instala deve reutilizar
+  esta implementação como base visual/comportamental do espaço full-stack,
+  ligando-a à persistência e às ações reais — ver README.md desta pasta,
+  ../SPEC.md e ../prompts/instalar.md.
 -->
-<style>
-  :root {
-    --bg: #0b0b0f;
-    --bg-soft: #14141b;
-    --card: #1c1c26;
-    --text: #f5f5f7;
-    --muted: #a7a7b3;
-    --red: #e50914;
-    --red-dark: #b00610;
-    --border: #262633;
-    --radius: 10px;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: "Helvetica Neue", Arial, system-ui, sans-serif;
-    min-height: 100vh;
-  }
-  a { color: inherit; }
-
-  /* ---------- topo ---------- */
-  header {
-    position: sticky; top: 0; z-index: 10;
-    display: flex; align-items: center; gap: 2rem; flex-wrap: wrap;
-    padding: 0.9rem 4vw;
-    background: linear-gradient(180deg, rgba(0,0,0,.85), rgba(11,11,15,.92));
-    backdrop-filter: blur(6px);
-  }
-  .logo {
-    color: var(--red);
-    font-size: 1.9rem; font-weight: 900; letter-spacing: .04em;
-    text-transform: uppercase; line-height: 1;
-  }
-  nav { display: flex; gap: 1.2rem; }
-  nav button {
-    background: none; border: 0; cursor: pointer;
-    color: var(--muted); font-size: .98rem; padding: .3rem 0;
-    border-bottom: 2px solid transparent;
-  }
-  nav button.ativo { color: var(--text); border-bottom-color: var(--red); }
-  .busca { margin-left: auto; }
-  .busca input {
-    background: rgba(0,0,0,.6); color: var(--text);
-    border: 1px solid var(--border); border-radius: 4px;
-    padding: .5rem .8rem; width: min(260px, 60vw); font-size: .95rem;
-  }
-  .busca input::placeholder { color: var(--muted); }
-
-  /* ---------- hero ---------- */
-  .hero {
-    position: relative;
-    padding: 9vh 4vw 7vh;
-    background:
-      radial-gradient(ellipse 80% 90% at 75% 20%, rgba(229,9,20,.28), transparent 60%),
-      radial-gradient(ellipse 60% 80% at 15% 90%, rgba(70,70,140,.35), transparent 65%),
-      linear-gradient(180deg, #171722, var(--bg));
-  }
-  .hero .selo {
-    color: var(--red); font-weight: 700; letter-spacing: .22em;
-    font-size: .8rem; text-transform: uppercase;
-  }
-  .hero h1 {
-    font-size: clamp(2.2rem, 6vw, 4.2rem);
-    line-height: 1.05; margin: .6rem 0 1rem; max-width: 16ch;
-  }
-  .hero p { color: var(--muted); max-width: 56ch; line-height: 1.55; }
-  .hero .acoes { display: flex; gap: .8rem; flex-wrap: wrap; margin-top: 1.6rem; }
-  .btn {
-    border: 0; cursor: pointer; border-radius: 5px;
-    padding: .75rem 1.5rem; font-size: 1rem; font-weight: 700;
-  }
-  .btn-primario { background: var(--text); color: #111; }
-  .btn-primario:hover { background: #d9d9de; }
-  .btn-secundario { background: rgba(109,109,110,.55); color: var(--text); }
-  .btn-secundario:hover { background: rgba(109,109,110,.4); }
-  .btn-vermelho { background: var(--red); color: #fff; }
-  .btn-vermelho:hover { background: var(--red-dark); }
-
-  /* ---------- progresso ---------- */
-  .progresso {
-    display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap;
-    padding: 1.1rem 4vw;
-    background: var(--bg-soft);
-    border-top: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
-  }
-  .progresso .texto { color: var(--muted); }
-  .progresso .texto strong { color: var(--text); }
-  .barra {
-    flex: 1 1 220px; height: 6px; border-radius: 3px;
-    background: #2a2a38; overflow: hidden;
-  }
-  .barra > div { height: 100%; width: 0%; background: var(--red); }
-
-  /* ---------- fileiras ---------- */
-  main { padding: 0 0 4rem; }
-  section.fileira { padding: 1.8rem 0 0; }
-  section.fileira h2 { font-size: 1.25rem; padding: 0 4vw .8rem; }
-  .trilho {
-    display: flex; gap: .7rem; overflow-x: auto;
-    padding: .2rem 4vw 1rem; scrollbar-width: thin;
-  }
-  .poster {
-    flex: 0 0 168px; aspect-ratio: 2 / 3;
-    border-radius: var(--radius);
-    background: linear-gradient(160deg, #23232f, #15151d);
-    border: 1px dashed var(--border);
-    display: flex; flex-direction: column; justify-content: flex-end;
-    padding: .9rem; color: var(--muted); font-size: .88rem; line-height: 1.4;
-    transition: transform .18s ease, border-color .18s ease;
-  }
-  .poster:hover { transform: scale(1.04); border-color: #3a3a4d; }
-  .poster .titulo { color: var(--text); font-weight: 700; font-size: .98rem; }
-  .poster .meta { margin-top: .25rem; }
-  .poster .nota { color: #f5c518; font-weight: 700; }
-
-  .vazio {
-    margin: 1rem 4vw; padding: 2.2rem;
-    border: 1px dashed var(--border); border-radius: var(--radius);
-    color: var(--muted); line-height: 1.6; max-width: 720px;
-  }
-  .vazio strong { color: var(--text); }
-
-  footer {
-    padding: 2rem 4vw; color: var(--muted); font-size: .88rem;
-    border-top: 1px solid var(--border); line-height: 1.6;
-  }
-  .oculto { display: none; }
-</style>
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-<header>
-  <div class="logo">Salvaí</div>
-  <nav aria-label="Áreas do dashboard">
-    <button id="aba-filmes" class="ativo" type="button">Filmes e séries</button>
+<header class="topo" id="topo">
+  <button class="logo" id="logo" type="button" aria-label="Salvaí — voltar ao catálogo">Salvaí</button>
+  <nav class="abas" aria-label="Áreas do dashboard">
+    <button id="aba-filmes" class="ativo" type="button" aria-current="page">Filmes e séries</button>
     <button id="aba-receitas" type="button">Receitas</button>
   </nav>
-  <div class="busca">
-    <input id="busca" type="search" placeholder="Buscar nos seus salvos…" aria-label="Buscar">
+  <div class="topo-acoes">
+    <div class="busca oculto" id="busca-caixa">
+      <span class="lupa" aria-hidden="true">⌕</span>
+      <input id="busca" type="search" placeholder="Títulos, @…" aria-label="Buscar filme ou série">
+      <button class="busca-fechar" id="busca-fechar" type="button" aria-label="Fechar busca">✕</button>
+    </div>
+    <button class="icone-topo" id="btn-busca" type="button" aria-label="Buscar">⌕</button>
+    <button class="icone-topo" id="btn-atualizar" type="button"
+            aria-label="Atualizar agora a partir das coleções já classificadas"
+            title="Atualizar agora">⟳</button>
+  </div>
+  <div class="busca-linha oculto" id="busca-linha">
+    <span class="lupa" aria-hidden="true">⌕</span>
+    <input id="busca-movel" type="search" placeholder="Títulos, @…" aria-label="Buscar filme ou série">
+    <button class="busca-fechar oculto" id="busca-limpar" type="button" aria-label="Limpar busca">✕</button>
   </div>
 </header>
 
-<div class="hero">
-  <div class="selo">Sua Netflix pessoal</div>
-  <h1>Os filmes dos seus salvos, num catálogo só.</h1>
-  <p>
-    Cada post salvo sobre filme ou série vira um título aqui, com nota do IMDb,
-    onde assistir no Brasil e o botão de marcar o que você já viu. As receitas
-    dos salvos ganham a própria área, com ingredientes e modo de preparo.
-  </p>
-  <div class="acoes">
-    <button class="btn btn-primario" id="btn-classificar" type="button">▶ Classificar próximos 50</button>
-    <button class="btn btn-secundario" id="btn-atualizar" type="button">Atualizar agora</button>
-  </div>
-</div>
-
-<div class="progresso" aria-label="Progresso de classificação">
-  <span class="texto"><strong>0 de 0</strong> classificados · faltam 0</span>
-  <div class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-    <div id="barra-preenchimento"></div>
-  </div>
-  <span class="texto" id="status-acao"></span>
-</div>
-
-<main>
-  <div id="painel-filmes">
-    <section class="fileira">
-      <h2>Para assistir</h2>
-      <div class="trilho" id="trilho-para-assistir"></div>
-    </section>
-    <section class="fileira">
-      <h2>Já vistos</h2>
-      <div class="trilho" id="trilho-vistos"></div>
-    </section>
-    <div class="vazio">
-      <strong>Nenhum título ainda.</strong> Quando a primeira leva de salvos for
-      classificada, os filmes e séries aparecem aqui como pôsteres, com ano,
-      nota do IMDb e onde assistir. O que não der para confirmar fica como
-      “título a confirmar”, sem ficha inventada.
-    </div>
+<main id="principal">
+  <div id="carregando" class="carregando" aria-label="Carregando o dashboard">
+    <div class="spinner" role="status" aria-label="Carregando"></div>
   </div>
 
+  <!-- ===== Filmes e séries ===== -->
+  <div id="painel-filmes" class="oculto">
+    <section class="hero" id="hero" aria-label="Título em destaque"></section>
+    <div id="faixa-catalogo"></div>
+    <div id="catalogo"></div>
+    <section class="adicionar" id="adicionar-titulo"></section>
+  </div>
+
+  <!-- ===== Receitas ===== -->
   <div id="painel-receitas" class="oculto">
-    <section class="fileira">
-      <h2>Receitas dos salvos</h2>
-      <div class="trilho" id="trilho-receitas"></div>
-    </section>
-    <div class="vazio">
-      <strong>Nenhuma receita ainda.</strong> As receitas dos posts salvos
-      aparecem aqui com ingredientes e modo de preparo extraídos da fonte —
-      sem inventar quantidade, passo ou tempo que o post não informe — e o
-      botão de marcar “já fiz”.
+    <div class="receitas-cabecalho">
+      <h1 class="titulo-receitas">Receitas</h1>
+      <p class="subtitulo-receitas" id="subtitulo-receitas"></p>
     </div>
+    <div id="faixa-receitas"></div>
+    <div id="receitas"></div>
+    <section class="adicionar" id="adicionar-receita"></section>
   </div>
+
+  <footer class="rodape" id="rodape"></footer>
 </main>
 
-<footer>
-  Referência visual estática do projeto “Salvaí” (dashboard vazio,
-  sem dados). O espaço de verdade é criado pelo Muse de cada pessoa a partir
-  da especificação, com persistência, ações e atualização diária.
-</footer>
+<div id="modal-raiz"></div>
+<div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 
-<script>
-  "use strict";
-
-  // Cartões vazios de demonstração: mostram o formato do pôster sem usar
-  // nenhum título, receita ou dado de verdade.
-  function cartaoVazio(titulo, meta) {
-    var el = document.createElement("article");
-    el.className = "poster";
-    var t = document.createElement("div");
-    t.className = "titulo";
-    t.textContent = titulo;
-    var m = document.createElement("div");
-    m.className = "meta";
-    m.textContent = meta;
-    el.appendChild(t);
-    el.appendChild(m);
-    return el;
-  }
-
-  function preencher(id, quantidade, titulo, meta) {
-    var trilho = document.getElementById(id);
-    for (var i = 0; i < quantidade; i++) {
-      trilho.appendChild(cartaoVazio(titulo, meta));
-    }
-  }
-
-  preencher("trilho-para-assistir", 6, "Seu próximo título", "ano · IMDb — · onde assistir");
-  preencher("trilho-vistos", 4, "Título já visto", "marcado por você");
-  preencher("trilho-receitas", 6, "Sua próxima receita", "ingredientes · preparo · já fiz");
-
-  // Alternância de abas (demonstração).
-  var abaFilmes = document.getElementById("aba-filmes");
-  var abaReceitas = document.getElementById("aba-receitas");
-  var painelFilmes = document.getElementById("painel-filmes");
-  var painelReceitas = document.getElementById("painel-receitas");
-
-  function mostrar(qual) {
-    var filmes = qual === "filmes";
-    abaFilmes.classList.toggle("ativo", filmes);
-    abaReceitas.classList.toggle("ativo", !filmes);
-    painelFilmes.classList.toggle("oculto", !filmes);
-    painelReceitas.classList.toggle("oculto", filmes);
-  }
-  abaFilmes.addEventListener("click", function () { mostrar("filmes"); });
-  abaReceitas.addEventListener("click", function () { mostrar("receitas"); });
-
-  // Botões: nesta referência eles só explicam o comportamento esperado.
-  // No espaço de verdade, "Classificar próximos 50" dispara a classificação
-  // em segundo plano e "Atualizar agora" roda a rotina de atualização.
-  var status = document.getElementById("status-acao");
-  document.getElementById("btn-classificar").addEventListener("click", function () {
-    status.textContent = "Demonstração: no espaço de verdade, isto classifica os próximos 50 salvos sem coleção.";
-  });
-  document.getElementById("btn-atualizar").addEventListener("click", function () {
-    status.textContent = "Demonstração: no espaço de verdade, isto traz o que já foi classificado e refresca IMDb/onde assistir.";
-  });
-</script>
+<script src="demo-data.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

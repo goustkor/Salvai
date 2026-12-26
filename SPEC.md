@@ -26,25 +26,49 @@ seção 6). O dashboard é a vitrine; as coleções são a organização de orig
 
 ## 2. Visual
 
-Referência portátil: [`reference/index.html`](reference/index.html) (dashboard
-vazio, sem dados). O visual deve seguir esse espírito:
+Implementação de referência: [`reference/`](reference/) (`index.html`,
+`styles.css`, `app.js`, `demo-data.js` com dados fictícios rotulados como
+exemplo). Ela reproduz fielmente o visual e o comportamento do dashboard e
+deve ser **reutilizada como base** por quem instala — adaptando só o
+necessário à plataforma do espaço e ligando-a à persistência/ações reais —
+**sem redesenhar nem reinterpretar o produto do zero**. O visual é:
 
 - **Escuro e cinematográfico**, como um produto de streaming de verdade:
   fundo preto, contraste alto, nada de cara de template genérico.
 - **Logo "SALVAÍ"** em vermelho, no topo, como marca do produto.
-- **Hero grande** no topo da área de filmes/séries: um título em destaque
-  com imagem de fundo, gradiente escuro, título, metadados (ano, nota do
-  IMDb, onde assistir) e ações (marcar como visto, abrir o post original).
-- **Fileiras horizontais de pôsteres** (rolagem lateral), agrupando os
-  títulos — por exemplo: "Para assistir", "Já vistos", ou por gênero quando
-  houver dados suficientes. Cada pôster mostra imagem, título, ano e nota.
-- **Receitas no mesmo tema escuro**: cartões com foto, título e tempo/porções
-  quando a fonte informar; ao abrir, ingredientes e modo de preparo em
-  leitura confortável.
-- **Busca e filtros** nas duas áreas (por texto; em filmes/séries também por
-  visto/não visto e por plataforma, quando houver dados).
-- Estados vazios caprichados: antes da primeira classificação, o dashboard
-  explica o que vai aparecer ali e oferece classificar a primeira leva.
+- **Barra superior fixa** translúcida sobre o hero (solidifica ao rolar):
+  logo, abas "Filmes e séries" / "Receitas", busca instantânea por área
+  (lupa que abre o campo) e botão de atualizar das coleções classificadas.
+- **Hero grande** (quase tela cheia) no topo da área de filmes/séries: título
+  em destaque (o primeiro não visto, com tracinhos para trocar de destaque),
+  arte tipográfica gerada com a inicial gigante, selo "DOS SEUS SALVOS",
+  título condensado em caixa alta, metadados (selo IMDb clicável, ano, tipo,
+  conta-fonte, "✓ Visto"), descrição, chips de onde assistir e ações
+  ("Ver no Instagram", "Marcar como visto", detalhes).
+- **Fileiras horizontais de pôsteres** 2:3 (rolagem lateral com snap, setas
+  no desktop), nesta ordem e omitindo as vazias: "Para assistir", "Filmes",
+  "Séries", "Já vistos" (um título pode aparecer em mais de uma). A arte do
+  pôster é **tipográfica e gerada** (paletas escuras, motivos de fundo, grão
+  de filme, inicial gigante, nome palavra por linha) — sem depender de
+  fotos externas. Ações rápidas no pôster: alternar visto, post original e
+  detalhes; abaixo, nome, tipo/ano, selo IMDb e plataformas de assinatura.
+- **Receitas no mesmo tema escuro**, com acento dourado e tipografia
+  serifada: título "Receitas", subtítulo com contagens, grade de cartões
+  largos com arte tipográfica quente, contagem de ingredientes/passos e
+  ações "Ver receita" / "Marcar já fiz". No modal: ingredientes marcáveis
+  (checkboxes só da sessão, não persistem) e passos numerados dourados.
+- **Busca e filtros**: busca instantânea (catálogo casa título, descrição,
+  conta-fonte e plataformas; receitas casam nome, conta-fonte e
+  ingredientes) e chips em dois grupos — estado ("Todos", "Não vistos",
+  "Vistos") e tipo ("Filmes e séries", "Só filmes", "Só séries"). Buscar ou
+  filtrar troca a vitrine (hero + fileiras) pelo **modo grade**, com
+  "Limpar filtros" e estado vazio próprio.
+- **Modais** de título e receita sobrepostos (arte larga, ações, remoção com
+  confirmação inline "Remover do dashboard?", Escape/clique fora fecha),
+  edição de título dentro do modal e **adição manual** de título/receita no
+  rodapé das duas áreas, com validações e textos da referência.
+- Estados de carregamento (spinner), erro com "Tentar de novo" e vazios
+  caprichados, com os textos da implementação de referência.
 - Responsivo: funciona bem no celular e no computador.
 
 ## 3. Área de filmes e séries
@@ -185,9 +209,13 @@ já foi classificado; classificar olha os salvos ainda sem coleção.
   instalada com a do repositório, lê o changelog entre as versões, aplica as
   mudanças de visual/comportamento/esquema **preservando todos os dados e
   marcações**, e grava a nova versão instalada.
-- A referência visual em [`reference/`](reference/) é estática e vazia de
-  propósito: ela fixa o visual, mas quem instala deve criar o espaço de
-  verdade, com banco, ações e agendamento — não uma página estática.
+- A implementação em [`reference/`](reference/) roda com dados fictícios de
+  demonstração e marcações só na memória: ela fixa visual e comportamento,
+  mas quem instala deve **reutilizá-la como base** do espaço de verdade,
+  ligando o `adapter` de `app.js` às ações reais (carregar, marcar
+  visto/já fiz persistente, classificar, atualizar, adicionar/editar/
+  remover) e ao agendamento — não entregar uma página estática nem
+  redesenhar a interface.
 
 ## 10. O que este projeto não faz
 

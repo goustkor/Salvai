@@ -16,9 +16,11 @@ Faça o seguinte:
    mais nova e pare por aí.
 2. Leia o `CHANGELOG.md` e identifique tudo o que mudou entre a minha versão
    instalada e a versão do repositório. Leia também o `SPEC.md`, os esquemas
-   em `schema/` e a referência visual em `reference/` atualizados.
-3. Aplique as mudanças no meu espaço existente — visual, comportamento,
-   botões, rotina diária e esquema de dados — **preservando todos os meus
+   em `schema/` e a implementação de referência em `reference/` atualizados.
+3. Aplique as mudanças no meu espaço existente reutilizando a implementação
+   de `reference/` como base fiel (sem redesenhar do zero) — visual,
+   comportamento, botões, rotina diária e esquema de dados — **preservando
+   todos os meus
    dados**: filmes/séries, receitas, progresso de classificação e as
    marcações de "visto" e "já fiz". Não recrie o espaço do zero e não apague
    nem sobrescreva meus itens. Se o esquema tiver mudado, migre os dados

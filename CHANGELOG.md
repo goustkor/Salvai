@@ -13,6 +13,28 @@ semântico (`MAIOR.MENOR.CORREÇÃO`):
 - **MENOR**: funcionalidade nova compatível com os dados existentes.
 - **CORREÇÃO**: ajuste pequeno de visual, texto ou regra.
 
+## [1.1.0] - 2026-12-25
+
+### Alterado
+
+- `reference/` deixou de ser uma página visual simples e virou uma
+  **implementação de referência fiel e completa do front-end**
+  (`index.html`, `styles.css`, `app.js`, `demo-data.js`): barra fixa com
+  busca instantânea e atualizar, hero cinematográfico com arte tipográfica
+  gerada e tracinhos de destaque, faixa de classificação com todos os
+  textos de estado, chips de filtro (estado + tipo), fileiras de pôsteres
+  com ações rápidas e selo IMDb, modo grade na busca/filtro, modais de
+  título e receita (onde assistir agrupado, baixa confiança sem ficha,
+  edição, remoção com confirmação), receitas serifadas douradas com
+  ingredientes marcáveis, adição manual, estados de carregamento/erro/vazio
+  e dados de demonstração fictícios rotulados como exemplo.
+- `README.md`, `SPEC.md` e os prompts de instalação/atualização agora
+  deixam explícito que o repositório é o modelo distribuível recriado
+  fielmente (não o código interno do espaço de ninguém, sem dados
+  pessoais) e que quem instala deve **reutilizar a implementação de
+  referência como base**, ligando-a à persistência/ações do espaço, sem
+  redesenhar do zero.
+
 ## [1.0.0] - 2026-12-25
 
 Primeira versão distribuível do modelo.

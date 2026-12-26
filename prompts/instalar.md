@@ -10,20 +10,26 @@ repositório: <LINK_DO_REPOSITORIO>
 
 Faça o seguinte:
 
-1. Leia o `README.md`, o `SPEC.md`, os esquemas em `schema/` e a referência
-   visual em `reference/` do repositório. Eles são o modelo: especificação,
-   visual e modelo de dados vazios. Não há dados de outra pessoa para copiar.
-2. Crie um espaço full-stack chamado "Salvaí" na minha conta,
-   seguindo a especificação: visual escuro e cinematográfico estilo
-   streaming (logo SALVAÍ vermelha, hero grande, fileiras horizontais de
-   pôsteres), catálogo de filmes/séries com marcar como visto persistente,
-   busca e filtros, nota/link do IMDb e onde assistir no Brasil
-   (assinatura/aluguel/compra) quando confirmado, área de receitas com
-   ingredientes e modo de preparo extraídos da fonte e marcar "já fiz",
-   progresso de classificação, botão "Classificar próximos 50" e rotina de
-   atualização diária. A referência em `reference/` é só a base visual
-   estática; o espaço de verdade precisa de persistência, ações e
-   agendamento.
+1. Leia o `README.md`, o `SPEC.md`, os esquemas em `schema/` e a
+   implementação de referência em `reference/` do repositório. Eles são o
+   modelo distribuível recriado fielmente — não é o código interno do
+   espaço de ninguém e não há dados de outra pessoa para copiar (os itens
+   de `reference/demo-data.js` são fictícios e NÃO devem entrar no meu
+   catálogo).
+2. Crie um espaço full-stack chamado "Salvaí" na minha conta
+   **reutilizando a implementação de `reference/` como base visual e
+   comportamental fiel** (`index.html`, `styles.css`, `app.js`): barra
+   fixa, logo SALVAÍ vermelha, hero cinematográfico com arte tipográfica,
+   faixa de classificação, chips de filtro, fileiras de pôsteres, modo
+   grade na busca/filtro, modais de título/receita, selo IMDb, onde
+   assistir no Brasil (assinatura/aluguel/compra) quando confirmado,
+   receitas serifadas com ingredientes marcáveis, marcar visto/já fiz,
+   edição/remoção, adição manual, progresso, botão "Classificar próximos
+   50" e rotina de atualização diária. **Não redesenhe nem reinterprete a
+   interface do zero**; adapte só o necessário à plataforma do espaço e
+   ligue o `adapter` de `app.js` à persistência e às ações reais (banco do
+   espaço, classificação em segundo plano, atualização diária). O catálogo
+   nasce vazio.
 3. Grave no espaço a versão instalada, lendo o arquivo `VERSION` do
    repositório, para eu poder atualizar depois sem perder meus dados.
 4. Conecte o meu Instagram (peça minha autorização se precisar) e classifique

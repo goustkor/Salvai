@@ -16,9 +16,24 @@ posts salvos do seu Instagram em:
 O projeto foi pensado para rodar dentro do **Muse**: você aponta o seu Muse
 para este repositório, ele cria um espaço (dashboard) equivalente na sua
 conta, conecta o **seu** Instagram, classifica os **seus** salvos e guarda os
-**seus** dados. Nada aqui contém dados de outra pessoa: o repositório é só o
-modelo — especificação, referência visual, esquema de dados vazio e prompts
-de instalação/atualização.
+**seus** dados. Nada aqui contém dados de outra pessoa.
+
+## O que este repositório é — e o que ele não é
+
+- **É** o modelo distribuível do Salvaí: especificação completa
+  ([`SPEC.md`](SPEC.md)), uma **implementação de referência fiel do
+  front-end** ([`reference/`](reference/): hero cinematográfico, fileiras de
+  pôsteres, busca/filtros, modais, onde assistir, receitas, progresso e
+  botões, com dados de demonstração fictícios), esquema de dados vazio e
+  prompts de instalação/atualização. O Muse de quem instala **reutiliza
+  essa implementação como base** e liga-a à persistência e às ações do
+  espaço full-stack da pessoa — sem reinterpretar nem redesenhar o produto
+  do zero.
+- **Não é** o código interno do espaço de nenhuma pessoa, nem uma cópia do
+  dashboard pessoal de alguém: o código-fonte interno de um espaço do Muse
+  não é exportável, então este modelo foi **recriado fielmente** a partir do
+  comportamento e do visual do produto. Também não contém salvos, títulos,
+  receitas, contagens ou marcações de ninguém.
 
 ## Como instalar
 
@@ -26,8 +41,9 @@ de instalação/atualização.
    conectada) e autorize a leitura dos seus salvos quando ele pedir.
 2. Abra [`prompts/instalar.md`](prompts/instalar.md), copie o prompt pronto e
    cole no seu Muse, junto com o link (ou a pasta) deste repositório.
-3. O Muse vai ler a especificação ([`SPEC.md`](SPEC.md)), a referência
-   visual ([`reference/`](reference/)) e o esquema de dados
+3. O Muse vai ler a especificação ([`SPEC.md`](SPEC.md)), reutilizar a
+   implementação de referência ([`reference/`](reference/)) como base
+   visual e comportamental fiel e o esquema de dados
    ([`schema/`](schema/)), criar o espaço na sua conta e classificar a
    primeira leva de salvos.
 
@@ -52,7 +68,7 @@ nada manualmente nem perder suas marcações:
 | [`prompts/instalar.md`](prompts/instalar.md) | Prompt pronto para instalar o projeto no Muse de quem for usar. |
 | [`prompts/atualizar.md`](prompts/atualizar.md) | Prompt pronto para atualizar uma instalação existente sem perder dados. |
 | [`schema/`](schema/) | Modelo de dados vazio (JSON Schema) para filmes/séries, receitas, progresso e versão instalada. |
-| [`reference/`](reference/) | Referência visual portátil do dashboard vazio (HTML/CSS/JS estático, sem dados). É a base visual; o espaço de verdade é criado pelo Muse de cada pessoa, com persistência e ações. |
+| [`reference/`](reference/) | Implementação de referência fiel do front-end (HTML/CSS/JS, dados de demonstração fictícios): hero, fileiras, busca/filtros, modais, onde assistir, receitas, progresso e botões. Quem instala reutiliza esta base e liga-a à persistência/ações do espaço full-stack. |
 | [`VERSION`](VERSION) | Versão atual do modelo. |
 | [`CHANGELOG.md`](CHANGELOG.md) | O que mudou em cada versão. |
 
