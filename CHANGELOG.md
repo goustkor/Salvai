@@ -13,6 +13,19 @@ semântico (`MAIOR.MENOR.CORREÇÃO`):
 - **MENOR**: funcionalidade nova compatível com os dados existentes.
 - **CORREÇÃO**: ajuste pequeno de visual, texto ou regra.
 
+## [1.3.1] - 2026-12-25
+
+### Adicionado
+
+- **Pesquisa sobre o limite do Instagram no `OPERACAO.md`**: a API
+  oficial (contas profissionais) tem limite publicado pela Meta
+  (4.800 × impressões/24h; 200 × usuários/hora em Business Discovery e
+  Hashtag Search), mas esse não é o acesso que o Salvaí usa — para
+  salvos/coleções da conta pessoal não há número público, o limite é
+  dinâmico e aparece como 429, com teto prático de algumas dezenas de
+  chamadas individuais por sessão pesada, como observado. O orçamento
+  conservador do projeto segue valendo.
+
 ## [1.3.0] - 2026-12-25
 
 ### Adicionado

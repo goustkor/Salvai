@@ -26,6 +26,33 @@ observação prática e regra de segurança:
   orçamento, quem fica temporariamente limitado é a conta dela. Por isso
   o orçamento abaixo é conservador de propósito.
 
+### O que a pesquisa pública mostra (consultado em 2026-12-25)
+
+- A **API oficial** do Instagram (contas profissionais) tem limite
+  publicado pela Meta: para a maioria dos endpoints, chamadas em 24h =
+  **4.800 × impressões da conta**; Business Discovery e Hashtag Search
+  usam **200 × usuários do app por hora**; publicação, 100 posts/24h.
+  Referências que citam a documentação da Meta:
+  [Adeli](https://www.tryadeli.com/blog/instagram-api-rate-limit),
+  [API for Agents](https://apiforagents.dev/guides/is-the-instagram-api-free),
+  [CaptAPI](https://captapi.com/blog/instagram-api-cost).
+- **Esse limite oficial não é o nosso caso.** O Salvaí lê os salvos e as
+  coleções da conta pessoal da pessoa pela conexão do Muse dela — não é
+  a API oficial de contas profissionais. Para esse tipo de acesso a Meta
+  **não publica um número** de requisições; o limite é aplicado de forma
+  dinâmica (conta, sessão, ritmo, histórico) e aparece como **429**.
+  Guias de terceiros falam em "cerca de 200 requisições/hora" para
+  acessos não oficiais, mas isso é estimativa de praticantes, não regra
+  da Meta — e a nossa observação real (429 após algumas dezenas de
+  chamadas individuais numa sessão pesada) mostra que, para abrir post
+  por post, o teto prático é bem menor que isso.
+- Conclusão do projeto: **não existe "limite certinho" para prometer**.
+  O orçamento da seção 2 (levas de até 50, diária de até 20, uma coleção
+  por vez, parar no primeiro 429) é a regra de segurança calibrada pela
+  observação real. Se uma instalação observar um comportamento diferente
+  (429 muito antes ou muito depois), registre no espaço dela e ajuste o
+  ritmo para baixo — nunca para cima sem evidência.
+
 ## 2. Orçamento prático de requisições (regra do projeto)
 
 Trate estes tetos como **orçamento de segurança**, não como garantia de
