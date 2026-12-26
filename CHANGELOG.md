@@ -13,6 +13,43 @@ semântico (`MAIOR.MENOR.CORREÇÃO`):
 - **MENOR**: funcionalidade nova compatível com os dados existentes.
 - **CORREÇÃO**: ajuste pequeno de visual, texto ou regra.
 
+## [1.7.1] - 2026-12-26
+
+### Corrigido
+
+- **Chips de plataforma fundem variantes da mesma plataforma.** As
+  fontes de "onde assistir" gravam variantes — plano com anúncios ou
+  canal dentro de outra loja — e cada uma virava um chip de filtro
+  separado ("Netflix" × "Netflix Standard with Ads", "Apple TV" ×
+  "Apple TV Amazon Channel", "HBO Max" × "HBO Max Amazon Channel").
+  Agora chip, filtro e exibição resumida usam o **nome normalizado**
+  da plataforma: só caem os sufixos conhecidos **" Amazon Prime
+  Video Channel"**, **" Prime Video Channel"**, **" Amazon
+  Channel"**, **" Apple TV Channel"**, **" Standard with Ads"**,
+  **" Basic with Ads"** e **" with Ads"** (nessa ordem, repetindo
+  até não sobrar nenhum, sem diferenciar maiúsculas; regra completa
+  no `SPEC.md` seção 3). É conservador: plataformas realmente
+  distintas não se fundem — "Prime Video" continua "Prime Video",
+  "Claro tv+" continua "Claro tv+" e "Apple TV Store"
+  (aluguel/compra) não vira "Apple TV" (assinatura), com os grupos
+  assinatura/aluguel/compra/"em breve" seguindo separados. Na
+  ficha, variantes repetidas no mesmo título viram um chip só por
+  grupo, com o nome original gravado acessível no detalhe do chip.
+  A demo da referência ganhou variantes fictícias rotuladas
+  ("Beta Stream Exemplo Standard with Ads" / "… Amazon Channel")
+  demonstrando a fusão.
+- **Enriquecimento grava nome já normalizado.** A classificação pelo
+  botão "Classificar próximos 50", a tarefa diária e a instalação
+  passam a gravar os nomes de plataforma de "onde assistir" já
+  normalizados pela mesma regra (e deduplicados por grupo no mesmo
+  título), em vez de depender só da normalização na exibição
+  (`SPEC.md`, `OPERACAO.md` e prompts alinhados).
+
+**Para quem já instalou:** atualizar não muda dados nem marcações e
+não exige migração — títulos já gravados com variante passam a cair
+no chip da plataforma-base; os nomes gravados vão sendo normalizados
+aos poucos pelo enriquecimento (botão/diária).
+
 ## [1.7.0] - 2026-12-26
 
 ### Adicionado

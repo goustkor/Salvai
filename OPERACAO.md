@@ -156,11 +156,18 @@ ela, o Salvaí fica parado no dia da instalação.
      `trailer_url` e onde assistir quando confirmados — nunca inventar
      sinopse nem trailer), itens simples entram nas
      categorias comuns, contagens e progresso são atualizados, sem
-     duplicar.
+     duplicar. Os nomes de plataforma de "onde assistir" são
+     gravados **já normalizados** e deduplicados por grupo (regra e
+     lista de sufixos no `SPEC.md` seção 3: ex.: "Netflix Standard
+     with Ads" grava como Netflix, "HBO Max Amazon Channel" como
+     HBO Max; "Prime Video", "Claro tv+" e "Apple TV Store" não
+     mudam).
   5. Refresca nota do IMDb, capa (`poster_url`), sinopse curta
      (`sinopse`, preenchendo a confirmada de quem ainda não tem),
      `trailer_url` (só trailer oficial confirmado) e onde assistir dos
-     títulos existentes, preservando marcações de visto/já fiz.
+     títulos existentes, preservando marcações de visto/já fiz —
+     gravando os nomes de plataforma já normalizados, o que corrige
+     aos poucos variantes antigas.
   6. Respeita o orçamento da seção 2 e as regras de limite da seção 3.
      **Se bater 429, para imediatamente, sem retry**, registra o
      progresso parcial e retoma no dia seguinte sem duplicar.
@@ -182,7 +189,8 @@ ela, o Salvaí fica parado no dia da instalação.
   tiver, **não duplica** — só confere se o texto dela está alinhado com
   o modelo atual (novos com prioridade e teto de 20/dia, cota restante
   para o backlog, teto total de 30 posts/dia, parar em 429 sem retry,
-  nunca em paralelo com o botão) e ajusta se a pessoa concordar, sem
+  nunca em paralelo com o botão, nomes de plataforma gravados já
+  normalizados) e ajusta se a pessoa concordar, sem
   mudar o horário já escolhido.
 
 ## 5. Botão "Classificar próximos 50" (especificação completa)
@@ -228,7 +236,9 @@ recria o botão exatamente assim:
   regras do `SPEC.md` seção 6: inspecionar cada post, coleção mais
   adequada, criar coleção só quando nenhuma servir, manter nos Salvos e
   nas coleções existentes, não renomear/remover nada, enriquecer
-  filmes/séries e receitas, criar itens simples das categorias comuns e
+  filmes/séries e receitas (gravando os nomes de plataforma de "onde
+  assistir" **já normalizados** e deduplicados por grupo — `SPEC.md`
+  seção 3), criar itens simples das categorias comuns e
   registrar baixa confiança. A página reconsulta o estado periodicamente
   até a leva terminar (a referência usa 8s).
 - **Sem duplicar:** item já no dashboard (mesmo link de post) é

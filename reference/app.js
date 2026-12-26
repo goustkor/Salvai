@@ -8,7 +8,10 @@
  * inicial, vitrine com hero (sinopse curta, nota IMDb, ano e tipo
  * quando confirmados) e fileiras de cards limpos, busca
  * instantânea, chips de filtro roláveis (tipo + estado + plataforma
- * de assinatura, combinados com AND) que trocam para o modo grade,
+ * de assinatura com nome normalizado — variantes como "Netflix
+ * Standard with Ads" e "HBO Max Amazon Channel" fundem no chip da
+ * plataforma-base, ver nomePlataformaNormalizado — combinados com
+ * AND) que trocam para o modo grade,
  * fichas de título/receita em tela cheia no celular (pôster expansível ao
  * arrastar para baixo, trailer oficial quando confirmado), marcar
  * visto/já fiz, onde assistir agrupado, selo IMDb, item de baixa
@@ -77,7 +80,7 @@ const estado = {
   busca: "",
   filtroEstado: "todos", // todos | nao-vistos | vistos
   filtroTipo: "todos", // todos | filme | serie
-  filtroPlataforma: null, // nome da plataforma de assinatura | null
+  filtroPlataforma: null, // nome NORMALIZADO da plataforma de assinatura | null
   filtroReceita: "todas", // todas | nao-fiz | ja-fiz
   destaqueId: null,
   titulos: [],
@@ -768,12 +771,85 @@ async function alternarVisto(item, botao) {
  * desliga aquela dimensão. "Todos" limpa as três dimensões de uma
  * vez (a busca digitada continua valendo) e fica ativo quando
  * nenhuma dimensão está filtrando. Qualquer filtro ativo (ou busca)
- * troca a vitrine (hero + fileiras) pelo modo grade. */
+ * troca a vitrine (hero + fileiras) pelo modo grade.
+ *
+ * Normalização de plataforma (1.7.1): fontes de "onde assistir"
+ * gravam variantes da mesma plataforma — plano com anúncios ou
+ * canal dentro de outra loja — e cada variante viraria um chip
+ * separado ("Netflix" × "Netflix Standard with Ads", "Apple TV" ×
+ * "Apple TV Amazon Channel", "HBO Max" × "HBO Max Amazon Channel").
+ * Chip, filtro e exibição resumida usam o nome NORMALIZADO: só
+ * caem os sufixos conhecidos da lista abaixo (do mais longo para o
+ * mais curto, repetindo até não sobrar nenhum; comparação sem
+ * diferenciar maiúsculas). É conservador de propósito: nada de
+ * remover prefixo nem palavra genérica, então plataformas realmente
+ * distintas continuam distintas — "Prime Video" continua "Prime
+ * Video", "Claro tv+" continua "Claro tv+" e "Apple TV Store"
+ * (aluguel/compra) NÃO vira "Apple TV" (assinatura); os grupos
+ * assinatura/aluguel/compra/"em breve" seguem separados. A ficha
+ * mostra o nome normalizado deduplicado por grupo e guarda o nome
+ * original gravado como detalhe (title/aria-label do chip). O
+ * enriquecimento futuro já deve gravar o nome normalizado (ver
+ * SPEC.md seção 3 e OPERACAO.md); esta normalização na exibição
+ * cobre os dados já gravados com variante. */
+const SUFIXOS_VARIANTE_PLATAFORMA = [
+  " Amazon Prime Video Channel",
+  " Prime Video Channel",
+  " Amazon Channel",
+  " Apple TV Channel",
+  " Standard with Ads",
+  " Basic with Ads",
+  " with Ads"
+];
+
+function nomePlataformaNormalizado(nome) {
+  let limpo = esc(nome).trim().replace(/\s+/g, " ");
+  let removeu = true;
+  while (removeu) {
+    removeu = false;
+    for (const sufixo of SUFIXOS_VARIANTE_PLATAFORMA) {
+      // Só remove se sobrar um nome: "Amazon Channel" sozinho (sem
+      // plataforma-base) fica como está, nunca vira texto vazio.
+      if (limpo.length > sufixo.length
+          && limpo.toLowerCase().endsWith(sufixo.toLowerCase())) {
+        limpo = limpo.slice(0, -sufixo.length).trim();
+        removeu = true;
+        break;
+      }
+    }
+  }
+  return limpo;
+}
+
+// Lista de plataformas de um mesmo grupo/título já resumida: nome
+// normalizado, sem repetir a mesma plataforma (ex.: "Netflix" +
+// "Netflix Standard with Ads" no mesmo título viram um item só).
+// `detalhe` guarda os nomes originais gravados quando diferem do
+// normalizado, para a ficha não perder essa informação.
+function plataformasResumidas(nomes) {
+  const porChave = new Map(); // nome normalizado (minúsculas) -> item
+  (nomes || []).forEach((bruto) => {
+    const original = esc(bruto).trim();
+    if (!original) return;
+    const nome = nomePlataformaNormalizado(original);
+    const chave = normalizar(nome);
+    if (!porChave.has(chave)) porChave.set(chave, { nome, originais: [] });
+    const item = porChave.get(chave);
+    if (!item.originais.includes(original)) item.originais.push(original);
+  });
+  return [...porChave.values()].map((item) => ({
+    nome: item.nome,
+    detalhe: item.originais.some((o) => o !== item.nome)
+      ? item.originais.join(" · ")
+      : null
+  }));
+}
+
 function plataformasAssinatura() {
   const porNome = new Map(); // nome normalizado -> nome de exibição
   estado.titulos.forEach((t) => {
     (t.ondeAssistirBr?.assinatura || []).forEach((nome) => {
-      const exibicao = esc(nome).trim();
+      const exibicao = nomePlataformaNormalizado(nome);
       const chave = normalizar(exibicao);
       if (chave && !porNome.has(chave)) porNome.set(chave, exibicao);
     });
@@ -783,12 +859,15 @@ function plataformasAssinatura() {
 }
 
 // Se a plataforma filtrada sumir dos dados (atualização/remoção),
-// o filtro cai em vez de prender a grade num vazio sem chip.
+// o filtro cai em vez de prender a grade num vazio sem chip. Um
+// filtro gravado como variante ("Netflix Standard with Ads") é
+// reescrito para o nome normalizado do chip correspondente.
 function validarFiltroPlataforma() {
   if (!estado.filtroPlataforma) return;
-  const existe = plataformasAssinatura()
-    .some((p) => normalizar(p) === normalizar(estado.filtroPlataforma));
-  if (!existe) estado.filtroPlataforma = null;
+  const alvo = normalizar(nomePlataformaNormalizado(estado.filtroPlataforma));
+  const correspondente = plataformasAssinatura()
+    .find((p) => normalizar(p) === alvo);
+  estado.filtroPlataforma = correspondente || null;
 }
 
 function filtrosAtivos() {
@@ -803,20 +882,26 @@ function modoGrade() {
 
 function titulosFiltrados() {
   const termo = normalizar(estado.busca);
-  const plataforma = normalizar(estado.filtroPlataforma);
+  const plataforma = normalizar(nomePlataformaNormalizado(estado.filtroPlataforma));
   return estado.titulos.filter((t) => {
     if (estado.filtroTipo !== "todos" && t.tipo !== estado.filtroTipo) return false;
     if (estado.filtroEstado === "vistos" && !t.visto) return false;
     if (estado.filtroEstado === "nao-vistos" && t.visto) return false;
+    // O chip é o nome normalizado; título gravado só com a variante
+    // ("HBO Max Amazon Channel") casa com o chip "HBO Max".
     if (plataforma && !(t.ondeAssistirBr?.assinatura || [])
-      .some((p) => normalizar(p) === plataforma)) return false;
+      .some((p) => normalizar(nomePlataformaNormalizado(p)) === plataforma)) return false;
     if (!termo) return true;
     const onde = t.ondeAssistirBr;
     const plataformas = onde
       ? [...(onde.assinatura || []), ...(onde.aluguel || []), ...(onde.compra || []),
          ...(onde.emBreve || []).map((e) => e.plataforma)]
       : [];
-    return [t.titulo, t.sinopse, t.contaFonte, ...plataformas]
+    // Busca casa o nome gravado e o normalizado ("netflix" acha a
+    // variante com anúncios; "amazon channel" continua achando).
+    const nomesBuscaveis = plataformas.flatMap(
+      (p) => [p, nomePlataformaNormalizado(p)]);
+    return [t.titulo, t.sinopse, t.contaFonte, ...nomesBuscaveis]
       .some((campo) => normalizar(campo).includes(termo));
   });
 }
@@ -888,7 +973,8 @@ function chipsFiltro() {
   if (plataformas.length) {
     divisoria();
     plataformas.forEach((nome) => {
-      const ativo = normalizar(estado.filtroPlataforma) === normalizar(nome);
+      const ativo = normalizar(nomePlataformaNormalizado(estado.filtroPlataforma))
+        === normalizar(nome);
       chip(nome, ativo, () => {
         estado.filtroPlataforma = ativo ? null : nome;
       }, "Só títulos em assinatura na " + nome);
@@ -1347,16 +1433,45 @@ function secaoFontes(item) {
 function secaoOndeAssistir(item) {
   const onde = item.ondeAssistirBr;
   const temNota = item.imdb?.nota != null;
-  const grupos = [
-    ["Assinatura", (onde?.assinatura || []).map((p) => ({ nome: p }))],
-    ["Aluguel", (onde?.aluguel || []).map((p) => ({ nome: p }))],
-    ["Compra", (onde?.compra || []).map((p) => ({ nome: p }))],
-    ["Em breve", (onde?.emBreve || []).map((e) => ({
-      nome: e.plataforma +
-        (e.dataAnunciada ? " · " + dataPtBr(e.dataAnunciada) : "") +
-        (e.paisDoAnuncio ? " (" + e.paisDoAnuncio + ")" : ""),
+  // Exibição resumida (1.7.1): nome normalizado e deduplicado dentro
+  // de cada grupo — variantes da mesma plataforma no mesmo título
+  // viram um chip só, com o nome original gravado no detalhe. Os
+  // grupos continuam separados: "Apple TV" em Assinatura e "Apple
+  // TV Store" em Aluguel/Compra não se fundem.
+  const emBreveResumido = () => {
+    const porChave = new Map();
+    (onde?.emBreve || []).forEach((e) => {
+      const original = esc(e.plataforma).trim();
+      if (!original) return;
+      const base = nomePlataformaNormalizado(original);
+      const chave = [normalizar(base), e.dataAnunciada || "",
+        e.paisDoAnuncio || ""].join("|");
+      if (!porChave.has(chave)) {
+        porChave.set(chave, {
+          nome: base +
+            (e.dataAnunciada ? " · " + dataPtBr(e.dataAnunciada) : "") +
+            (e.paisDoAnuncio ? " (" + e.paisDoAnuncio + ")" : ""),
+          base,
+          originais: [],
+          emBreve: true
+        });
+      }
+      const item = porChave.get(chave);
+      if (!item.originais.includes(original)) item.originais.push(original);
+    });
+    return [...porChave.values()].map((item) => ({
+      nome: item.nome,
+      detalhe: item.originais.some((o) => o !== item.base)
+        ? item.originais.join(" · ")
+        : null,
       emBreve: true
-    }))]
+    }));
+  };
+  const grupos = [
+    ["Assinatura", plataformasResumidas(onde?.assinatura)],
+    ["Aluguel", plataformasResumidas(onde?.aluguel)],
+    ["Compra", plataformasResumidas(onde?.compra)],
+    ["Em breve", emBreveResumido()]
   ].filter(([, itens]) => itens.length);
 
   if (!grupos.length && !temNota && !onde) return null;
@@ -1378,8 +1493,17 @@ function secaoOndeAssistir(item) {
     const grupo = el("div", "grupo-plataformas" + (rotulo === "Em breve" ? " em-breve" : ""));
     grupo.append(el("div", "rotulo", rotulo));
     const chips = el("div", "plataformas");
-    itens.forEach((p) => chips.append(
-      el("span", "plataforma" + (p.emBreve ? " em-breve" : ""), p.nome)));
+    itens.forEach((p) => {
+      const chip = el("span",
+        "plataforma" + (p.emBreve ? " em-breve" : ""), p.nome);
+      // Detalhe original gravado (ex.: "Netflix Standard with Ads")
+      // continua acessível sem virar um segundo chip da plataforma.
+      if (p.detalhe) {
+        chip.title = p.detalhe;
+        chip.setAttribute("aria-label", p.nome + " (" + p.detalhe + ")");
+      }
+      chips.append(chip);
+    });
     grupo.append(chips);
     secao.append(grupo);
   });

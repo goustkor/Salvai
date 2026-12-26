@@ -51,8 +51,13 @@ Faça o seguinte:
    até 20/dia; cota que sobrar sincronizando gradualmente o backlog —
    salvos sem coleção e itens de categorias não listados — dentro do
    teto total de 30 posts/dia; em 429 parar sem retry e retomar no dia
-   seguinte sem duplicar; nunca em paralelo com o botão) e ajuste se eu
-   concordar, sem mudar o horário que eu já escolhi.
+   seguinte sem duplicar; nunca em paralelo com o botão; nomes de
+   plataforma de "onde assistir" gravados já normalizados, conforme o
+   `SPEC.md` seção 3) e ajuste se eu
+   concordar, sem mudar o horário que eu já escolhi. Dados já gravados
+   com variante de plataforma não precisam de migração: o front-end
+   normaliza na exibição (chip/filtro) e o enriquecimento futuro
+   grava o nome já normalizado.
 6. Ao terminar, grave a nova versão instalada no espaço e me resuma: de qual
    versão eu saí, para qual fui, o que mudou no meu dashboard, a situação
    da tarefa diária (criada agora com horário X, ou já existia) e a confirmação

@@ -141,6 +141,11 @@ necessário à plataforma do espaço e ligando-a à persistência/ações reais 
   combinadas com AND** — tipo (filme/série), estado (não
   vistos/vistos) e plataforma: ex., "Filmes" + "Não vistos" +
   Netflix mostra só filmes não vistos em assinatura na Netflix.
+  O chip de plataforma usa o **nome normalizado** (seção 3):
+  variantes gravadas da mesma plataforma — "Netflix Standard with
+  Ads", "Apple TV Amazon Channel", "HBO Max Amazon Channel" — não
+  viram chips separados; fundem no chip da plataforma-base, e o
+  filtro encontra também os títulos gravados só com a variante.
   Dentro de cada dimensão a escolha é única e tocar no chip ativo
   desliga aquela dimensão; **"Todos" limpa as três dimensões** (a
   busca digitada continua) e fica ativo quando nada está filtrando.
@@ -269,6 +274,30 @@ Cada título do catálogo guarda (ver [`schema/filme-serie.schema.json`](schema/
   verificação registrada. Lançamentos futuros anunciados podem aparecer como
   "em breve", com a data anunciada e o país do anúncio, sem prometer
   disponibilidade local que não foi confirmada.
+  - **Nome de plataforma normalizado (1.7.1)**: as fontes de "onde
+    assistir" gravam variantes da mesma plataforma — plano com
+    anúncios ou canal dentro de outra loja. Chip de filtro (seção
+    2), contagem e exibição resumida usam o nome normalizado, que
+    só remove estes sufixos conhecidos, do mais longo para o mais
+    curto, repetindo até não sobrar nenhum e sem diferenciar
+    maiúsculas: **" Amazon Prime Video Channel"**, **" Prime Video
+    Channel"**, **" Amazon Channel"**, **" Apple TV Channel"**,
+    **" Standard with Ads"**, **" Basic with Ads"** e **" with
+    Ads"**. Ex.: "Netflix Standard with Ads" → Netflix; "Apple TV
+    Amazon Channel" → Apple TV; "HBO Max Amazon Channel" → HBO Max.
+    A lista é conservadora de propósito — nada de remover prefixo
+    nem palavra genérica — e plataformas realmente distintas **não**
+    se fundem: "Prime Video" continua "Prime Video", "Claro tv+"
+    continua "Claro tv+" e "Apple TV Store" (aluguel/compra) **não**
+    vira "Apple TV" (assinatura); os grupos
+    assinatura/aluguel/compra/"em breve" seguem separados, e a
+    normalização vale dentro de cada grupo. Variantes repetidas no
+    mesmo título são **deduplicadas** por grupo (um chip só na
+    ficha); a ficha pode manter o nome original gravado como
+    detalhe do chip. O **enriquecimento** (botão "Classificar
+    próximos 50", tarefa diária e instalação) grava os nomes **já
+    normalizados** e deduplicados; a normalização na exibição cobre
+    os dados antigos gravados com variante, sem migração.
 - **Visto**: marcação persistente da pessoa ("já vi"), que sobrevive a
   atualizações do dashboard e a novas classificações.
 
@@ -383,7 +412,9 @@ Fluxo de cada leva:
    (`trailer_url`)** e onde assistir quando confirmados — título novo
    já nasce com sinopse curta e `trailer_url` quando houver fonte/
    trailer oficial confirmados para ele; sem confirmação, ficam nulos
-   (a diária preenche depois, seção 8). Para posts das **categorias comuns**,
+   (a diária preenche depois, seção 8). Os nomes de plataforma de
+   "onde assistir" são gravados **já normalizados** e deduplicados
+   por grupo (seção 3). Para posts das **categorias comuns**,
    criar/atualizar o **item simples** da categoria (ver
    [`schema/categoria.schema.json`](schema/categoria.schema.json)): título
    curto, **breve descrição resumida fielmente da fonte** (legenda, texto
@@ -455,7 +486,9 @@ Todo dia, a tarefa:
   aparecer; nunca inventa) e onde assistir dos títulos existentes —
   inclusive preenchendo a sinopse curta confirmada dos títulos que
   ainda não têm —, registrando a nova data de verificação,
-  preservando marcações.
+  preservando marcações. Ao gravar "onde assistir", os nomes de
+  plataforma vão **já normalizados** e deduplicados por grupo
+  (seção 3), o que também corrige aos poucos variantes antigas.
 - Respeita o orçamento de requisições; **em 429, para imediatamente,
   sem retry**, registra o progresso parcial e retoma no dia seguinte
   sem duplicar, reportando o que entrou e o que faltou.

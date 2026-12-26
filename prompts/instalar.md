@@ -34,7 +34,9 @@ Faça o seguinte:
    vermelha, hero cinematográfico com arte tipográfica, faixa de
    classificação com progresso e botão "Classificar próximos 50"
    **somente na tela inicial** (nunca dentro de categoria nem na ficha),
-   chips de filtro, fileiras de cards de filme limpos (capa, título,
+   chips de filtro (plataforma com nome normalizado: variantes como
+   "Netflix Standard with Ads" fundem no chip da plataforma-base),
+   fileiras de cards de filme limpos (capa, título,
    ano, estrela+nota no canto), modo grade na
    busca/filtro, fichas de título/receita em tela cheia no celular com
    pôster expansível e trailer oficial quando confirmado, onde assistir no
@@ -84,7 +86,12 @@ Faça o seguinte:
    curta (`sinopse`, de fonte confiável do título confirmado — nunca
    inventar), trailer oficial (`trailer_url`, só quando confirmado
    para o título e ano exatos — nunca inventar) e onde assistir no
-   Brasil somente quando a correspondência estiver confirmada; o que não der
+   Brasil somente quando a correspondência estiver confirmada, gravando
+   os nomes de plataforma **já normalizados** e deduplicados por grupo
+   (regra e lista de sufixos no `SPEC.md` seção 3: ex.: "Netflix
+   Standard with Ads" grava como Netflix, "HBO Max Amazon Channel"
+   como HBO Max; "Prime Video", "Claro tv+" e "Apple TV Store" não
+   mudam); o que não der
    para confirmar fica como "título a confirmar", sem ficha. Para as
    receitas, extraia ingredientes e preparo da fonte, sem inventar nada.
    Para as **categorias comuns** (e as preexistentes), colete nome,

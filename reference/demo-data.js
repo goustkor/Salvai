@@ -20,11 +20,17 @@
  * assinatura também são fictícias e variadas (Alfa/Beta/Gama/Delta …
  * Exemplo), para os chips de filtro por plataforma aparecerem. Título
  * a confirmar fica sem sinopse, sem nota e sem plataformas.
+ *
+ * Variantes fictícias de plataforma (1.7.1): "Beta Stream Exemplo
+ * Standard with Ads" (no mesmo título que já tem "Beta Stream
+ * Exemplo") e "Beta Stream Exemplo Amazon Channel" (em outro
+ * título) demonstram a fusão — um chip só de "Beta Stream Exemplo"
+ * no filtro, e um chip só na ficha do título com as duas formas.
  */
 "use strict";
 
 window.SALVAI_DEMO = {
-  versaoModelo: "1.7.0",
+  versaoModelo: "1.7.1",
 
   progresso: {
     totalSalvos: 340,
@@ -319,7 +325,10 @@ window.SALVAI_DEMO = {
       ],
       imdb: { nota: 7.8, url: "https://www.imdb.com/" },
       ondeAssistirBr: {
-        assinatura: ["Alfa Play Exemplo", "Beta Stream Exemplo"],
+        // Variante fictícia no mesmo título: funde com "Beta Stream
+        // Exemplo" no chip de filtro e na ficha (1.7.1).
+        assinatura: ["Alfa Play Exemplo", "Beta Stream Exemplo",
+          "Beta Stream Exemplo Standard with Ads"],
         aluguel: ["Loja Exemplo"],
         compra: ["Loja Exemplo"],
         emBreve: [],
@@ -340,7 +349,9 @@ window.SALVAI_DEMO = {
       postOrigemUrl: "https://www.instagram.com/",
       imdb: { nota: 8.6, url: "https://www.imdb.com/" },
       ondeAssistirBr: {
-        assinatura: ["Beta Stream Exemplo"],
+        // Só a variante fictícia: o filtro pelo chip "Beta Stream
+        // Exemplo" precisa encontrar este título também (1.7.1).
+        assinatura: ["Beta Stream Exemplo Amazon Channel"],
         aluguel: [],
         compra: [],
         emBreve: [],

@@ -52,7 +52,13 @@ registre o motivo e retome amanhã.
    oficial (`trailer_url`, ex.: YouTube/Vimeo do estúdio/distribuidora,
    só quando confirmado para o título e ano exatos — nunca inventar nem
    usar trailer de outro título) e onde assistir no Brasil somente
-   quando a correspondência estiver confirmada, receita sem inventar ingrediente
+   quando a correspondência estiver confirmada — gravando os nomes de
+   plataforma **já normalizados** e deduplicados por grupo (regra e
+   lista de sufixos no `SPEC.md` seção 3: ex.: "Netflix Standard with
+   Ads" grava como Netflix, "Apple TV Amazon Channel" como Apple TV,
+   "HBO Max Amazon Channel" como HBO Max; "Prime Video", "Claro tv+"
+   e "Apple TV Store" não mudam, e assinatura/aluguel/compra seguem
+   separados) —, receita sem inventar ingrediente
    ou passo. Itens das categorias comuns (novos ou sincronizados do
    backlog) entram como item simples
    (título curto, breve descrição resumida fielmente da fonte, autor,
@@ -68,7 +74,9 @@ registre o motivo e retome amanhã.
    `trailer_url` (preencha quando um trailer oficial confirmado
    aparecer; sem confirmação, deixe nulo) e onde assistir dos
    títulos existentes que estiverem vencidos, registrando a data da
-   verificação e preservando as marcações.
+   verificação e preservando as marcações. Ao gravar "onde assistir",
+   normalize os nomes de plataforma (item 4), corrigindo aos poucos
+   variantes antigas.
 6. **Respeite os limites do Instagram** (ver `OPERACAO.md` do
    repositório): tetos de 20 novos/dia e 30 posts/dia no total, uma
    coleção/operação por vez, progresso parcial gravado item a item,
