@@ -13,6 +13,55 @@ semântico (`MAIOR.MENOR.CORREÇÃO`):
 - **MENOR**: funcionalidade nova compatível com os dados existentes.
 - **CORREÇÃO**: ajuste pequeno de visual, texto ou regra.
 
+## [1.5.0] - 2026-12-25
+
+### Adicionado
+
+- **Trailer oficial na ficha** (`trailer_url` no schema; `trailerUrl` na
+  referência): quando confirmado para o título e ano exatos, a ficha
+  mostra um playerzinho 16/9 — fachada com play que carrega o embed
+  oficial (YouTube/Vimeo) ao tocar, ou botão visual de player abrindo
+  em nova aba quando a URL não é incorporável, sempre com link de
+  reserva. Enriquecimento (classificação, tarefa diária, instalação)
+  passa a preencher `trailer_url` de títulos novos quando confirmado —
+  nunca inventado, nunca de outro título. Campo opcional também no
+  formulário manual de título.
+- **Pôster/foto da ficha expansível**: ao abrir, a imagem aparece
+  reduzida/recortada como antes; arrastar para baixo a partir do topo
+  da ficha (gesto tipo pull-to-refresh) expande até mostrar a imagem
+  inteira, sem corte, com transição. Tocar na expandida ou rolar a
+  ficha volta ao reduzido; tocar na reduzida também expande (atalho no
+  desktop). Comportamento completo no `SPEC.md` seção 2.
+
+### Alterado
+
+- **Cards de categoria sem gradientes coloridos**: fundo sólido escuro
+  elegante. Hierarquia nova na tela inicial — **especiais** (Filmes e
+  séries, Receitas) um por linha, largura total, ícone grande à
+  esquerda, título à direita do ícone, contagem e botão "i";
+  **comuns/preexistentes** abaixo, sem ícone, cards simples sólidos com
+  título/contagem/"i" e selo "Coleção sua" discreto.
+- **Card de filme/série limpo**: saem os três botões sobre o card, o
+  selo IMDb e os nomes das plataformas embaixo. Fica capa, título, ano
+  (se houver) e **estrela + nota no canto superior direito**. Com capa
+  oficial, só a capa (sem arte tipográfica por cima). Plataformas, nota
+  completa com link do IMDb e ações (visto, editar etc.) continuam
+  dentro da ficha; marcar visto segue pela ficha (e pelo hero).
+- **Faixa de classificação só na tela inicial**: o botão "Classificar
+  próximos 50", o progresso e o status aparecem somente na tela
+  inicial de categorias — dentro de categoria (catálogo, receitas,
+  lista simples) e na ficha, não aparecem mais (`SPEC.md` seção 5 e
+  `OPERACAO.md` seção 5 atualizados).
+
+### Corrigido
+
+- **Botão voltar do celular fecha a camada atual**, não o espaço:
+  histórico interno empilha categoria, menu, busca global e ficha
+  (`pushState`); o voltar fecha na ordem ficha > busca > menu >
+  categoria > início, e só sai quando não há camada aberta. Fechar
+  pelo botão (✕, Escape, casinha, logo) passa pelo mesmo caminho, sem
+  duplicar entradas. Vale para ficha de filme e de receita.
+
 ## [1.4.0] - 2026-12-25
 
 ### Alterado

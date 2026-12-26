@@ -18,7 +18,7 @@
 "use strict";
 
 window.SALVAI_DEMO = {
-  versaoModelo: "1.2.0",
+  versaoModelo: "1.5.0",
 
   progresso: {
     totalSalvos: 340,
@@ -285,7 +285,21 @@ window.SALVAI_DEMO = {
       generos: ["Suspense", "Drama"],
       sinopse: "Exemplo fictício: uma arquiteta volta à cidade onde cresceu e encontra um prédio que não deveria existir.",
       hue: 222,
-      posterUrl: null,
+      // Capa fictícia gerada (SVG embutido), só para demonstrar o card
+      // limpo e o pôster expansível da ficha sem imagem externa.
+      posterUrl: "data:image/svg+xml;utf8," + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600">' +
+        '<rect width="400" height="600" fill="#16233f"/>' +
+        '<circle cx="310" cy="120" r="90" fill="#2c4a7c"/>' +
+        '<rect x="60" y="180" width="70" height="300" fill="#0e1830"/>' +
+        '<rect x="150" y="120" width="60" height="360" fill="#1d3357"/>' +
+        '<rect x="230" y="220" width="80" height="260" fill="#0e1830"/>' +
+        '<text x="200" y="540" font-family="Arial" font-size="30" ' +
+        'font-weight="bold" fill="#f5f5f1" text-anchor="middle">EXEMPLO</text></svg>'),
+      // Trailer fictício de exemplo: URL não incorporável, então a
+      // ficha mostra o botão de player que abre em nova aba. No uso
+      // real, só entra trailer oficial confirmado (ver SPEC seção 3).
+      trailerUrl: "https://example.com/trailer-exemplo",
       postOrigemUrl: "https://www.instagram.com/",
       imdb: { nota: 7.8, url: "https://www.imdb.com/" },
       ondeAssistirBr: {

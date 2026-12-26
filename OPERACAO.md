@@ -132,10 +132,13 @@ ela, o Salvaí fica parado no dia da instalação.
      isso é a própria instalação com o horário escolhido — a pessoa
      sabe que a tarefa classifica as novidades do dia.
   3. Atualiza o dashboard: novos filmes/séries e receitas entram nas
-     áreas especiais (com IMDb, capa `poster_url` e onde assistir quando confirmado), itens
+     áreas especiais (com IMDb, capa `poster_url`, trailer oficial
+     `trailer_url` e onde assistir quando confirmados — nunca inventar
+     trailer), itens
      simples novos entram nas categorias comuns, contagens e progresso
      são atualizados, sem duplicar.
-  4. Refresca nota do IMDb, capa (`poster_url`) e onde assistir dos títulos existentes,
+  4. Refresca nota do IMDb, capa (`poster_url`), `trailer_url` (só
+     trailer oficial confirmado) e onde assistir dos títulos existentes,
      preservando marcações de visto/já fiz.
   5. Respeita o orçamento da seção 2 e as regras de limite da seção 3.
      Se bater 429, para, salva o parcial e reporta — sem retry.
@@ -158,10 +161,12 @@ ela, o Salvaí fica parado no dia da instalação.
 É o **único caminho do backlog antigo**: salvos sem coleção que já
 existiam antes. Quem instala recria o botão exatamente assim:
 
-- **Onde fica:** na faixa de classificação da **tela inicial de
-  categorias** (progresso + botão logo ao abrir) e também nas áreas
-  especiais, sempre junto do texto "X de Y classificados · faltam Z" e
-  da barra de progresso.
+- **Onde fica:** **somente** na faixa de classificação da **tela
+  inicial de categorias** (progresso + botão logo ao abrir), junto do
+  texto "X de Y classificados · faltam Z", da barra de progresso e do
+  status. **Não aparece dentro de categoria** (catálogo de
+  filmes/séries, receitas, lista simples) **nem na ficha** de
+  título/receita.
 - **Rótulo:** "Classificar próximos 50"; se faltarem menos de 50,
   "Classificar os N que faltam"; se não faltar nenhum, botão desabilitado
   "✓ Tudo classificado".

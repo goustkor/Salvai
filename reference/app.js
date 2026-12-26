@@ -2,12 +2,18 @@
  * Salvaí — implementação de referência (comportamento)
  *
  * Reproduz fielmente o comportamento do dashboard: tela inicial de
- * categorias (especiais em destaque; comuns e preexistentes em grade,
- * abrindo lista simples clicável), vitrine com hero e fileiras, busca
- * instantânea, filtros que trocam para o modo grade, faixa de
- * classificação em levas de 50, modais de título/receita, marcar
+ * categorias (especiais em largura total com ícone; comuns e
+ * preexistentes em cards sólidos sem ícone, abrindo lista simples
+ * clicável), faixa de classificação em levas de 50 somente na tela
+ * inicial, vitrine com hero e fileiras de cards limpos, busca
+ * instantânea, filtros que trocam para o modo grade, fichas de
+ * título/receita em tela cheia no celular (pôster expansível ao
+ * arrastar para baixo, trailer oficial quando confirmado), marcar
  * visto/já fiz, onde assistir agrupado, selo IMDb, item de baixa
  * confiança sem ficha inventada, edição/remoção e adição manual.
+ * O botão voltar do aparelho fecha a camada atual (ficha > busca
+ * global > menu > categoria > início) via histórico interno —
+ * ver a seção "histórico interno" abaixo.
  *
  * ADAPTAÇÃO PARA O ESPAÇO REAL: troque as funções do objeto `adapter`
  * abaixo pelas ações do espaço full-stack (carregar dados, marcar visto/
@@ -127,6 +133,126 @@ function aviso(texto) {
   avisoTimer = setTimeout(() => caixa.classList.remove("mostrar"), 3400);
 }
 
+/* ================= histórico interno (botão voltar) =================
+ *
+ * Sem isto, o voltar do celular fecha o espaço inteiro em vez de
+ * fechar a ficha. Cada camada aberta — categoria (área especial ou
+ * lista simples), menu de ferramentas, busca global e ficha — vira
+ * uma entrada no histórico do navegador (pushState com a profundidade
+ * da pilha). O voltar do aparelho dispara popstate e fecha só a
+ * camada do topo, na ordem ficha > busca > menu > categoria >
+ * início; só sai do espaço quando não há camada aberta.
+ *
+ * Fechar pelo botão (✕, Escape, casinha, logo, "← Categorias") NÃO
+ * fecha a interface direto: chama history.back()/go(-n) e quem fecha
+ * é o mesmo popstate. Assim nunca sobra entrada duplicada no
+ * histórico nem a interface dessincroniza da pilha. Reabrir a ficha
+ * para atualizar o conteúdo (marcar visto, salvar edição) não empilha
+ * camada nova. Se a plataforma bloquear pushState (ex.: iframe
+ * restrito), cai para fechar direto na interface, sem histórico.
+ */
+const pilhaCamadas = []; // { tipo: "categoria" | "menu" | "busca" | "ficha" }
+let historicoDisponivel = true;
+let aguardandoPopstate = false;
+
+function camadaTopo() {
+  return pilhaCamadas[pilhaCamadas.length - 1] || null;
+}
+
+function empilharCamada(tipo) {
+  pilhaCamadas.push({ tipo });
+  if (!historicoDisponivel) return;
+  try {
+    history.pushState(
+      { salvaiCamada: pilhaCamadas.length, salvaiTipo: tipo }, "");
+  } catch (e) {
+    historicoDisponivel = false;
+  }
+}
+
+// Troca a camada do topo por outra sem nova entrada (menu -> busca).
+function substituirCamadaTopo(tipo) {
+  const topo = camadaTopo();
+  if (!topo) { empilharCamada(tipo); return; }
+  topo.tipo = tipo;
+  if (!historicoDisponivel) return;
+  try {
+    history.replaceState(
+      { salvaiCamada: pilhaCamadas.length, salvaiTipo: tipo }, "");
+  } catch (e) {
+    historicoDisponivel = false;
+  }
+}
+
+function atualizarTravaRolagem() {
+  const travado = pilhaCamadas.some(
+    (c) => c.tipo === "ficha" || c.tipo === "busca");
+  document.body.style.overflow = travado ? "hidden" : "";
+}
+
+// Fecha a interface de uma camada já retirada da pilha.
+function fecharCamadaUI(camada) {
+  if (!camada) return;
+  if (camada.tipo === "ficha") fecharModalUI();
+  else if (camada.tipo === "busca") fecharBuscaGlobalUI();
+  else if (camada.tipo === "menu") fecharFerramentasUI();
+  else if (camada.tipo === "categoria") irParaInicioUI(false);
+  atualizarTravaRolagem();
+}
+
+// Pede para fechar a camada do topo (se for do tipo esperado).
+// Com histórico, quem fecha é o popstate; sem, fecha direto.
+function solicitarFecharCamada(tipo) {
+  const topo = camadaTopo();
+  if (!topo || topo.tipo !== tipo) return false;
+  if (historicoDisponivel) {
+    if (aguardandoPopstate) return true; // já a caminho; não duplicar
+    aguardandoPopstate = true;
+    setTimeout(() => { aguardandoPopstate = false; }, 600);
+    history.back();
+  } else {
+    fecharCamadaUI(pilhaCamadas.pop());
+  }
+  return true;
+}
+
+// Casinha/logo/"← Categorias": desempilha tudo de uma vez.
+function fecharTodasCamadas() {
+  if (!pilhaCamadas.length) { irParaInicioUI(true); return; }
+  if (historicoDisponivel) {
+    if (aguardandoPopstate) return;
+    aguardandoPopstate = true;
+    setTimeout(() => { aguardandoPopstate = false; }, 600);
+    history.go(-pilhaCamadas.length);
+  } else {
+    while (pilhaCamadas.length) fecharCamadaUI(pilhaCamadas.pop());
+    irParaInicioUI(false);
+  }
+}
+
+function inicializarHistorico() {
+  try {
+    history.replaceState({ salvaiCamada: 0, salvaiTipo: "inicio" }, "");
+  } catch (e) {
+    historicoDisponivel = false;
+  }
+  window.addEventListener("popstate", (e) => {
+    aguardandoPopstate = false;
+    const alvo = e.state && typeof e.state.salvaiCamada === "number"
+      ? e.state.salvaiCamada : 0;
+    // Voltar (inclusive go(-n) da casinha): fecha até a profundidade
+    // da entrada destino. Avançar não reabre camada já fechada.
+    while (pilhaCamadas.length > alvo) {
+      fecharCamadaUI(pilhaCamadas.pop());
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    const topo = camadaTopo();
+    if (topo) solicitarFecharCamada(topo.tipo);
+  });
+}
+
 /* ================= selo IMDb ================= */
 
 function seloImdb(item, grande) {
@@ -152,12 +278,12 @@ const notaPtBr = (n) => Number(n).toFixed(1).replace(".", ",");
 
 /* ================= faixa de classificação ================= */
 
-function faixaClassificacao(noFluxo) {
+function faixaClassificacao() {
   const p = estado.progresso;
   const faltam = Math.max(0, p.totalSalvos - p.classificados);
   const pct = p.totalSalvos ? Math.round((p.classificados / p.totalSalvos) * 100) : 0;
 
-  const faixa = el("section", "faixa" + (noFluxo ? " no-fluxo" : ""));
+  const faixa = el("section", "faixa no-fluxo");
   faixa.setAttribute("aria-label", "Classificação dos salvos");
   faixa.append(el("h2", null, "Classificação dos salvos"));
 
@@ -340,57 +466,76 @@ function iconeCategoria(cat) {
     '<path d="M12 3l2.2 5.3L20 9l-4.2 3.9L17 18.5 12 15.8 7 18.5l1.2-5.6L4 9l5.8-.7z"/>';
   return svg;
 }
-function matizCategoria(cat) {
-  if (cat.area === "filmes") return 352;
-  if (cat.area === "receitas") return 38;
-  let h = 0;
-  for (const ch of (cat.id || cat.nome || "")) h = (h * 31 + ch.charCodeAt(0)) % 360;
-  return h;
+// Botãozinho "i": a descrição NÃO fica exposta no card; aparece em
+// popover ao tocar, sem navegar.
+function anexarInfoCategoria(envolucro, cat) {
+  if (!cat.descricao) return;
+  const info = el("button", "cat-info", "i");
+  info.type = "button";
+  info.setAttribute("aria-label", "Sobre a categoria " + cat.nome);
+  info.setAttribute("aria-expanded", "false");
+  const dica = el("div", "cat-dica oculto", cat.descricao);
+  dica.setAttribute("role", "note");
+  info.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const abrir = dica.classList.contains("oculto");
+    document.querySelectorAll(".cat-dica").forEach((d) => d.classList.add("oculto"));
+    document.querySelectorAll(".cat-info").forEach((b) => b.setAttribute("aria-expanded", "false"));
+    if (abrir) {
+      dica.classList.remove("oculto");
+      info.setAttribute("aria-expanded", "true");
+    }
+  });
+  envolucro.append(info, dica);
 }
 
-// Card uniforme de categoria: arte em gradiente + ícone + título + contagem.
-// A descrição NÃO fica exposta: aparece ao tocar no botãozinho "i".
-function cartaoCategoriaUnificado(cat) {
-  const especial = cat.tipo === "especial";
+function rotuloAriaCategoria(cat) {
+  return "Abrir categoria " + cat.nome +
+    " (" + rotuloSalvos(contagemCategoria(cat)) + ")" +
+    (cat.tipo === "preexistente" ? ", coleção sua, já existia antes do Salvaí" : "");
+}
+
+// Card ESPECIAL (Filmes e séries, Receitas): um por linha, largura
+// total, fundo sólido escuro, ícone grande à esquerda, título à
+// direita do ícone, contagem e botão "i". Sem gradiente colorido.
+function cartaoCategoriaEspecial(cat) {
   const envolucro = el("div", "cartao-cat-wrap");
-  const cartao = el("button", "cartao-cat");
+  const cartao = el("button", "cartao-cat cartao-cat-especial area-" + cat.area);
   cartao.type = "button";
-  cartao.style.setProperty("--hue", matizCategoria(cat));
-  cartao.setAttribute("aria-label",
-    "Abrir categoria " + cat.nome + " (" + rotuloSalvos(contagemCategoria(cat)) + ")" +
-    (cat.tipo === "preexistente" ? ", coleção sua, já existia antes do Salvaí" : ""));
-  cartao.append(el("div", "grao"));
-  const icone = el("div", "cat-icone");
+  cartao.setAttribute("aria-label", rotuloAriaCategoria(cat));
+  const icone = el("div", "cat-icone cat-icone-grande");
   icone.append(iconeCategoria(cat));
   cartao.append(icone);
+  const textos = el("div", "cat-textos");
+  textos.append(el("div", "cat-nome", cat.nome));
+  const meta = el("div", "cat-meta");
+  meta.append(el("span", null, rotuloSalvos(contagemCategoria(cat))));
+  textos.append(meta);
+  cartao.append(textos);
+  cartao.append(el("span", "cat-seta", "›"));
+  cartao.addEventListener("click", () => trocarArea(cat.area));
+  envolucro.append(cartao);
+  anexarInfoCategoria(envolucro, cat);
+  return envolucro;
+}
+
+// Card COMUM/preexistente: simples e sólido, SEM ícone — título,
+// contagem, botão "i" e selo discreto "Coleção sua" nas preexistentes.
+function cartaoCategoriaComum(cat) {
+  const envolucro = el("div", "cartao-cat-wrap");
+  const cartao = el("button", "cartao-cat cartao-cat-comum");
+  cartao.type = "button";
+  cartao.setAttribute("aria-label", rotuloAriaCategoria(cat));
   cartao.append(el("div", "cat-nome", cat.nome));
   const meta = el("div", "cat-meta");
   meta.append(el("span", null, rotuloSalvos(contagemCategoria(cat))));
-  if (cat.tipo === "preexistente") meta.append(el("span", "selo-preexistente", "Coleção sua"));
-  cartao.append(meta);
-  cartao.addEventListener("click", () => {
-    if (especial) trocarArea(cat.area); else abrirCategoria(cat.id);
-  });
-  envolucro.append(cartao);
-  if (cat.descricao) {
-    const info = el("button", "cat-info", "i");
-    info.type = "button";
-    info.setAttribute("aria-label", "Sobre a categoria " + cat.nome);
-    info.setAttribute("aria-expanded", "false");
-    const dica = el("div", "cat-dica oculto", cat.descricao);
-    dica.setAttribute("role", "note");
-    info.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const abrir = dica.classList.contains("oculto");
-      document.querySelectorAll(".cat-dica").forEach((d) => d.classList.add("oculto"));
-      document.querySelectorAll(".cat-info").forEach((b) => b.setAttribute("aria-expanded", "false"));
-      if (abrir) {
-        dica.classList.remove("oculto");
-        info.setAttribute("aria-expanded", "true");
-      }
-    });
-    envolucro.append(info, dica);
+  if (cat.tipo === "preexistente") {
+    meta.append(el("span", "selo-preexistente", "Coleção sua"));
   }
+  cartao.append(meta);
+  cartao.addEventListener("click", () => abrirCategoria(cat.id));
+  envolucro.append(cartao);
+  anexarInfoCategoria(envolucro, cat);
   return envolucro;
 }
 
@@ -406,16 +551,21 @@ function renderInicio() {
     "o botãozinho de informação mostra a descrição dela."));
   raiz.append(cab);
 
-  // Progresso + "Classificar próximos 50" também na tela inicial.
-  raiz.append(faixaClassificacao(true));
+  // Progresso + "Classificar próximos 50" SÓ na tela inicial de
+  // categorias — dentro de categoria e na ficha, não aparece.
+  raiz.append(faixaClassificacao());
 
   const secao = el("section", "inicio-secao");
   secao.setAttribute("aria-label", "Categorias");
-  const grade = el("div", "grade-categorias");
-  categoriasEspeciais().forEach((cat) => grade.append(cartaoCategoriaUnificado(cat)));
-  estado.categorias.filter((c) => c.tipo !== "especial")
-    .forEach((cat) => grade.append(cartaoCategoriaUnificado(cat)));
-  secao.append(grade);
+  const especiais = el("div", "lista-especiais");
+  categoriasEspeciais().forEach((cat) => especiais.append(cartaoCategoriaEspecial(cat)));
+  secao.append(especiais);
+  const comuns = estado.categorias.filter((c) => c.tipo !== "especial");
+  if (comuns.length) {
+    const grade = el("div", "grade-categorias");
+    comuns.forEach((cat) => grade.append(cartaoCategoriaComum(cat)));
+    secao.append(grade);
+  }
   raiz.append(secao);
 }
 
@@ -481,23 +631,31 @@ function renderCategoria() {
 }
 
 function abrirCategoria(id) {
+  const cat = estado.categorias.find((c) => c.id === id);
+  if (!cat || cat.tipo === "especial") return;
+  empilharCamada("categoria");
   estado.area = "categoria";
   estado.categoriaAtual = id;
   estado.busca = "";
   $("#busca").value = "";
   $("#busca-movel").value = "";
   renderTudo();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo(0, 0);
 }
 
+// Volta à tela inicial desempilhando as camadas (histórico interno).
 function irParaInicio() {
+  fecharTodasCamadas();
+}
+
+function irParaInicioUI(suave) {
   estado.area = "inicio";
   estado.categoriaAtual = null;
   estado.busca = "";
   $("#busca").value = "";
   $("#busca-movel").value = "";
   renderTudo();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({ top: 0, behavior: suave ? "smooth" : "auto" });
 }
 
 /* ================= hero ================= */
@@ -664,10 +822,13 @@ function artePoster(item) {
   caixa.style.setProperty("--hue", arte.hue);
   caixa.style.setProperty("--acento", "hsl(" + arte.hue + ", 85%, 62%)");
   if (item.posterUrl) {
+    // Capa oficial: o card mostra só a capa, sem título/conta por cima.
+    caixa.classList.add("com-capa");
     const img = el("img");
     img.src = item.posterUrl;
     img.alt = "";
     caixa.append(img);
+    return caixa;
   }
   caixa.append(el("div", "grao"));
   caixa.append(el("div", "arte-inicial",
@@ -691,42 +852,25 @@ function artePoster(item) {
   return caixa;
 }
 
+// Card de filme/série limpo: capa, título, ano (se houver) e
+// estrela + nota no canto superior direito. Sem botões sobre o card,
+// sem selo IMDb e sem nomes de plataformas — plataformas, nota
+// completa com link do IMDb e ações (visto, editar etc.) vivem na
+// ficha, aberta ao tocar no card.
 function cartaoPoster(item) {
   const cartao = el("article", "poster");
   const arte = artePoster(item);
   arte.setAttribute("role", "button");
   arte.setAttribute("tabindex", "0");
-  arte.setAttribute("aria-label", "Detalhes de " + item.titulo);
+  arte.setAttribute("aria-label", "Detalhes de " + item.titulo +
+    (item.imdb?.nota != null ? ", nota " + notaPtBr(item.imdb.nota) + " no IMDb" : ""));
   arte.addEventListener("click", () => abrirModalTitulo(item));
   arte.addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrirModalTitulo(item); }
   });
-  if (item.visto) arte.append(el("span", "selo-visto", "✓ Visto"));
-  else if (!item.tituloConfirmado) arte.append(el("span", "selo-confirmar", "A confirmar"));
-
-  const acoes = el("div", "poster-acoes");
-  const alternar = el("button", "acao-circular" + (item.visto ? " marcado" : ""),
-    item.visto ? "✓" : "+");
-  alternar.type = "button";
-  alternar.setAttribute("aria-label",
-    (item.visto ? "Desmarcar " : "Marcar ") + item.titulo + " como visto");
-  alternar.addEventListener("click", (e) => { e.stopPropagation(); alternarVisto(item, alternar); });
-  acoes.append(alternar);
-  if (item.postOrigemUrl) {
-    const link = el("a", "acao-circular", "↗");
-    link.href = item.postOrigemUrl;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.setAttribute("aria-label", "Ver post original de " + item.titulo);
-    link.addEventListener("click", (e) => e.stopPropagation());
-    acoes.append(link);
+  if (item.imdb?.nota != null) {
+    arte.append(el("span", "nota-canto", "★ " + notaPtBr(item.imdb.nota)));
   }
-  const detalhes = el("button", "acao-circular direita", "⌄");
-  detalhes.type = "button";
-  detalhes.setAttribute("aria-label", "Detalhes de " + item.titulo);
-  detalhes.addEventListener("click", (e) => { e.stopPropagation(); abrirModalTitulo(item); });
-  acoes.append(detalhes);
-  arte.append(acoes);
   cartao.append(arte);
 
   const info = el("div", "poster-info");
@@ -734,21 +878,10 @@ function cartaoPoster(item) {
   nome.type = "button";
   nome.addEventListener("click", () => abrirModalTitulo(item));
   info.append(nome);
-  const meta = el("div", "meta");
-  meta.append(el("span", null,
-    tipoRotulo(item) + (item.ano ? " · " + item.ano : "") +
-    (item.visto && item.vistoEm ? " · visto em " + dataPtBr(item.vistoEm) : "")));
-  info.append(meta);
-  const selo = seloImdb(item, false);
-  if (selo) { const linha = el("div", "meta"); linha.append(selo); info.append(linha); }
-  const onde = item.ondeAssistirBr;
-  if (onde?.assinatura?.length) {
-    const linha = el("div", "plataformas-linha", onde.assinatura.join(" · "));
-    linha.title = onde.assinatura.join(" · ");
-    info.append(linha);
-  } else if (onde?.emBreve?.length) {
-    info.append(el("div", "plataformas-linha em-breve",
-      "Em breve: " + onde.emBreve.map((e) => e.plataforma).join(" · ")));
+  if (item.ano) {
+    const meta = el("div", "meta");
+    meta.append(el("span", null, String(item.ano)));
+    info.append(meta);
   }
   cartao.append(info);
   return cartao;
@@ -781,7 +914,6 @@ function fileira(titulo, itens) {
 function renderCatalogo() {
   const raiz = $("#catalogo");
   raiz.innerHTML = "";
-  $("#faixa-catalogo").innerHTML = "";
 
   if (!estado.titulos.length && !modoGrade()) {
     $("#hero").classList.add("oculto");
@@ -791,7 +923,6 @@ function renderCatalogo() {
     vazio.append(el("p", null,
       "Nenhum título por aqui ainda. Conforme a classificação dos salvos avança, eles aparecem nesta tela."));
     raiz.append(vazio);
-    $("#faixa-catalogo").append(faixaClassificacao(true));
     raiz.append(chipsFiltro());
     return;
   }
@@ -814,7 +945,6 @@ function renderCatalogo() {
     limpar.addEventListener("click", limparBuscaEFiltros);
     cab.append(limpar);
     raiz.append(cab);
-    $("#faixa-catalogo").append(faixaClassificacao(true));
     raiz.append(chipsFiltro());
     const itens = titulosFiltrados();
     if (!itens.length) {
@@ -829,7 +959,6 @@ function renderCatalogo() {
   }
 
   renderHero();
-  $("#faixa-catalogo").append(faixaClassificacao(false));
   raiz.append(chipsFiltro());
   const fileiras = [
     fileira("Para assistir", estado.titulos.filter((t) => !t.visto)),
@@ -853,13 +982,21 @@ function limparBuscaEFiltros() {
 
 let modalAbertoId = null;
 
-function fecharModal() {
+function fecharModalUI() {
   $("#modal-raiz").innerHTML = "";
   modalAbertoId = null;
-  document.body.style.overflow = "";
+  atualizarTravaRolagem();
 }
 
-function abrirModal(conteudo, rotulo) {
+// Fecha pelo histórico interno (o popstate fecha a interface), para o
+// voltar do aparelho e o botão ✕ nunca dessincronizarem da pilha.
+function fecharModal() {
+  if (!solicitarFecharCamada("ficha")) fecharModalUI();
+}
+
+// manter=true: a ficha já está aberta e só o conteúdo é atualizado
+// (marcar visto, salvar edição) — não empilha camada nova.
+function abrirModal(conteudo, rotulo, manter) {
   const raiz = $("#modal-raiz");
   raiz.innerHTML = "";
   const fundo = el("div", "modal-fundo");
@@ -875,24 +1012,164 @@ function abrirModal(conteudo, rotulo) {
   fundo.append(modal);
   fundo.addEventListener("click", (e) => { if (e.target === fundo) fecharModal(); });
   raiz.append(fundo);
+  if (!manter) empilharCamada("ficha");
   document.body.style.overflow = "hidden";
+  ligarGestoPoster(fundo, modal);
   fechar.focus();
   return modal;
 }
 
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && modalAbertoId) fecharModal();
-});
+/* Pôster/foto da ficha expansível (1.5.0).
+ *
+ * Ao abrir, a imagem aparece reduzida/recortada no topo (16/9, como
+ * sempre). Arrastar para baixo a partir do topo da ficha (gesto tipo
+ * pull-to-refresh, com a ficha já no topo da rolagem) faz a imagem
+ * crescer seguindo o dedo, descortando aos poucos; soltar depois do
+ * limiar expande até mostrar a imagem INTEIRA, sem corte (altura da
+ * proporção natural, limitada a 85% da tela com contain). Tocar na
+ * imagem expandida ou rolar a ficha volta ao reduzido; tocar na
+ * reduzida também expande (atalho no desktop). A rolagem normal não
+ * é afetada: o gesto só captura o toque quando a ficha está no topo
+ * e o dedo desce; qualquer outro movimento rola como sempre. */
+function ligarGestoPoster(fundo, modal) {
+  const hero = modal.querySelector(".detalhe-hero.com-imagem");
+  if (!hero) return;
+  const img = hero.querySelector("img.fundo");
+  const dica = hero.querySelector(".poster-dica");
+  let expandido = false;
+  let arrastando = false;
+  let inicioY = 0;
+  let dy = 0;
+  let alturaBase = 0;
+  let ignorarCliqueAte = 0;
+  let ajustandoRolagem = false;
+
+  const alturaReduzida = () => hero.clientWidth * 9 / 16;
+  const alturaInteira = () => {
+    if (!img.naturalWidth) return 0;
+    const natural = hero.clientWidth * img.naturalHeight / img.naturalWidth;
+    return Math.min(natural, window.innerHeight * 0.85);
+  };
+  const expansivel = () => alturaInteira() > alturaReduzida() + 40;
+
+  function atualizarDica() {
+    if (!dica) return;
+    dica.textContent = expandido
+      ? "Toque para reduzir"
+      : "Arraste para baixo para ver a imagem inteira";
+    dica.classList.toggle("oculto", !expandido && !expansivel());
+  }
+  img.addEventListener("load", atualizarDica);
+  atualizarDica();
+
+  function expandir() {
+    const alvo = alturaInteira();
+    if (!alvo) return;
+    hero.style.height = hero.offsetHeight + "px";
+    void hero.offsetHeight; // fixa o ponto de partida da transição
+    hero.classList.add("expandido");
+    hero.style.height = alvo + "px";
+    expandido = true;
+    atualizarDica();
+  }
+
+  // animar=false ao recolher pela rolagem: encolhe e compensa o
+  // scrollTop no mesmo quadro, sem o conteúdo pular.
+  function recolher(animar) {
+    if (!expandido) return;
+    const delta = hero.offsetHeight - alturaReduzida();
+    hero.classList.remove("expandido");
+    if (!animar) hero.classList.add("sem-transicao");
+    hero.style.height = alturaReduzida() + "px";
+    expandido = false;
+    atualizarDica();
+    if (!animar && fundo.scrollTop > 0) {
+      ajustandoRolagem = true;
+      fundo.scrollTop = Math.max(0, fundo.scrollTop - delta);
+      requestAnimationFrame(() => { ajustandoRolagem = false; });
+    }
+    setTimeout(() => {
+      hero.classList.remove("sem-transicao");
+      if (!expandido && !arrastando) hero.style.height = "";
+    }, 420);
+  }
+
+  fundo.addEventListener("touchstart", (e) => {
+    if (expandido || fundo.scrollTop > 0 || !expansivel()) return;
+    arrastando = true;
+    inicioY = e.touches[0].clientY;
+    dy = 0;
+    alturaBase = hero.offsetHeight;
+  }, { passive: true });
+
+  fundo.addEventListener("touchmove", (e) => {
+    if (!arrastando) return;
+    dy = e.touches[0].clientY - inicioY;
+    if (dy <= 0 || fundo.scrollTop > 0) {
+      // Dedo subindo ou ficha já rolada: é rolagem normal, solta.
+      if (hero.classList.contains("arrastando")) {
+        hero.classList.remove("arrastando");
+        hero.style.height = "";
+      }
+      arrastando = false;
+      return;
+    }
+    e.preventDefault(); // segura o pull-to-refresh nativo
+    hero.classList.add("arrastando");
+    hero.style.height =
+      Math.min(alturaInteira(), alturaBase + dy * 0.65) + "px";
+  }, { passive: false });
+
+  const soltar = () => {
+    if (!arrastando) return;
+    arrastando = false;
+    if (dy > 10) ignorarCliqueAte = Date.now() + 400;
+    hero.classList.remove("arrastando");
+    if (dy > 70) {
+      expandir();
+    } else if (hero.style.height) {
+      hero.style.height = alturaReduzida() + "px";
+      setTimeout(() => { if (!expandido) hero.style.height = ""; }, 420);
+    }
+    dy = 0;
+  };
+  fundo.addEventListener("touchend", soltar);
+  fundo.addEventListener("touchcancel", soltar);
+
+  hero.addEventListener("click", () => {
+    if (Date.now() < ignorarCliqueAte) return;
+    if (expandido) recolher(true);
+    else if (expansivel()) expandir();
+  });
+
+  fundo.addEventListener("scroll", () => {
+    if (expandido && !ajustandoRolagem && fundo.scrollTop > 28) {
+      recolher(false);
+    }
+  }, { passive: true });
+
+  const aoRedimensionar = () => {
+    if (!hero.isConnected) {
+      window.removeEventListener("resize", aoRedimensionar);
+      return;
+    }
+    if (expandido) hero.style.height = alturaInteira() + "px";
+  };
+  window.addEventListener("resize", aoRedimensionar);
+}
 
 function arteLarga(item, paletas, receita) {
   const arte = arteDoItem(item, paletas);
-  const hero = el("div", "detalhe-hero motivo-" + arte.motivo);
+  const imagemUrl = item.posterUrl || item.fotoUrl || null;
+  const hero = el("div", "detalhe-hero motivo-" + arte.motivo +
+    (imagemUrl ? " com-imagem" : ""));
   hero.style.setProperty("--hue", arte.hue);
-  if (item.posterUrl) {
+  if (imagemUrl) {
     const img = el("img", "fundo");
-    img.src = item.posterUrl;
+    img.src = imagemUrl;
     img.alt = "";
     hero.append(img);
+    hero.append(el("span", "poster-dica oculto"));
   }
   hero.append(el("div", "grao"));
   hero.append(el("div", "hero-inicial",
@@ -963,6 +1240,94 @@ function secaoOndeAssistir(item) {
   return secao;
 }
 
+/* Trailer oficial (trailer_url / trailerUrl).
+ *
+ * Só existe quando confirmado para o título exato (nunca inventado,
+ * nunca de outro título/ano). YouTube/Vimeo viram playerzinho na
+ * ficha: fachada com botão de play que, ao tocar, carrega o embed
+ * oficial (youtube-nocookie / player.vimeo.com). Qualquer outra URL
+ * oficial vira botão visual de player que abre em nova aba. Em ambos
+ * os casos há link "Abrir trailer em nova aba" como reserva. */
+function urlSegura(url) {
+  try {
+    const u = new URL(url);
+    return u.protocol === "http:" || u.protocol === "https:";
+  } catch (e) {
+    return false;
+  }
+}
+
+function trailerEmbed(url) {
+  let u;
+  try { u = new URL(url); } catch (e) { return null; }
+  const host = u.hostname.replace(/^(www\.|m\.)/, "");
+  if (host === "youtube.com" || host === "youtube-nocookie.com") {
+    const id = u.searchParams.get("v") ||
+      (u.pathname.match(/^\/(?:embed|shorts|live)\/([\w-]{6,})/) || [])[1];
+    if (id && /^[\w-]{6,}$/.test(id)) {
+      return "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0";
+    }
+  }
+  if (host === "youtu.be") {
+    const id = u.pathname.slice(1);
+    if (/^[\w-]{6,}$/.test(id)) {
+      return "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0";
+    }
+  }
+  if (host === "vimeo.com" || host === "player.vimeo.com") {
+    const id = (u.pathname.match(/\/(\d+)/) || [])[1];
+    if (id) return "https://player.vimeo.com/video/" + id + "?autoplay=1";
+  }
+  return null;
+}
+
+function secaoTrailer(item) {
+  if (!item.trailerUrl || !urlSegura(item.trailerUrl)) return null;
+  const secao = el("section", "trailer");
+  secao.append(el("h3", "secao", "Trailer"));
+  const embed = trailerEmbed(item.trailerUrl);
+  const play = el("span", "trailer-play", "▶");
+  play.setAttribute("aria-hidden", "true");
+  if (embed) {
+    const fachada = el("button", "trailer-player");
+    fachada.type = "button";
+    fachada.setAttribute("aria-label", "Assistir ao trailer oficial de " + item.titulo);
+    if (item.posterUrl) {
+      fachada.style.backgroundImage =
+        'url("' + item.posterUrl.replace(/"/g, "%22") + '")';
+    }
+    fachada.append(play, el("span", "trailer-rotulo", "Trailer oficial"));
+    fachada.addEventListener("click", () => {
+      const iframe = el("iframe", "trailer-iframe");
+      iframe.src = embed;
+      iframe.title = "Trailer oficial de " + item.titulo;
+      iframe.allow = "accelerometer; autoplay; encrypted-media; picture-in-picture";
+      iframe.allowFullscreen = true;
+      fachada.replaceWith(iframe);
+    });
+    secao.append(fachada);
+  } else {
+    const botao = el("a", "trailer-player");
+    botao.href = item.trailerUrl;
+    botao.target = "_blank";
+    botao.rel = "noopener noreferrer";
+    botao.setAttribute("aria-label",
+      "Assistir ao trailer oficial de " + item.titulo + " (abre em nova aba)");
+    if (item.posterUrl) {
+      botao.style.backgroundImage =
+        'url("' + item.posterUrl.replace(/"/g, "%22") + '")';
+    }
+    botao.append(play, el("span", "trailer-rotulo", "Assistir ao trailer oficial"));
+    secao.append(botao);
+  }
+  const reserva = el("a", "trailer-reserva", "Abrir trailer em nova aba ↗");
+  reserva.href = item.trailerUrl;
+  reserva.target = "_blank";
+  reserva.rel = "noopener noreferrer";
+  secao.append(reserva);
+  return secao;
+}
+
 function abrirModalTitulo(item, manter) {
   modalAbertoId = item.id;
   const conteudo = el("div");
@@ -1020,6 +1385,8 @@ function abrirModalTitulo(item, manter) {
     corpo.append(sinopse);
   }
 
+  const trailer = secaoTrailer(item);
+  if (trailer) corpo.append(trailer);
   const onde = secaoOndeAssistir(item);
   if (onde) corpo.append(onde);
   if (item.contaFonte) {
@@ -1048,7 +1415,7 @@ function abrirModalTitulo(item, manter) {
   });
 
   conteudo.append(corpo);
-  abrirModal(conteudo, "Detalhes de " + item.titulo);
+  abrirModal(conteudo, "Detalhes de " + item.titulo, manter);
 }
 
 function campo(rotulo, controle) {
@@ -1085,6 +1452,12 @@ function formularioTitulo(item, aoSalvar) {
   campos.append(campo("Tipo", tipo), campo("Ano (opcional)", ano));
   form.append(campos);
 
+  const trailer = el("input");
+  trailer.type = "url";
+  trailer.placeholder = "https://… (trailer oficial, opcional)";
+  trailer.value = item?.trailerUrl || "";
+  form.append(campo("Trailer oficial (opcional)", trailer));
+
   let descricao = null;
   if (!item) {
     descricao = el("textarea");
@@ -1113,12 +1486,17 @@ function formularioTitulo(item, aoSalvar) {
     if (anoTexto && (!/^\d{4}$/.test(anoTexto) || Number(anoTexto) < 1888)) {
       return mostrarErro("Ano deve ter 4 dígitos.");
     }
+    const trailerTexto = trailer.value.trim();
+    if (trailerTexto && !urlSegura(trailerTexto)) {
+      return mostrarErro("Trailer deve ser uma URL http(s) válida.");
+    }
     try {
       if (item) {
         item.titulo = nome.value.trim();
         item.tituloConfirmado = true;
         item.tipo = tipo.value;
         item.ano = anoTexto ? Number(anoTexto) : null;
+        item.trailerUrl = trailerTexto || null;
         await adapter.salvarTitulo(item);
         renderTudo();
         aoSalvar();
@@ -1133,6 +1511,7 @@ function formularioTitulo(item, aoSalvar) {
           contaFonte: null,
           postOrigemUrl: null,
           imdb: null,
+          trailerUrl: trailerTexto || null,
           ondeAssistirBr: null,
           visto: false
         };
@@ -1173,7 +1552,7 @@ async function alternarJaFiz(receita, botao) {
     receita.jaFiz = r.jaFiz;
     receita.feitaEm = r.feitaEm;
     renderTudo();
-    if (modalAbertoId === receita.id) abrirModalReceita(receita);
+    if (modalAbertoId === receita.id) abrirModalReceita(receita, true);
   } catch (e) {
     aviso("Algo não deu certo. Tente de novo.");
     if (botao) botao.disabled = false;
@@ -1246,9 +1625,6 @@ function renderReceitas() {
   $("#subtitulo-receitas").textContent =
     estado.receitas.length + (estado.receitas.length === 1 ? " receita" : " receitas") +
     " dos seus salvos" + (feitas ? " · " + feitas + (feitas === 1 ? " já feita" : " já feitas") : "");
-  $("#faixa-receitas").innerHTML = "";
-  $("#faixa-receitas").append(faixaClassificacao(true));
-
   const raiz = $("#receitas");
   raiz.innerHTML = "";
   const filtros = el("div", "filtros");
@@ -1277,7 +1653,7 @@ function renderReceitas() {
   raiz.append(grade);
 }
 
-function abrirModalReceita(receita) {
+function abrirModalReceita(receita, manter) {
   modalAbertoId = receita.id;
   const conteudo = el("div", "receita-detalhe");
   conteudo.append(arteLarga(receita, PALETAS_RECEITA, true));
@@ -1363,7 +1739,7 @@ function abrirModalReceita(receita) {
   if (receita.nota) corpo.append(el("p", "nota-receita", receita.nota));
 
   conteudo.append(corpo);
-  abrirModal(conteudo, "Receita " + receita.titulo);
+  abrirModal(conteudo, "Receita " + receita.titulo, manter);
 }
 
 function formularioReceita() {
@@ -1497,19 +1873,29 @@ function atualizarTopo() {
 }
 
 function trocarArea(area) {
+  if (estado.area === area) return;
+  empilharCamada("categoria");
   estado.area = area;
   renderTudo();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo(0, 0);
 }
 
-/* Barra de ferramentas flutuante (speed dial) + pesquisa global. */
-function fecharFerramentas() {
+/* Barra de ferramentas flutuante (speed dial) + pesquisa global.
+ * Menu e busca são camadas do histórico interno: o voltar do
+ * aparelho fecha a camada do topo (ficha > busca > menu > categoria). */
+function ferramentasAbertas() {
+  return !$("#ferramentas-acoes").classList.contains("oculto");
+}
+function fecharFerramentasUI() {
   $("#ferramentas-acoes").classList.add("oculto");
   $("#btn-ferramentas").setAttribute("aria-expanded", "false");
 }
-function fecharBuscaGlobal() {
+function fecharBuscaGlobalUI() {
   $("#busca-global").classList.add("oculto");
-  document.body.style.overflow = "";
+  atualizarTravaRolagem();
+}
+function fecharBuscaGlobal() {
+  if (!solicitarFecharCamada("busca")) fecharBuscaGlobalUI();
 }
 function resultadosBuscaGlobal(termo) {
   const q = termo.trim().toLowerCase();
@@ -1545,27 +1931,34 @@ function resultadosBuscaGlobal(termo) {
     b.append(el("span", "busca-global-rotulo", a.rotulo));
     b.append(el("span", "busca-global-titulo", a.titulo));
     if (a.detalhe) b.append(el("span", "busca-global-detalhe", a.detalhe));
-    b.addEventListener("click", () => { fecharBuscaGlobal(); a.abrir(); });
+    b.addEventListener("click", () => a.abrir());
     caixa.append(b);
   });
 }
 function ligarFerramentas() {
   $("#btn-ferramentas").addEventListener("click", (e) => {
     e.stopPropagation();
-    const acoes = $("#ferramentas-acoes");
-    const abrir = acoes.classList.contains("oculto");
-    acoes.classList.toggle("oculto", !abrir);
-    $("#btn-ferramentas").setAttribute("aria-expanded", String(abrir));
+    if (ferramentasAbertas()) {
+      solicitarFecharCamada("menu");
+    } else {
+      $("#ferramentas-acoes").classList.remove("oculto");
+      $("#btn-ferramentas").setAttribute("aria-expanded", "true");
+      empilharCamada("menu");
+    }
   });
+  // Toque fora com o menu aberto só fecha o menu (não aciona o que
+  // está embaixo) — senão a camada nova empilharia sobre o menu.
   document.addEventListener("click", (e) => {
-    if (!e.target.closest("#ferramentas")) fecharFerramentas();
-  });
-  $("#btn-ferramenta-casa").addEventListener("click", () => {
-    fecharFerramentas();
-    irParaInicio();
-  });
+    if (ferramentasAbertas() && !e.target.closest("#ferramentas")) {
+      e.preventDefault();
+      e.stopPropagation();
+      solicitarFecharCamada("menu");
+    }
+  }, true);
+  $("#btn-ferramenta-casa").addEventListener("click", irParaInicio);
   $("#btn-ferramenta-busca").addEventListener("click", () => {
-    fecharFerramentas();
+    fecharFerramentasUI();
+    substituirCamadaTopo("busca"); // menu vira busca, sem entrada nova
     $("#busca-global").classList.remove("oculto");
     document.body.style.overflow = "hidden";
     resultadosBuscaGlobal($("#busca-global-input").value);
@@ -1574,12 +1967,10 @@ function ligarFerramentas() {
   $("#busca-global-fechar").addEventListener("click", fecharBuscaGlobal);
   $("#busca-global-input").addEventListener("input", (e) =>
     resultadosBuscaGlobal(e.target.value));
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") { fecharFerramentas(); fecharBuscaGlobal(); }
-  });
 }
 
 function ligarEventos() {
+  inicializarHistorico();
   ligarFerramentas();
   $("#logo").addEventListener("click", irParaInicio);
   $("#voltar-receitas").addEventListener("click", irParaInicio);

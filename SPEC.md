@@ -19,11 +19,13 @@ todas as categorias classificadas dos salvos do Instagram da pessoa — não
 cai direto no catálogo. São três tipos de categoria:
 
 1. **Especiais** — **Filmes e séries** (catálogo estilo streaming) e
-   **Receitas** (área estilo site de receitas). Ficam em destaque na tela
-   inicial e levam às áreas refinadas descritas nas seções 3 e 4.
+   **Receitas** (área estilo site de receitas). Na tela inicial, cada uma
+   ocupa um **card de largura total, um por linha, com ícone grande à
+   esquerda**, e leva às áreas refinadas descritas nas seções 3 e 4.
 2. **Comuns** — as demais categorias da classificação (Música, Humor e
-   memes, Esporte e treino etc.). Aparecem em grade na tela inicial, com
-   nome e quantidade de salvos, e abrem uma **lista simples** de itens:
+   memes, Esporte e treino etc.). Aparecem abaixo das especiais, em
+   **cards simples e sólidos, sem ícone**, com nome e quantidade de
+   salvos, e abrem uma **lista simples** de itens:
    título curto + breve descrição do vídeo/post + autor/tipo, com clique
    abrindo o post/vídeo original no Instagram.
 3. **Preexistentes** — coleções que a pessoa já tinha no Instagram antes do
@@ -32,10 +34,14 @@ cai direto no catálogo. São três tipos de categoria:
    alteradas** pelo projeto.
 
 De qualquer categoria dá para **voltar à tela inicial** (botão "←
-Categorias", aba "Início" ou logo). A tela inicial também mostra o
-**progresso da classificação** dos salvos (quantos já foram classificados
-de quantos no total) e o botão **"Classificar próximos 50"**, acessíveis
-logo ao abrir — sem precisar entrar numa categoria.
+Categorias", casinha da barra flutuante ou logo). O **botão voltar do
+aparelho** fecha a camada atual — ficha, depois busca global, depois
+menu, depois categoria, até a tela inicial — e só sai do espaço quando
+não há camada aberta (histórico interno, seção 2). A tela inicial
+também mostra o **progresso da classificação** dos salvos (quantos já
+foram classificados de quantos no total) e o botão **"Classificar
+próximos 50"** — **somente nela**: dentro de categoria e na ficha, a
+faixa de classificação não aparece.
 
 Os salvos também são organizados em **coleções no próprio Instagram** (ver
 seção 6). O dashboard é a vitrine; as coleções são a organização de origem.
@@ -67,19 +73,22 @@ necessário à plataforma do espaço e ligando-a à persistência/ações reais 
 - **Logo "SALVAÍ"** em vermelho, no topo, como marca do produto; clicar
   nela volta à tela inicial de categorias.
 - **Barra superior fixa** translúcida sobre o hero (solidifica ao rolar e
-  nas telas sem hero): logo, abas "Início" / "Filmes e séries" /
-  "Receitas", busca instantânea nas áreas especiais (lupa que abre o
-  campo; não aparece na tela inicial nem nas categorias comuns) e botão de
-  atualizar das coleções classificadas.
+  nas telas sem hero): só a logo SALVAÍ, busca instantânea nas áreas
+  especiais (lupa que abre o campo; não aparece na tela inicial nem nas
+  categorias comuns) e botão de atualizar das coleções classificadas.
+  Sem abas de área e sem botão de configurações.
 - **Tela inicial de categorias** (primeira tela ao abrir): selo "DOS SEUS
   SALVOS", título "Categorias", faixa de classificação com progresso e
-  botão "Classificar próximos 50", as duas **categorias especiais em
-  destaque** (cartões grandes cinematográficos com arte tipográfica,
-  descrição, quantidade de salvos e chamada para abrir a área) e as
-  **demais categorias em grade** (nome, quantidade, breve descrição e
-  seta), com as **preexistentes marcadas com selo "Coleção sua"**.
-  Categoria comum ainda sem itens mostra estado vazio próprio, sem sumir
-  da tela.
+  botão "Classificar próximos 50" (**só nesta tela**), as duas
+  **categorias especiais uma por linha, em largura total** (fundo sólido
+  escuro, ícone grande à esquerda, título à direita do ícone, contagem
+  e botão "i") e, abaixo, as **demais categorias em grade de cards
+  simples e sólidos, sem ícone** (título, contagem e botão "i"), com as
+  **preexistentes marcadas com selo discreto "Coleção sua"**. **Sem
+  gradientes coloridos nos cards de categoria** — fundo sólido escuro
+  elegante. A descrição de cada categoria não fica exposta: aparece em
+  popover ao tocar no botãozinho "i", sem navegar. Categoria comum
+  ainda sem itens mostra estado vazio próprio, sem sumir da tela.
 - **Lista simples das categorias comuns/preexistentes**: cabeçalho com
   botão "← Categorias", selo do tipo de categoria, nome, descrição e
   quantidade; abaixo, linhas clicáveis com **título curto, breve descrição
@@ -89,7 +98,7 @@ necessário à plataforma do espaço e ligando-a à persistência/ações reais 
   ("Mostrando X de Y salvos desta categoria").
 - **Voltar à tela inicial** a partir de qualquer categoria: botão "←
   Categorias" no topo da lista simples, do hero/grade/vazio de filmes e
-  séries e do cabeçalho de receitas, além da aba "Início" e da logo.
+  séries e do cabeçalho de receitas, além da casinha flutuante e da logo.
 - **Hero grande** (quase tela cheia) no topo da área de filmes/séries: título
   em destaque (o primeiro não visto, com tracinhos para trocar de destaque),
   arte tipográfica gerada com a inicial gigante, selo "DOS SEUS SALVOS",
@@ -98,11 +107,15 @@ necessário à plataforma do espaço e ligando-a à persistência/ações reais 
   ("Ver no Instagram", "Marcar como visto", detalhes).
 - **Fileiras horizontais de pôsteres** 2:3 (rolagem lateral com snap, setas
   no desktop), nesta ordem e omitindo as vazias: "Para assistir", "Filmes",
-  "Séries", "Já vistos" (um título pode aparecer em mais de uma). A arte do
-  pôster é **tipográfica e gerada** (paletas escuras, motivos de fundo, grão
-  de filme, inicial gigante, nome palavra por linha) — sem depender de
-  fotos externas. Ações rápidas no pôster: alternar visto, post original e
-  detalhes; abaixo, nome, tipo/ano, selo IMDb e plataformas de assinatura.
+  "Séries", "Já vistos" (um título pode aparecer em mais de uma). O **card
+  de filme/série é limpo: capa, título, ano (se houver) e estrela + nota
+  no canto superior direito** — sem botões sobre o card, sem selo IMDb e
+  sem nomes de plataformas embaixo. Com capa oficial confirmada
+  (`poster_url`), o card mostra só a capa; sem capa, a arte é
+  **tipográfica e gerada** (paletas escuras, motivos de fundo, grão de
+  filme, inicial gigante, nome palavra por linha). Tocar no card abre a
+  ficha, onde vivem plataformas, nota completa com link do IMDb e as
+  ações (marcar visto, post original, editar, remover).
 - **Receitas no mesmo tema escuro**, com acento dourado e tipografia
   serifada: título "Receitas", subtítulo com contagens, grade de cartões
   largos com arte tipográfica quente, contagem de ingredientes/passos e
@@ -124,25 +137,52 @@ necessário à plataforma do espaço e ligando-a à persistência/ações reais 
   **rolagem vertical da ficha funciona no toque**, sem travar a página.
   Edição de título dentro da ficha e **adição manual** de título/receita no
   rodapé das duas áreas, com validações e textos da referência.
+- **Pôster/foto da ficha expansível**: ao abrir, a imagem aparece
+  reduzida/recortada no topo (16/9). **Arrastar para baixo a partir do
+  topo da ficha** (gesto tipo pull-to-refresh, com a ficha já no topo da
+  rolagem) faz a imagem crescer seguindo o dedo, descortando aos poucos;
+  soltar depois do limiar **expande até mostrar a imagem inteira, sem
+  corte** (altura da proporção natural, limitada a 85% da tela), com
+  transição. **Tocar na imagem expandida ou rolar a ficha volta ao
+  reduzido** (ao recolher pela rolagem, a posição do conteúdo é
+  compensada para não pular); tocar na imagem reduzida também expande,
+  como atalho no desktop. O gesto só captura o toque com a ficha no topo
+  e o dedo descendo — a rolagem normal não é afetada. Uma dica discreta
+  sobre a imagem indica o gesto. Vale para pôster de filme/série e foto
+  de receita, quando houver imagem.
+- **Trailer na ficha** (filme/série): quando o título tem `trailer_url`
+  confirmado, a ficha mostra um **playerzinho 16/9** — fachada com botão
+  de play que carrega o **embed oficial** (YouTube/Vimeo) ao tocar;
+  URL oficial não incorporável vira **botão visual de player** que abre
+  o trailer em nova aba. Sempre há link de reserva "Abrir trailer em
+  nova aba". Sem `trailer_url`, nada de player (seção 3).
+- **Botão voltar do aparelho (histórico interno)**: abrir categoria
+  (área especial ou lista simples), menu de ferramentas, busca global
+  ou ficha (filme ou receita) **empilha uma camada no histórico**
+  (`pushState` com a profundidade da pilha). O voltar do celular fecha
+  **só a camada do topo**, na ordem **ficha > busca > menu > categoria >
+  início**, e só sai do espaço quando não há camada aberta. Fechar pelo
+  botão (✕, Escape, casinha, logo, "← Categorias") passa pelo mesmo
+  caminho (`history.back()`/`go(-n)` + `popstate`), para **nunca
+  duplicar entrada** nem dessincronizar interface e pilha; atualizar o
+  conteúdo da ficha aberta (marcar visto, salvar edição) não empilha
+  camada nova. Ficha aberta de um resultado da busca global abre **por
+  cima** da busca: voltar fecha a ficha e revela a busca. Menu aberto +
+  toque fora só fecha o menu, sem acionar o que está embaixo. Se a
+  plataforma bloquear `pushState`, o fechamento cai para direto na
+  interface, sem histórico.
 - Estados de carregamento (spinner), erro com "Tentar de novo" e vazios
   caprichados, com os textos da implementação de referência.
-- **Tela inicial de categorias com cards uniformes**: todas as categorias
-  (incluindo Filmes e séries e Receitas, sem área especial separada no topo)
-  aparecem como cards bonitos e iguais em grade, cada um com **ícone** (SVG
-  simples por categoria), **arte/gradiente de fundo** próprio, título e
-  contagem; selo "Coleção sua" nas preexistentes. A **descrição não fica
-  exposta** no card: um botãozinho de informação ("i") ao lado mostra a
-  descrição em dica/popover ao clicar, sem navegar. Clicar no card abre a
-  categoria (especiais abrem as telas refinadas; comuns, a lista simples).
 - **Header só com a marca SALVAÍ** (sem abas "Filmes"/"Receitas" e sem botão
   de configurações): as áreas especiais são alcançadas pelos cards da tela
   inicial de categorias. A navegação fica numa **barra de ferramentas
   flutuante**: botão de três pontinhos no canto inferior direito (com margem
   para não ficar atrás do miniplayer do modo conversa) que abre um menuzinho
-  de bolinhas — **casinha** (volta às categorias) e **pesquisa global**
-  (procura em filmes/séries, receitas e itens das listas simples por título,
-  descrição e autor; resultado clicável abre a ficha/item ou o post). Clicar
-  fora ou escolher uma ação fecha o menuzinho. A logo também volta às categorias.
+  de bolinhas — **casinha** (volta às categorias, desempilhando as camadas)
+  e **pesquisa global** (procura em filmes/séries, receitas e itens das
+  listas simples por título, descrição e autor; resultado clicável abre a
+  ficha por cima da busca ou o post em nova aba). Clicar fora ou escolher
+  uma ação fecha o menuzinho. A logo também volta às categorias.
 - Responsivo: funciona bem no celular e no computador.
 
 ## 3. Área de filmes e séries
@@ -156,6 +196,12 @@ Cada título do catálogo guarda (ver [`schema/filme-serie.schema.json`](schema/
   confirmada (ex.: título a confirmar), usa o placeholder tipográfico — nunca
   associar imagem de outro título/ano.
 - Link para o post original do Instagram que originou o item.
+- **Trailer (`trailer_url`)**: URL do trailer **oficial** (ex.: canal do
+  estúdio/distribuidora no YouTube ou Vimeo), somente quando confirmado
+  para o título e ano exatos. Na ficha vira playerzinho com embed
+  oficial quando incorporável, ou botão de player para nova aba
+  (seção 2). Sem confirmação, `trailer_url` fica nulo e nenhum player
+  aparece — **nunca** usar trailer de outro título/ano nem inventar URL.
 - **IMDb**: nota e link, somente quando a correspondência com a ficha do
   IMDb estiver confirmada (título + ano + contexto do post batendo).
 - **Onde assistir no Brasil**, separado por:
@@ -173,7 +219,7 @@ Regras de integridade:
 
 - Se o título não puder ser confirmado a partir do post, o item entra como
   **"título a confirmar"**, com a descrição do que o post mostra, **sem**
-  nota, link do IMDb ou plataformas atribuídas. Nunca chute uma ficha.
+  nota, link do IMDb, trailer ou plataformas atribuídas. Nunca chute uma ficha.
 - Se o post citar um nome que na verdade corresponde a outro título (ex.:
   nome de trabalho, título provisório ou erro do post), corrija para o título
   confirmado e registre a correção.
@@ -207,8 +253,10 @@ Especificação completa (estados, textos, parcial por limite) em
 
 - O dashboard mostra o progresso: **"X de Y classificados · faltam Z"**,
   onde Y é o total de salvos da conta no momento da última contagem. A
-  faixa de classificação (progresso + botão) fica **na tela inicial de
-  categorias**, logo ao abrir, e continua também nas áreas especiais.
+  faixa de classificação (progresso + botão + status da última leva/
+  atualização) fica **somente na tela inicial de categorias**, logo ao
+  abrir — **não aparece dentro de categoria** (catálogo, receitas, lista
+  simples) **nem na ficha**.
 - O botão **"Classificar próximos 50"** é o **único caminho do backlog
   antigo**: dispara, em segundo plano, a classificação dos próximos até
   50 salvos ainda sem coleção (seção 6), atualiza progresso, contagens e
@@ -261,8 +309,10 @@ Fluxo de cada leva:
    em que ele já esteja. Não remover, não renomear e não apagar nada sem
    pedido explícito da pessoa.
 6. Para posts de filmes/séries e de receitas, criar/atualizar o item
-   correspondente no dashboard (seções 3 e 4), com enriquecimento de IMDb e
-   onde assistir quando confirmado. Para posts das **categorias comuns**,
+   correspondente no dashboard (seções 3 e 4), com enriquecimento de IMDb,
+   capa, **trailer oficial (`trailer_url`)** e onde assistir quando
+   confirmados — título novo já nasce com `trailer_url` quando houver
+   trailer oficial confirmado para ele; sem confirmação, fica nulo. Para posts das **categorias comuns**,
    criar/atualizar o **item simples** da categoria (ver
    [`schema/categoria.schema.json`](schema/categoria.schema.json)): título
    curto, **breve descrição resumida fielmente da fonte** (legenda, texto
@@ -319,8 +369,10 @@ Todo dia, a tarefa:
 - Atualiza o dashboard sem duplicar: novos filmes/séries e receitas nas
   áreas especiais (IMDb/onde assistir quando confirmado), itens simples
   novos nas categorias comuns, contagens, total de salvos e progresso.
-- Refresca nota do IMDb e onde assistir dos títulos existentes,
-  registrando a nova data de verificação, preservando marcações.
+- Refresca nota do IMDb, capa, `trailer_url` (preenche quando um trailer
+  oficial confirmado aparecer; nunca inventa) e onde assistir dos
+  títulos existentes, registrando a nova data de verificação,
+  preservando marcações.
 - Respeita o orçamento de requisições; em 429, para tudo sem retry,
   salva o parcial e reporta o que entrou e o que faltou.
 - Sem novidade, silêncio (ou resumo curto, se a pessoa pediu); com

@@ -5,15 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SALVAÍ — implementação de referência</title>
 <!--
-  Salvaí — implementação de referência do front-end (versão 1.2.0).
+  Salvaí — implementação de referência do front-end (versão 1.5.0).
 
   Recriação fiel e completa do dashboard do Salvaí: tela inicial de
-  categorias (especiais em destaque, comuns e preexistentes em grade),
-  barra superior fixa, hero cinematográfico com arte tipográfica gerada,
-  faixa de classificação dos salvos, chips de filtro, fileiras horizontais
-  de pôsteres, modo grade na busca/filtro, modais de título e de receita,
-  onde assistir no Brasil, selo IMDb, receitas em serifada dourada, lista
-  simples clicável das categorias comuns e formulários de adição manual.
+  categorias (especiais em largura total com ícone, comuns e
+  preexistentes em cards sólidos sem ícone), faixa de classificação
+  somente na tela inicial, header só com a marca SALVAÍ, barra
+  flutuante de três pontinhos (casinha + busca global), hero
+  cinematográfico, chips de filtro, fileiras de cards de filme limpos,
+  modo grade na busca/filtro, fichas de título/receita em tela cheia no
+  celular (pôster expansível, trailer oficial), onde assistir no
+  Brasil, receitas em serifada dourada, lista simples clicável das
+  categorias comuns, histórico interno para o botão voltar e
+  formulários de adição manual.
 
   NÃO é o código interno do espaço de nenhuma pessoa e NÃO contém dados
   pessoais: os itens são fictícios (demo-data.js, rotulados como exemplo) e
@@ -60,7 +64,6 @@
   <!-- ===== Filmes e séries ===== -->
   <div id="painel-filmes" class="oculto">
     <section class="hero" id="hero" aria-label="Título em destaque"></section>
-    <div id="faixa-catalogo"></div>
     <div id="catalogo"></div>
     <section class="adicionar" id="adicionar-titulo"></section>
   </div>
@@ -72,7 +75,6 @@
       <h1 class="titulo-receitas">Receitas</h1>
       <p class="subtitulo-receitas" id="subtitulo-receitas"></p>
     </div>
-    <div id="faixa-receitas"></div>
     <div id="receitas"></div>
     <section class="adicionar" id="adicionar-receita"></section>
   </div>

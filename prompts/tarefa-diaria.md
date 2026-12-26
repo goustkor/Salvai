@@ -34,14 +34,19 @@ Todo dia, nesta ordem:
      execução. Se houver mais, classifique os 50 mais recentes e avise
      que sobraram novidades para o dia seguinte ou para o botão.
 3. **Atualize o dashboard.** Novos filmes/séries e receitas entram nas
-   áreas especiais — IMDb, capa/pôster oficial (`poster_url`) e onde assistir no Brasil somente quando a
-   correspondência estiver confirmada, receita sem inventar ingrediente
+   áreas especiais — IMDb, capa/pôster oficial (`poster_url`), trailer
+   oficial (`trailer_url`, ex.: YouTube/Vimeo do estúdio/distribuidora,
+   só quando confirmado para o título e ano exatos — nunca inventar nem
+   usar trailer de outro título) e onde assistir no Brasil somente
+   quando a correspondência estiver confirmada, receita sem inventar ingrediente
    ou passo. Itens novos das categorias comuns entram como item simples
    (título curto, breve descrição resumida fielmente da fonte, autor,
    tipo e link). Atualize contagens das categorias e o progresso, sem
    duplicar nada (o link do post é a chave de deduplicação) e sem apagar
    marcações de "visto" / "já fiz".
-4. **Refresque o catálogo.** Atualize nota do IMDb, capa (`poster_url`, só de título confirmado) e onde assistir dos
+4. **Refresque o catálogo.** Atualize nota do IMDb, capa (`poster_url`, só de título confirmado),
+   `trailer_url` (preencha quando um trailer oficial confirmado
+   aparecer; sem confirmação, deixe nulo) e onde assistir dos
    títulos existentes que estiverem vencidos, registrando a data da
    verificação e preservando as marcações.
 5. **Respeite os limites do Instagram** (ver `OPERACAO.md` do

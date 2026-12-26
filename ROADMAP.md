@@ -26,6 +26,13 @@ mova-o para "Concluído" com a versão em que saiu.
 
 ## Concluído
 
+- **1.5.0** — Cards de categoria sólidos sem gradientes (especiais em
+  largura total com ícone à esquerda; comuns sem ícone), card de filme
+  limpo (capa, título, ano, estrela+nota no canto), faixa de
+  classificação só na tela inicial, botão voltar do aparelho fechando a
+  camada atual (histórico interno), pôster da ficha expansível ao
+  arrastar para baixo e trailer oficial (`trailer_url`) na ficha.
+
 - **1.4.0** — Barra de ferramentas flutuante (três pontinhos → casinha +
   pesquisa global em todas as categorias), capas com pôster do IMDb
   (`poster_url`) e ficha de detalhes de filme/série e receita em tela cheia no
