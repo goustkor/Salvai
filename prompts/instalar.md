@@ -80,9 +80,10 @@ Faça o seguinte:
    confiança. Registre também as coleções que eu já tinha antes do projeto
    como categorias preexistentes (só leitura, marcadas como minhas na tela
    inicial, sem alterar nada nelas).
-6. Para os filmes/séries dessa leva, enriqueça com IMDb, capa, trailer
-   oficial (`trailer_url`, só quando confirmado para o título e ano
-   exatos — nunca inventar) e onde assistir no
+6. Para os filmes/séries dessa leva, enriqueça com IMDb, capa, sinopse
+   curta (`sinopse`, de fonte confiável do título confirmado — nunca
+   inventar), trailer oficial (`trailer_url`, só quando confirmado
+   para o título e ano exatos — nunca inventar) e onde assistir no
    Brasil somente quando a correspondência estiver confirmada; o que não der
    para confirmar fica como "título a confirmar", sem ficha. Para as
    receitas, extraia ingredientes e preparo da fonte, sem inventar nada.

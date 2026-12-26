@@ -14,11 +14,17 @@
  * As categorias comuns abaixo mostram só alguns itens de exemplo de cada
  * contagem fictícia; no espaço real, a lista simples traz todos os itens
  * classificados da categoria.
+ *
+ * As sinopses curtas são fictícias e rotuladas ("Exemplo fictício: …"),
+ * para o hero mostrar sinopse/nota/ano/tipo; as plataformas de
+ * assinatura também são fictícias e variadas (Alfa/Beta/Gama/Delta …
+ * Exemplo), para os chips de filtro por plataforma aparecerem. Título
+ * a confirmar fica sem sinopse, sem nota e sem plataformas.
  */
 "use strict";
 
 window.SALVAI_DEMO = {
-  versaoModelo: "1.5.1",
+  versaoModelo: "1.7.0",
 
   progresso: {
     totalSalvos: 340,
@@ -313,7 +319,7 @@ window.SALVAI_DEMO = {
       ],
       imdb: { nota: 7.8, url: "https://www.imdb.com/" },
       ondeAssistirBr: {
-        assinatura: ["Plataforma Exemplo", "Streaming Exemplo"],
+        assinatura: ["Alfa Play Exemplo", "Beta Stream Exemplo"],
         aluguel: ["Loja Exemplo"],
         compra: ["Loja Exemplo"],
         emBreve: [],
@@ -334,7 +340,7 @@ window.SALVAI_DEMO = {
       postOrigemUrl: "https://www.instagram.com/",
       imdb: { nota: 8.6, url: "https://www.imdb.com/" },
       ondeAssistirBr: {
-        assinatura: ["Streaming Exemplo"],
+        assinatura: ["Beta Stream Exemplo"],
         aluguel: [],
         compra: [],
         emBreve: [],
@@ -355,7 +361,7 @@ window.SALVAI_DEMO = {
       postOrigemUrl: "https://www.instagram.com/",
       imdb: { nota: 7.1, url: "https://www.imdb.com/" },
       ondeAssistirBr: {
-        assinatura: [],
+        assinatura: ["Gama+ Exemplo"],
         aluguel: ["Loja Exemplo", "Cinema em Casa Exemplo"],
         compra: ["Loja Exemplo"],
         emBreve: [],
@@ -376,11 +382,11 @@ window.SALVAI_DEMO = {
       postOrigemUrl: "https://www.instagram.com/",
       imdb: { nota: 8.2, url: "https://www.imdb.com/" },
       ondeAssistirBr: {
-        assinatura: ["Plataforma Exemplo"],
+        assinatura: ["Alfa Play Exemplo", "Delta Filmes Exemplo"],
         aluguel: [],
         compra: ["Cinema em Casa Exemplo"],
         emBreve: [
-          { plataforma: "Streaming Exemplo", dataAnunciada: "2026-02-01", paisDoAnuncio: "Brasil" }
+          { plataforma: "Beta Stream Exemplo", dataAnunciada: "2026-02-01", paisDoAnuncio: "Brasil" }
         ],
         verificadoEm: "2026-01-10"
       },
@@ -403,7 +409,7 @@ window.SALVAI_DEMO = {
         aluguel: [],
         compra: [],
         emBreve: [
-          { plataforma: "Plataforma Exemplo", dataAnunciada: null, paisDoAnuncio: null }
+          { plataforma: "Alfa Play Exemplo", dataAnunciada: null, paisDoAnuncio: null }
         ],
         verificadoEm: "2026-01-10"
       },
@@ -422,7 +428,7 @@ window.SALVAI_DEMO = {
       postOrigemUrl: "https://www.instagram.com/",
       imdb: { nota: 8.9, url: "https://www.imdb.com/" },
       ondeAssistirBr: {
-        assinatura: ["Streaming Exemplo", "Plataforma Exemplo"],
+        assinatura: ["Beta Stream Exemplo", "Gama+ Exemplo"],
         aluguel: [],
         compra: [],
         emBreve: [],
@@ -437,7 +443,9 @@ window.SALVAI_DEMO = {
       tipo: "a_confirmar",
       ano: null,
       generos: [],
-      sinopse: "Exemplo de item sem confirmação: o post mostra uma cena de suspense, mas não diz o título. Fica sem nota, sem link do IMDb e sem plataformas até confirmar.",
+      // Sem confirmação: sinopse nula (nada de sinopse inventada),
+      // sem nota do IMDb e sem plataformas até confirmar o título.
+      sinopse: null,
       hue: 0,
       posterUrl: null,
       postOrigemUrl: "https://www.instagram.com/",

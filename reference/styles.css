@@ -1017,3 +1017,23 @@ a.item-simples:hover .item-seta{color:var(--text)}
 
 .hero-titulo-linha{display:flex;align-items:center;gap:.9rem;flex-wrap:wrap}
 .btn-info-hero{width:40px;height:40px;font-size:1rem;flex:none}
+
+/* ===== 1.7.0: chips de filtro roláveis + hero com sinopse ===== */
+
+/* Fileira única de pílulas lado a lado, rolável na horizontal como
+   nos streamings: discretas sobre o escuro, selecionada em destaque
+   (fundo branco, texto preto). Sem quebra de linha e sem barra de
+   rolagem visível; a última pílula respira com o padding direito. */
+.filtros-catalogo{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding:1.4rem var(--pad-x) .9rem;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.filtros-catalogo::-webkit-scrollbar{display:none}
+.filtros-catalogo .chip{flex:0 0 auto;white-space:nowrap;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.28);color:rgba(255,255,255,.88);padding:.48rem 1rem;font-size:.93rem;line-height:1.25}
+.filtros-catalogo .chip:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.45);color:#fff}
+.filtros-catalogo .chip.ativo{background:#fff;border-color:#fff;color:#000;font-weight:700}
+.filtros-catalogo .chip:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.filtros-catalogo .divisoria{flex:0 0 auto;width:1px;align-self:stretch;background:rgba(255,255,255,.16);margin:.15rem .3rem}
+
+/* Hero: metadados leves e sinopse curta sob o título, sem botões
+   além do ⓘ. Sinopse limitada a 3 linhas para o hero seguir limpo. */
+.hero .hero-meta{margin:.2rem 0 .8rem;gap:.55rem .9rem;font-size:.98rem;text-shadow:0 2px 12px rgba(0,0,0,.8)}
+.hero .hero-meta .nota{color:#f5c518}
+.hero p.sinopse{display:-webkit-box;-webkit-line-clamp:3;line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:1.02rem;max-width:56ch}

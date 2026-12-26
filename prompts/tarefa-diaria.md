@@ -47,7 +47,8 @@ registre o motivo e retome amanhã.
    para amanhã retomar de onde parou, **sem duplicar** (o link do post
    é a chave de deduplicação).
 4. **Atualize o dashboard.** Filmes/séries e receitas dos novos e do
-   backlog sincronizado entram nas áreas especiais — IMDb, capa/pôster oficial (`poster_url`), trailer
+   backlog sincronizado entram nas áreas especiais — IMDb, capa/pôster oficial (`poster_url`), sinopse
+   curta (`sinopse`, 1 a 3 frases de fonte confiável do título confirmado — nunca inventar), trailer
    oficial (`trailer_url`, ex.: YouTube/Vimeo do estúdio/distribuidora,
    só quando confirmado para o título e ano exatos — nunca inventar nem
    usar trailer de outro título) e onde assistir no Brasil somente
@@ -63,6 +64,7 @@ registre o motivo e retome amanhã.
    curta quando conhecidos, sem repetir link), para a seção "Posts que
    eu salvei" mostrar todos os posts daquele título.
 5. **Refresque o catálogo.** Atualize nota do IMDb, capa (`poster_url`, só de título confirmado),
+   sinopse curta (`sinopse`; preencha a confirmada dos títulos que ainda não têm, sem inventar),
    `trailer_url` (preencha quando um trailer oficial confirmado
    aparecer; sem confirmação, deixe nulo) e onde assistir dos
    títulos existentes que estiverem vencidos, registrando a data da

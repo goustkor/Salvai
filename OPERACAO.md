@@ -152,13 +152,15 @@ ela, o Salvaí fica parado no dia da instalação.
      deduplicação).
   4. Atualiza o dashboard: filmes/séries e receitas dos novos e do
      backlog sincronizado entram nas áreas especiais (com IMDb, capa
-     `poster_url`, trailer oficial `trailer_url` e onde assistir quando
-     confirmados — nunca inventar trailer), itens simples entram nas
+     `poster_url`, sinopse curta `sinopse`, trailer oficial
+     `trailer_url` e onde assistir quando confirmados — nunca inventar
+     sinopse nem trailer), itens simples entram nas
      categorias comuns, contagens e progresso são atualizados, sem
      duplicar.
-  5. Refresca nota do IMDb, capa (`poster_url`), `trailer_url` (só
-     trailer oficial confirmado) e onde assistir dos títulos existentes,
-     preservando marcações de visto/já fiz.
+  5. Refresca nota do IMDb, capa (`poster_url`), sinopse curta
+     (`sinopse`, preenchendo a confirmada de quem ainda não tem),
+     `trailer_url` (só trailer oficial confirmado) e onde assistir dos
+     títulos existentes, preservando marcações de visto/já fiz.
   6. Respeita o orçamento da seção 2 e as regras de limite da seção 3.
      **Se bater 429, para imediatamente, sem retry**, registra o
      progresso parcial e retoma no dia seguinte sem duplicar.

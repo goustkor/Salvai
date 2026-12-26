@@ -101,11 +101,16 @@ necessário à plataforma do espaço e ligando-a à persistência/ações reais 
   na lista simples e no modo grade/vazio de filmes e séries — **não**
   no hero do catálogo nem no cabeçalho de receitas (1.5.2).
 - **Hero grande e limpo** (quase tela cheia) no topo da área de
-  filmes/séries: **imagem, título e um botãozinho de detalhes ao lado
-  do título** — nada mais. Sem voltar, sem selo "Dos seus salvos", sem
-  "salvo de…", sem onde assistir, sem "Ver no Instagram" e sem
-  "Marcar como visto" (tudo isso vive na ficha). O título em destaque
-  é **sorteado a cada abertura da categoria entre os ainda não
+  filmes/séries: **imagem, título, metadados leves (nota do IMDb com
+  estrela, ano e tipo — só os que existirem), sinopse curta quando
+  confirmada (limitada a poucas linhas) e um botãozinho de detalhes
+  (ⓘ) ao lado do título**. Sem sinopse confirmada, mostra só o que
+  existe, sem inventar texto; título a confirmar não ganha nota,
+  ano, tipo nem sinopse. Sem voltar, sem selo "Dos seus salvos", sem
+  "salvo de…", sem onde assistir, sem "Ver no Instagram", sem
+  "Marcar como visto" e sem nenhum outro botão além do ⓘ (onde
+  assistir e ações vivem na ficha). O título em destaque é
+  **sorteado a cada abertura da categoria entre os ainda não
   vistos** ("o que assistir hoje"; todos vistos, qualquer um).
 - **Fileiras horizontais de pôsteres** 2:3 (rolagem lateral com snap, setas
   no desktop), nesta ordem e omitindo as vazias: "Para assistir", "Filmes",
@@ -124,12 +129,26 @@ necessário à plataforma do espaço e ligando-a à persistência/ações reais 
   largos com arte tipográfica quente, contagem de ingredientes/passos e
   ações "Ver receita" / "Marcar já fiz". Na ficha da receita: ingredientes marcáveis
   (checkboxes só da sessão, não persistem) e passos numerados dourados.
-- **Busca e filtros**: busca instantânea (catálogo casa título, descrição,
+- **Busca e filtros**: busca instantânea (catálogo casa título, sinopse,
   conta-fonte e plataformas; receitas casam nome, conta-fonte e
-  ingredientes) e chips em dois grupos — estado ("Todos", "Não vistos",
-  "Vistos") e tipo ("Filmes e séries", "Só filmes", "Só séries"). Buscar ou
-  filtrar troca a vitrine (hero + fileiras) pelo **modo grade**, com
-  "Limpar filtros" e estado vazio próprio.
+  ingredientes). No catálogo, os filtros são **chips/pílulas lado a
+  lado numa fileira rolável na horizontal**, discretos sobre o escuro
+  com o selecionado em destaque, nesta ordem: **"Todos", "Filmes",
+  "Séries", "Não vistos", "Vistos" e um chip por plataforma de
+  assinatura presente nos dados** (só assinatura — aluguel, compra e
+  "em breve" não viram chip; plataforma sem nenhum título não
+  aparece; ordem alfabética). São **três dimensões independentes
+  combinadas com AND** — tipo (filme/série), estado (não
+  vistos/vistos) e plataforma: ex., "Filmes" + "Não vistos" +
+  Netflix mostra só filmes não vistos em assinatura na Netflix.
+  Dentro de cada dimensão a escolha é única e tocar no chip ativo
+  desliga aquela dimensão; **"Todos" limpa as três dimensões** (a
+  busca digitada continua) e fica ativo quando nada está filtrando.
+  Se a plataforma filtrada sumir dos dados, o filtro cai sozinho.
+  Buscar ou filtrar troca a vitrine (hero + fileiras) pelo **modo
+  grade**, com os chips sempre visíveis, "Limpar filtros" e estado
+  vazio honesto nomeando a combinação ativa (ex.: "Nenhum título
+  combina Filmes + Não vistos + Netflix…").
 - **Ficha de detalhes** de título e receita (arte larga, ações, Escape
   fecha; no desktop, clique fora também). **Remover** pede confirmação em
   **modal próprio no padrão visual do app** — título "Remover do
@@ -221,6 +240,14 @@ Cada título do catálogo guarda (ver [`schema/filme-serie.schema.json`](schema/
 
 - Título e ano (quando confirmados).
 - Tipo: filme ou série.
+- **Sinopse curta (`sinopse`)**: 1 a 3 frases do título confirmado,
+  mostrada no hero (e na ficha). Faz parte do **enriquecimento**:
+  a classificação (botão "Classificar próximos 50" e tarefa diária)
+  preenche a sinopse de títulos novos e dos existentes que ainda não
+  têm, a partir de fonte confiável do título e ano exatos — **nunca
+  inventada nem de outro título/ano**. Enquanto não houver sinopse
+  confirmada, o campo fica nulo e o hero mostra só título, nota,
+  ano e tipo que existirem. Título a confirmar fica sem sinopse.
 - **Capa (`poster_url`)**: imagem oficial do título confirmado (pôster do
   IMDb/Amazon media), mostrada nas capas do catálogo e na ficha; sem capa
   confirmada (ex.: título a confirmar), usa o placeholder tipográfico — nunca
@@ -249,7 +276,8 @@ Regras de integridade:
 
 - Se o título não puder ser confirmado a partir do post, o item entra como
   **"título a confirmar"**, com a descrição do que o post mostra, **sem**
-  nota, link do IMDb, trailer ou plataformas atribuídas. Nunca chute uma ficha.
+  sinopse, nota, link do IMDb, trailer ou plataformas atribuídas. Nunca
+  chute uma ficha.
 - Se o post citar um nome que na verdade corresponde a outro título (ex.:
   nome de trabalho, título provisório ou erro do post), corrija para o título
   confirmado e registre a correção.
@@ -351,9 +379,11 @@ Fluxo de cada leva:
    autor + descrição curta quando conhecidos, sem repetir link já
    presente), preservando marcações e enriquecimento. Vale para a
    classificação pelo botão e para a tarefa diária.
-   capa, **trailer oficial (`trailer_url`)** e onde assistir quando
-   confirmados — título novo já nasce com `trailer_url` quando houver
-   trailer oficial confirmado para ele; sem confirmação, fica nulo. Para posts das **categorias comuns**,
+   capa, **sinopse curta (`sinopse`)**, **trailer oficial
+   (`trailer_url`)** e onde assistir quando confirmados — título novo
+   já nasce com sinopse curta e `trailer_url` quando houver fonte/
+   trailer oficial confirmados para ele; sem confirmação, ficam nulos
+   (a diária preenche depois, seção 8). Para posts das **categorias comuns**,
    criar/atualizar o **item simples** da categoria (ver
    [`schema/categoria.schema.json`](schema/categoria.schema.json)): título
    curto, **breve descrição resumida fielmente da fonte** (legenda, texto
@@ -420,9 +450,11 @@ Todo dia, a tarefa:
   e do backlog sincronizado nas áreas especiais (IMDb/onde assistir
   quando confirmado), itens simples nas categorias comuns, contagens,
   total de salvos e progresso.
-- Refresca nota do IMDb, capa, `trailer_url` (preenche quando um trailer
-  oficial confirmado aparecer; nunca inventa) e onde assistir dos
-  títulos existentes, registrando a nova data de verificação,
+- Refresca nota do IMDb, capa, **sinopse curta (`sinopse`)**,
+  `trailer_url` (preenche quando um trailer oficial confirmado
+  aparecer; nunca inventa) e onde assistir dos títulos existentes —
+  inclusive preenchendo a sinopse curta confirmada dos títulos que
+  ainda não têm —, registrando a nova data de verificação,
   preservando marcações.
 - Respeita o orçamento de requisições; **em 429, para imediatamente,
   sem retry**, registra o progresso parcial e retoma no dia seguinte

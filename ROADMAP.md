@@ -7,13 +7,9 @@ mova-o para "Concluído" com a versão em que saiu.
 
 ## A fazer
 
-1. **Filtro por plataforma** — no catálogo de filmes/séries, filtrar
-   por onde está disponível (ex.: só Netflix). (O "o que assistir
-   hoje" foi entregue na 1.5.2: destaque do hero sorteado entre os
-   não vistos a cada abertura da categoria.)
-2. **Licença do projeto** — definir a licença do repositório (decisão do
+1. **Licença do projeto** — definir a licença do repositório (decisão do
    dono do projeto) e adicionar o arquivo `LICENSE`.
-3. **Teste de instalação do zero** — simular uma pessoa instalando o
+2. **Teste de instalação do zero** — simular uma pessoa instalando o
    Salvaí pela primeira vez, seguindo só o README e o prompt de
    instalação, e corrigir o que travar.
 
@@ -28,6 +24,13 @@ mova-o para "Concluído" com a versão em que saiu.
 
 ## Concluído
 
+- **1.7.0** — Filtro por plataforma entregue: chips roláveis estilo
+  Netflix no catálogo (Todos, Filmes, Séries, Não vistos, Vistos +
+  plataformas de assinatura presentes nos dados, combinados com AND)
+  e hero com sinopse curta, nota IMDb, ano e tipo quando confirmados
+  (campo `sinopse` no schema, preenchido pelo enriquecimento do
+  botão/diária). (O "o que assistir hoje" já tinha saído na 1.5.2:
+  destaque do hero sorteado entre os não vistos a cada abertura.)
 - **1.6.0** — Tarefa diária com sincronização gradual do backlog: novos
   primeiro (até 20/dia) e a cota que sobrar (teto total de 30 posts/dia)
   para salvos sem coleção e itens de categorias não listados; parar em

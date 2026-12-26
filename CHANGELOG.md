@@ -13,6 +13,44 @@ semântico (`MAIOR.MENOR.CORREÇÃO`):
 - **MENOR**: funcionalidade nova compatível com os dados existentes.
 - **CORREÇÃO**: ajuste pequeno de visual, texto ou regra.
 
+## [1.7.0] - 2026-12-26
+
+### Adicionado
+
+- **Filtros do catálogo estilo Netflix, com filtro por plataforma.**
+  Os chips de Filmes e séries viram uma **fileira única de pílulas
+  lado a lado, rolável na horizontal**, discretas sobre o escuro com
+  a selecionada em destaque: **Todos, Filmes, Séries, Não vistos,
+  Vistos e um chip por plataforma de assinatura presente nos
+  dados** (só assinatura — aluguel, compra e "em breve" não viram
+  chip; plataforma sem nenhum título não aparece). São três
+  dimensões independentes combinadas com **AND** (tipo + estado +
+  plataforma; ex.: Filmes + Não vistos + Netflix), escolha única
+  dentro de cada dimensão, tocar no chip ativo desliga aquela
+  dimensão e "Todos" limpa as três (a busca digitada continua).
+  Filtrar/buscar troca a vitrine pelo modo grade, com estado vazio
+  honesto nomeando a combinação ativa. Entrega o item "filtro por
+  plataforma" do `ROADMAP.md`.
+- **Hero com sinopse e metadados**: o destaque mostra, sob o título,
+  **nota do IMDb com estrela, ano e tipo** (só os que existirem) e a
+  **sinopse curta** quando confirmada — sem onde assistir, sem
+  textos removidos ("Dos seus salvos" etc.) e sem nenhum botão além
+  do ⓘ existente. Sem sinopse confirmada, mostra só o que existe;
+  título a confirmar não ganha nota, ano, tipo nem sinopse.
+- **Campo `sinopse` (sinopse curta) no schema de filme/série**: 1 a
+  3 frases do título confirmado, parte do **enriquecimento** — a
+  classificação pelo botão e a tarefa diária preenchem a sinopse de
+  títulos novos e dos existentes que ainda não têm, de fonte
+  confiável do título e ano exatos, nunca inventada (`SPEC.md`
+  seções 2, 3, 6 e 8; `OPERACAO.md` e prompts alinhados). Demo da
+  referência com sinopses fictícias rotuladas e plataformas de
+  assinatura fictícias variadas, para os chips aparecerem.
+
+**Para quem já instalou:** atualizar não muda dados nem marcações;
+títulos existentes ganham sinopse curta aos poucos pelo
+enriquecimento (botão/diária), e os chips de plataforma nascem das
+plataformas de assinatura já confirmadas no catálogo.
+
 ## [1.6.0] - 2026-12-26
 
 ### Alterado

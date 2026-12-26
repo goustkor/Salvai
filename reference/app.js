@@ -5,9 +5,11 @@
  * categorias (especiais em largura total com ícone; comuns e
  * preexistentes em cards sólidos sem ícone, abrindo lista simples
  * clicável), faixa de classificação em levas de 50 somente na tela
- * inicial, vitrine com hero e fileiras de cards limpos, busca
- * instantânea, filtros que trocam para o modo grade, fichas de
- * título/receita em tela cheia no celular (pôster expansível ao
+ * inicial, vitrine com hero (sinopse curta, nota IMDb, ano e tipo
+ * quando confirmados) e fileiras de cards limpos, busca
+ * instantânea, chips de filtro roláveis (tipo + estado + plataforma
+ * de assinatura, combinados com AND) que trocam para o modo grade,
+ * fichas de título/receita em tela cheia no celular (pôster expansível ao
  * arrastar para baixo, trailer oficial quando confirmado), marcar
  * visto/já fiz, onde assistir agrupado, selo IMDb, item de baixa
  * confiança sem ficha inventada, edição/remoção e adição manual.
@@ -53,7 +55,8 @@ const adapter = {
   },
   async atualizarAgora() {
     // Espaço real: traz itens novos das coleções já classificadas e
-    // refresca nota do IMDb / onde assistir, sem apagar marcações.
+    // refresca nota do IMDb / onde assistir e preenche a sinopse
+    // curta confirmada quando faltar, sem apagar marcações.
     // Não classifica nada nem substitui a tarefa diária, que classifica
     // os salvos novos primeiro (até 20/dia) e usa a cota que sobrar
     // (teto total de 30 posts/dia) para sincronizar gradualmente o
@@ -74,6 +77,7 @@ const estado = {
   busca: "",
   filtroEstado: "todos", // todos | nao-vistos | vistos
   filtroTipo: "todos", // todos | filme | serie
+  filtroPlataforma: null, // nome da plataforma de assinatura | null
   filtroReceita: "todas", // todas | nao-fiz | ja-fiz
   destaqueId: null,
   titulos: [],
@@ -697,10 +701,14 @@ function renderHero() {
   hero.append(el("div", "hero-inicial",
     item.tituloConfirmado ? item.titulo.trim().charAt(0).toUpperCase() : "?"));
 
-  // Hero limpo (1.5.2): imagem, título e botãozinho de detalhes.
-  // Sem voltar (casinha flutuante e voltar do aparelho fazem isso),
-  // sem "Dos seus salvos"/"salvo de", sem onde assistir e sem
+  // Hero (1.7.0): imagem, título, metadados leves (nota IMDb com
+  // estrela, ano e tipo), sinopse curta e o botãozinho de detalhes
+  // ao lado do título — só o que estiver confirmado/existir; sem
+  // sinopse confirmada, ela simplesmente não aparece. Sem voltar
+  // (casinha flutuante e voltar do aparelho fazem isso), sem
+  // "Dos seus salvos"/"salvo de", sem onde assistir e sem
   // "Ver no Instagram"/"Marcar como visto" — isso vive na ficha.
+  // Título a confirmar não ganha nota, ano, tipo nem sinopse.
   const conteudo = el("div", "hero-conteudo");
   const linhaTitulo = el("div", "hero-titulo-linha");
   linhaTitulo.append(el("h1", null,
@@ -711,6 +719,24 @@ function renderHero() {
   info.addEventListener("click", () => abrirModalTitulo(item));
   linhaTitulo.append(info);
   conteudo.append(linhaTitulo);
+
+  if (item.tituloConfirmado) {
+    const meta = el("div", "hero-meta");
+    if (item.imdb?.nota != null) {
+      const nota = el("span", "nota", "★ " + notaPtBr(item.imdb.nota) + " IMDb");
+      nota.setAttribute("aria-label",
+        "Nota " + notaPtBr(item.imdb.nota) + " no IMDb");
+      meta.append(nota);
+    }
+    if (item.ano) meta.append(el("span", null, String(item.ano)));
+    if (item.tipo === "filme" || item.tipo === "serie") {
+      meta.append(el("span", null, tipoRotulo(item)));
+    }
+    if (meta.childElementCount) conteudo.append(meta);
+
+    const sinopse = esc(item.sinopse).trim();
+    if (sinopse) conteudo.append(el("p", "sinopse", sinopse));
+  }
   hero.append(conteudo);
 
 }
@@ -731,18 +757,59 @@ async function alternarVisto(item, botao) {
 
 /* ================= catálogo: filtros, fileiras, grade ================= */
 
-function modoGrade() {
-  return normalizar(estado.busca) !== ""
+/* Filtros do catálogo (1.7.0), estilo Netflix: uma fileira de chips
+ * rolável na horizontal — Todos, Filmes, Séries, Não vistos, Vistos
+ * e um chip por plataforma de ASSINATURA presente nos dados (só
+ * assinatura: aluguel/compra/"em breve" não viram chip).
+ *
+ * Lógica: três dimensões independentes combinadas com AND —
+ * tipo (filme|série), estado (não vistos|vistos) e plataforma.
+ * Dentro de cada dimensão a escolha é única; tocar no chip já ativo
+ * desliga aquela dimensão. "Todos" limpa as três dimensões de uma
+ * vez (a busca digitada continua valendo) e fica ativo quando
+ * nenhuma dimensão está filtrando. Qualquer filtro ativo (ou busca)
+ * troca a vitrine (hero + fileiras) pelo modo grade. */
+function plataformasAssinatura() {
+  const porNome = new Map(); // nome normalizado -> nome de exibição
+  estado.titulos.forEach((t) => {
+    (t.ondeAssistirBr?.assinatura || []).forEach((nome) => {
+      const exibicao = esc(nome).trim();
+      const chave = normalizar(exibicao);
+      if (chave && !porNome.has(chave)) porNome.set(chave, exibicao);
+    });
+  });
+  return [...porNome.values()]
+    .sort((a, b) => a.localeCompare(b, "pt-BR"));
+}
+
+// Se a plataforma filtrada sumir dos dados (atualização/remoção),
+// o filtro cai em vez de prender a grade num vazio sem chip.
+function validarFiltroPlataforma() {
+  if (!estado.filtroPlataforma) return;
+  const existe = plataformasAssinatura()
+    .some((p) => normalizar(p) === normalizar(estado.filtroPlataforma));
+  if (!existe) estado.filtroPlataforma = null;
+}
+
+function filtrosAtivos() {
+  return estado.filtroTipo !== "todos"
     || estado.filtroEstado !== "todos"
-    || estado.filtroTipo !== "todos";
+    || !!estado.filtroPlataforma;
+}
+
+function modoGrade() {
+  return normalizar(estado.busca) !== "" || filtrosAtivos();
 }
 
 function titulosFiltrados() {
   const termo = normalizar(estado.busca);
+  const plataforma = normalizar(estado.filtroPlataforma);
   return estado.titulos.filter((t) => {
+    if (estado.filtroTipo !== "todos" && t.tipo !== estado.filtroTipo) return false;
     if (estado.filtroEstado === "vistos" && !t.visto) return false;
     if (estado.filtroEstado === "nao-vistos" && t.visto) return false;
-    if (estado.filtroTipo !== "todos" && t.tipo !== estado.filtroTipo) return false;
+    if (plataforma && !(t.ondeAssistirBr?.assinatura || [])
+      .some((p) => normalizar(p) === plataforma)) return false;
     if (!termo) return true;
     const onde = t.ondeAssistirBr;
     const plataformas = onde
@@ -754,29 +821,79 @@ function titulosFiltrados() {
   });
 }
 
+// Rótulos dos filtros ativos, para o estado vazio dizer a verdade.
+function rotulosFiltrosAtivos() {
+  const rotulos = [];
+  if (estado.filtroTipo === "filme") rotulos.push("Filmes");
+  if (estado.filtroTipo === "serie") rotulos.push("Séries");
+  if (estado.filtroEstado === "nao-vistos") rotulos.push("Não vistos");
+  if (estado.filtroEstado === "vistos") rotulos.push("Vistos");
+  if (estado.filtroPlataforma) rotulos.push(estado.filtroPlataforma);
+  return rotulos;
+}
+
+// Posição da rolagem da fileira de chips, preservada entre renders
+// para o chip tocado (ex.: uma plataforma no fim) não sumir da tela.
+let rolagemChips = 0;
+
 function chipsFiltro() {
-  const caixa = el("div", "filtros");
+  validarFiltroPlataforma();
+  const caixa = el("div", "filtros filtros-catalogo");
+  caixa.setAttribute("role", "group");
   caixa.setAttribute("aria-label", "Filtros do catálogo");
-  const grupo = (opcoes, atual, aoEscolher) => {
-    opcoes.forEach(([valor, rotulo]) => {
-      const chip = el("button", "chip" + (atual === valor ? " ativo" : ""), rotulo);
-      chip.type = "button";
-      chip.setAttribute("aria-pressed", String(atual === valor));
-      chip.addEventListener("click", () => { aoEscolher(valor); renderTudo(); });
-      caixa.append(chip);
+  caixa.addEventListener("scroll", () => { rolagemChips = caixa.scrollLeft; },
+    { passive: true });
+  requestAnimationFrame(() => { caixa.scrollLeft = rolagemChips; });
+
+  const chip = (rotulo, ativo, aoTocar, rotuloAria) => {
+    const b = el("button", "chip" + (ativo ? " ativo" : ""), rotulo);
+    b.type = "button";
+    b.setAttribute("aria-pressed", String(ativo));
+    if (rotuloAria) b.setAttribute("aria-label", rotuloAria);
+    b.addEventListener("click", () => {
+      rolagemChips = caixa.scrollLeft;
+      aoTocar();
+      renderTudo();
     });
+    caixa.append(b);
   };
-  grupo(
-    [["todos", "Todos"], ["nao-vistos", "Não vistos"], ["vistos", "Vistos"]],
-    estado.filtroEstado,
-    (v) => { estado.filtroEstado = v; }
-  );
-  caixa.append(el("span", "divisoria"));
-  grupo(
-    [["todos", "Filmes e séries"], ["filme", "Só filmes"], ["serie", "Só séries"]],
-    estado.filtroTipo,
-    (v) => { estado.filtroTipo = v; }
-  );
+  const divisoria = () => {
+    const d = el("span", "divisoria");
+    d.setAttribute("aria-hidden", "true");
+    caixa.append(d);
+  };
+
+  chip("Todos", !filtrosAtivos(), () => {
+    estado.filtroTipo = "todos";
+    estado.filtroEstado = "todos";
+    estado.filtroPlataforma = null;
+    rolagemChips = 0;
+  }, "Todos os títulos, sem filtro de tipo, estado ou plataforma");
+  chip("Filmes", estado.filtroTipo === "filme", () => {
+    estado.filtroTipo = estado.filtroTipo === "filme" ? "todos" : "filme";
+  });
+  chip("Séries", estado.filtroTipo === "serie", () => {
+    estado.filtroTipo = estado.filtroTipo === "serie" ? "todos" : "serie";
+  });
+  divisoria();
+  chip("Não vistos", estado.filtroEstado === "nao-vistos", () => {
+    estado.filtroEstado =
+      estado.filtroEstado === "nao-vistos" ? "todos" : "nao-vistos";
+  });
+  chip("Vistos", estado.filtroEstado === "vistos", () => {
+    estado.filtroEstado = estado.filtroEstado === "vistos" ? "todos" : "vistos";
+  });
+
+  const plataformas = plataformasAssinatura();
+  if (plataformas.length) {
+    divisoria();
+    plataformas.forEach((nome) => {
+      const ativo = normalizar(estado.filtroPlataforma) === normalizar(nome);
+      chip(nome, ativo, () => {
+        estado.filtroPlataforma = ativo ? null : nome;
+      }, "Só títulos em assinatura na " + nome);
+    });
+  }
   return caixa;
 }
 
@@ -877,6 +994,7 @@ function fileira(titulo, itens) {
 }
 
 function renderCatalogo() {
+  validarFiltroPlataforma();
   const raiz = $("#catalogo");
   raiz.innerHTML = "";
 
@@ -913,8 +1031,13 @@ function renderCatalogo() {
     raiz.append(chipsFiltro());
     const itens = titulosFiltrados();
     if (!itens.length) {
+      const ativos = rotulosFiltrosAtivos();
       raiz.append(el("p", "sem-resultados",
-        "Nada com esse filtro. Tente limpar a busca ou trocar o filtro."));
+        ativos.length
+          ? "Nenhum título combina " + ativos.join(" + ") +
+            (termo ? " com a busca “" + termo + "”" : "") +
+            ". Toque num chip para desligar um filtro ou limpe tudo."
+          : "Nada com essa busca. Tente outro termo ou limpe os filtros."));
     } else {
       const grade = el("div", "grade");
       itens.forEach((item) => grade.append(cartaoPoster(item)));
@@ -938,6 +1061,8 @@ function limparBuscaEFiltros() {
   estado.busca = "";
   estado.filtroEstado = "todos";
   estado.filtroTipo = "todos";
+  estado.filtroPlataforma = null;
+  rolagemChips = 0;
   $("#busca").value = "";
   $("#busca-movel").value = "";
   renderTudo();
