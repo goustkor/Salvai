@@ -7,16 +7,12 @@ mova-o para "Concluído" com a versão em que saiu.
 
 ## A fazer
 
-1. **Busca global na tela inicial** — procurar em todas as categorias de
-   uma vez (filmes/séries, receitas e listas simples), por título,
-   descrição e autor. Com centenas de salvos classificados, sem busca o
-   dashboard vira um arquivo bonito e inútil.
-2. **Filtro por plataforma e "o que assistir hoje"** — no catálogo de
+1. **Filtro por plataforma e "o que assistir hoje"** — no catálogo de
    filmes/séries, filtrar por onde está disponível (ex.: só Netflix) e
    sortear um título ainda não visto. Transforma catálogo em decisão.
-3. **Licença do projeto** — definir a licença do repositório (decisão do
+2. **Licença do projeto** — definir a licença do repositório (decisão do
    dono do projeto) e adicionar o arquivo `LICENSE`.
-4. **Teste de instalação do zero** — simular uma pessoa instalando o
+3. **Teste de instalação do zero** — simular uma pessoa instalando o
    Salvaí pela primeira vez, seguindo só o README e o prompt de
    instalação, e corrigir o que travar.
 
@@ -29,6 +25,12 @@ mova-o para "Concluído" com a versão em que saiu.
   vez (ver `OPERACAO.md`), sem inventar descrições.
 
 ## Concluído
+
+- **1.4.0** — Barra de ferramentas flutuante (três pontinhos → casinha +
+  pesquisa global em todas as categorias), capas com pôster do IMDb
+  (`poster_url`) e ficha de detalhes de filme/série e receita em tela cheia no
+  celular (sem bordas de modal), botão de fechar fixo no canto superior
+  esquerdo e rolagem vertical funcionando no toque.
 
 - **1.3.x** — Limites do Instagram documentados (`OPERACAO.md`), tarefa
   diária obrigatória na instalação em horário escolhido pela pessoa,

@@ -106,7 +106,7 @@ necessário à plataforma do espaço e ligando-a à persistência/ações reais 
 - **Receitas no mesmo tema escuro**, com acento dourado e tipografia
   serifada: título "Receitas", subtítulo com contagens, grade de cartões
   largos com arte tipográfica quente, contagem de ingredientes/passos e
-  ações "Ver receita" / "Marcar já fiz". No modal: ingredientes marcáveis
+  ações "Ver receita" / "Marcar já fiz". Na ficha da receita: ingredientes marcáveis
   (checkboxes só da sessão, não persistem) e passos numerados dourados.
 - **Busca e filtros**: busca instantânea (catálogo casa título, descrição,
   conta-fonte e plataformas; receitas casam nome, conta-fonte e
@@ -114,12 +114,35 @@ necessário à plataforma do espaço e ligando-a à persistência/ações reais 
   "Vistos") e tipo ("Filmes e séries", "Só filmes", "Só séries"). Buscar ou
   filtrar troca a vitrine (hero + fileiras) pelo **modo grade**, com
   "Limpar filtros" e estado vazio próprio.
-- **Modais** de título e receita sobrepostos (arte larga, ações, remoção com
-  confirmação inline "Remover do dashboard?", Escape/clique fora fecha),
-  edição de título dentro do modal e **adição manual** de título/receita no
+- **Ficha de detalhes** de título e receita (arte larga, ações, remoção com
+  confirmação inline "Remover do dashboard?", Escape fecha; no desktop,
+  clique fora também). No **celular a ficha ocupa a tela toda**, sem bordas
+  nem margens de modal — modal menor que a tela não faz sentido no mobile;
+  no desktop pode ser um painel amplo centralizado. O botão de fechar fica
+  **fixo no canto superior esquerdo**, sempre visível durante a rolagem (o
+  canto direito fica atrás do miniplayer do modo conversa do Muse). A
+  **rolagem vertical da ficha funciona no toque**, sem travar a página.
+  Edição de título dentro da ficha e **adição manual** de título/receita no
   rodapé das duas áreas, com validações e textos da referência.
 - Estados de carregamento (spinner), erro com "Tentar de novo" e vazios
   caprichados, com os textos da implementação de referência.
+- **Tela inicial de categorias com cards uniformes**: todas as categorias
+  (incluindo Filmes e séries e Receitas, sem área especial separada no topo)
+  aparecem como cards bonitos e iguais em grade, cada um com **ícone** (SVG
+  simples por categoria), **arte/gradiente de fundo** próprio, título e
+  contagem; selo "Coleção sua" nas preexistentes. A **descrição não fica
+  exposta** no card: um botãozinho de informação ("i") ao lado mostra a
+  descrição em dica/popover ao clicar, sem navegar. Clicar no card abre a
+  categoria (especiais abrem as telas refinadas; comuns, a lista simples).
+- **Header só com a marca SALVAÍ** (sem abas "Filmes"/"Receitas" e sem botão
+  de configurações): as áreas especiais são alcançadas pelos cards da tela
+  inicial de categorias. A navegação fica numa **barra de ferramentas
+  flutuante**: botão de três pontinhos no canto inferior direito (com margem
+  para não ficar atrás do miniplayer do modo conversa) que abre um menuzinho
+  de bolinhas — **casinha** (volta às categorias) e **pesquisa global**
+  (procura em filmes/séries, receitas e itens das listas simples por título,
+  descrição e autor; resultado clicável abre a ficha/item ou o post). Clicar
+  fora ou escolher uma ação fecha o menuzinho. A logo também volta às categorias.
 - Responsivo: funciona bem no celular e no computador.
 
 ## 3. Área de filmes e séries
@@ -128,7 +151,10 @@ Cada título do catálogo guarda (ver [`schema/filme-serie.schema.json`](schema/
 
 - Título e ano (quando confirmados).
 - Tipo: filme ou série.
-- Imagem/pôster (do post salvo ou de fonte pública do título).
+- **Capa (`poster_url`)**: imagem oficial do título confirmado (pôster do
+  IMDb/Amazon media), mostrada nas capas do catálogo e na ficha; sem capa
+  confirmada (ex.: título a confirmar), usa o placeholder tipográfico — nunca
+  associar imagem de outro título/ano.
 - Link para o post original do Instagram que originou o item.
 - **IMDb**: nota e link, somente quando a correspondência com a ficha do
   IMDb estiver confirmada (título + ano + contexto do post batendo).

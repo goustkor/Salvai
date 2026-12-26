@@ -132,10 +132,10 @@ ela, o Salvaí fica parado no dia da instalação.
      isso é a própria instalação com o horário escolhido — a pessoa
      sabe que a tarefa classifica as novidades do dia.
   3. Atualiza o dashboard: novos filmes/séries e receitas entram nas
-     áreas especiais (com IMDb/onde assistir quando confirmado), itens
+     áreas especiais (com IMDb, capa `poster_url` e onde assistir quando confirmado), itens
      simples novos entram nas categorias comuns, contagens e progresso
      são atualizados, sem duplicar.
-  4. Refresca nota do IMDb e onde assistir dos títulos existentes,
+  4. Refresca nota do IMDb, capa (`poster_url`) e onde assistir dos títulos existentes,
      preservando marcações de visto/já fiz.
   5. Respeita o orçamento da seção 2 e as regras de limite da seção 3.
      Se bater 429, para, salva o parcial e reporta — sem retry.

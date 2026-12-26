@@ -307,45 +307,91 @@ function categoriasEspeciais() {
     estado.categorias.find((c) => c.tipo === "especial" && c.area === padrao.area) || padrao);
 }
 
-function cartaoEspecial(cat) {
-  const filmes = cat.area === "filmes";
-  const cartao = el("button", "cartao-especial " + (filmes ? "filmes" : "receitas"));
-  cartao.type = "button";
-  cartao.style.setProperty("--hue", filmes ? 352 : 38);
-  cartao.setAttribute("aria-label",
-    "Abrir " + cat.nome + " (" + rotuloSalvos(contagemCategoria(cat)) + ")");
-  cartao.append(el("div", "grao"));
-  cartao.append(el("div", "especial-inicial", cat.nome.trim().charAt(0).toUpperCase()));
-  cartao.append(el("div", "especial-eyebrow", "Área especial"));
-  cartao.append(el("div", "especial-nome", cat.nome));
-  if (cat.descricao) cartao.append(el("p", "especial-descricao", cat.descricao));
-  const meta = el("div", "especial-meta");
-  meta.append(el("span", null, rotuloSalvos(contagemCategoria(cat))));
-  meta.append(el("span", "especial-cta", filmes ? "Abrir catálogo →" : "Abrir receitas →"));
-  cartao.append(meta);
-  cartao.addEventListener("click", () => trocarArea(cat.area));
-  return cartao;
+// Ícone SVG simples por categoria (traço, sem imagem externa).
+const ICONES_CATEGORIA = [
+  [/filme|série|serie|cinema/, '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M7 5v14M17 5v14"/>'],
+  [/receita|comida|cozinha/, '<path d="M4 11h16M5 11a7 7 0 0 1 14 0M12 4v2M3 15h18M6 19h12"/>'],
+  [/música|musica|som/, '<path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/>'],
+  [/humor|meme|risada/, '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.4 2.2 2 3.5 2s2.5-.6 3.5-2M9 9.5h.01M15 9.5h.01"/>'],
+  [/esporte|treino|academia/, '<path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/>'],
+  [/dança|danca/, '<circle cx="13" cy="4.5" r="1.8"/><path d="M13 7l-3 4 2.5 3L10 20M10 11l-3.5 1.5M13 7l3 2.5 3 .5M12.5 14l3 2.5 1 4"/>'],
+  [/carreira|estudo|trabalho|livro/, '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19a2 2 0 0 1 2-2h13"/>'],
+  [/tecnologia|ia|computador|setup|gaming|jogo/, '<rect x="3" y="7" width="18" height="11" rx="5"/><path d="M8 11v4M6 13h4M15.5 11h.01M18 14h.01"/>'],
+  [/curiosidade|dica|ideia/, '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 3.5 10.9c-.7.5-1 1.2-1 2.1h-5c0-.9-.3-1.6-1-2.1A6 6 0 0 1 12 3z"/>'],
+  [/reflexão|reflexao|frase|texto/, '<path d="M5 5h14M5 10h14M5 15h9"/><path d="M17 15l3 3-3 3"/>'],
+  [/compra|presente|loja/, '<path d="M5 8h14l-1.2 12H6.2zM8.5 10V6a3.5 3.5 0 0 1 7 0v4"/>'],
+  [/notícia|noticia|jornal/, '<rect x="3" y="5" width="15" height="14" rx="2"/><path d="M18 9h2a1 1 0 0 1 1 1v7a2 2 0 0 1-2 2M7 9h7M7 13h7M7 16h4"/>'],
+  [/carro|moto/, '<path d="M4 16l1.5-6A2 2 0 0 1 7.4 8.5h9.2A2 2 0 0 1 18.5 10L20 16M4 16h16M4 16v3M20 16v3M7 19a1.8 1.8 0 1 0 0-.01M17 19a1.8 1.8 0 1 0 0-.01"/>'],
+  [/foto|imagem|arte/, '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 3 3 3.5-3.5L20 17"/>'],
+  [/viagem|praia|lugar/, '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/>']
+];
+function iconeCategoria(cat) {
+  const nome = (cat.nome || "").toLowerCase();
+  const achado = ICONES_CATEGORIA.find(([re]) => re.test(nome));
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "1.7");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  svg.innerHTML = achado ? achado[1] :
+    '<path d="M12 3l2.2 5.3L20 9l-4.2 3.9L17 18.5 12 15.8 7 18.5l1.2-5.6L4 9l5.8-.7z"/>';
+  return svg;
+}
+function matizCategoria(cat) {
+  if (cat.area === "filmes") return 352;
+  if (cat.area === "receitas") return 38;
+  let h = 0;
+  for (const ch of (cat.id || cat.nome || "")) h = (h * 31 + ch.charCodeAt(0)) % 360;
+  return h;
 }
 
-function cartaoCategoria(cat) {
-  const cartao = el("button", "cartao-categoria");
+// Card uniforme de categoria: arte em gradiente + ícone + título + contagem.
+// A descrição NÃO fica exposta: aparece ao tocar no botãozinho "i".
+function cartaoCategoriaUnificado(cat) {
+  const especial = cat.tipo === "especial";
+  const envolucro = el("div", "cartao-cat-wrap");
+  const cartao = el("button", "cartao-cat");
   cartao.type = "button";
+  cartao.style.setProperty("--hue", matizCategoria(cat));
   cartao.setAttribute("aria-label",
     "Abrir categoria " + cat.nome + " (" + rotuloSalvos(contagemCategoria(cat)) + ")" +
     (cat.tipo === "preexistente" ? ", coleção sua, já existia antes do Salvaí" : ""));
-  const topo = el("div", "categoria-topo");
-  topo.append(el("span", "categoria-nome", cat.nome));
-  topo.append(el("span", "categoria-seta", "›"));
-  cartao.append(topo);
-  const meta = el("div", "categoria-meta");
+  cartao.append(el("div", "grao"));
+  const icone = el("div", "cat-icone");
+  icone.append(iconeCategoria(cat));
+  cartao.append(icone);
+  cartao.append(el("div", "cat-nome", cat.nome));
+  const meta = el("div", "cat-meta");
   meta.append(el("span", null, rotuloSalvos(contagemCategoria(cat))));
-  if (cat.tipo === "preexistente") {
-    meta.append(el("span", "selo-preexistente", "Coleção sua"));
-  }
+  if (cat.tipo === "preexistente") meta.append(el("span", "selo-preexistente", "Coleção sua"));
   cartao.append(meta);
-  if (cat.descricao) cartao.append(el("p", "categoria-descricao", cat.descricao));
-  cartao.addEventListener("click", () => abrirCategoria(cat.id));
-  return cartao;
+  cartao.addEventListener("click", () => {
+    if (especial) trocarArea(cat.area); else abrirCategoria(cat.id);
+  });
+  envolucro.append(cartao);
+  if (cat.descricao) {
+    const info = el("button", "cat-info", "i");
+    info.type = "button";
+    info.setAttribute("aria-label", "Sobre a categoria " + cat.nome);
+    info.setAttribute("aria-expanded", "false");
+    const dica = el("div", "cat-dica oculto", cat.descricao);
+    dica.setAttribute("role", "note");
+    info.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const abrir = dica.classList.contains("oculto");
+      document.querySelectorAll(".cat-dica").forEach((d) => d.classList.add("oculto"));
+      document.querySelectorAll(".cat-info").forEach((b) => b.setAttribute("aria-expanded", "false"));
+      if (abrir) {
+        dica.classList.remove("oculto");
+        info.setAttribute("aria-expanded", "true");
+      }
+    });
+    envolucro.append(info, dica);
+  }
+  return envolucro;
 }
 
 function renderInicio() {
@@ -356,39 +402,21 @@ function renderInicio() {
   cab.append(el("div", "inicio-selo", "Dos seus salvos"));
   cab.append(el("h1", null, "Categorias"));
   cab.append(el("p", "inicio-subtitulo",
-    "Seus salvos do Instagram, organizados. Filmes e séries e Receitas têm " +
-    "área própria; as demais categorias abrem numa lista simples."));
+    "Seus salvos do Instagram, organizados. Toque numa categoria para abrir; " +
+    "o botãozinho de informação mostra a descrição dela."));
   raiz.append(cab);
 
   // Progresso + "Classificar próximos 50" também na tela inicial.
   raiz.append(faixaClassificacao(true));
 
-  const especiais = el("section", "inicio-secao");
-  especiais.setAttribute("aria-label", "Categorias especiais");
-  const gradeEspeciais = el("div", "grade-especiais");
-  categoriasEspeciais().forEach((cat) => gradeEspeciais.append(cartaoEspecial(cat)));
-  especiais.append(gradeEspeciais);
-  raiz.append(especiais);
-
-  const comuns = estado.categorias.filter((c) => c.tipo !== "especial");
-  const outras = el("section", "inicio-secao");
-  outras.setAttribute("aria-label", "Outras categorias");
-  const h = el("h2", null, "Outras categorias");
-  if (comuns.length) {
-    h.append(el("span", "contagem",
-      comuns.length + (comuns.length === 1 ? " categoria" : " categorias")));
-  }
-  outras.append(h);
-  if (!comuns.length) {
-    outras.append(el("p", "sem-resultados",
-      "Nenhuma outra categoria por aqui ainda. Conforme a classificação dos " +
-      "salvos avança, elas aparecem nesta tela."));
-  } else {
-    const grade = el("div", "grade-categorias");
-    comuns.forEach((cat) => grade.append(cartaoCategoria(cat)));
-    outras.append(grade);
-  }
-  raiz.append(outras);
+  const secao = el("section", "inicio-secao");
+  secao.setAttribute("aria-label", "Categorias");
+  const grade = el("div", "grade-categorias");
+  categoriasEspeciais().forEach((cat) => grade.append(cartaoCategoriaUnificado(cat)));
+  estado.categorias.filter((c) => c.tipo !== "especial")
+    .forEach((cat) => grade.append(cartaoCategoriaUnificado(cat)));
+  secao.append(grade);
+  raiz.append(secao);
 }
 
 /* ================= categoria comum: lista simples ================= */
@@ -860,6 +888,12 @@ function arteLarga(item, paletas, receita) {
   const arte = arteDoItem(item, paletas);
   const hero = el("div", "detalhe-hero motivo-" + arte.motivo);
   hero.style.setProperty("--hue", arte.hue);
+  if (item.posterUrl) {
+    const img = el("img", "fundo");
+    img.src = item.posterUrl;
+    img.alt = "";
+    hero.append(img);
+  }
   hero.append(el("div", "grao"));
   hero.append(el("div", "hero-inicial",
     item.tituloConfirmado === false ? "?" : item.titulo.trim().charAt(0).toUpperCase()));
@@ -1436,12 +1470,6 @@ function renderTudo() {
   $("#painel-categoria").classList.toggle("oculto", area !== "categoria");
   $("#painel-filmes").classList.toggle("oculto", area !== "filmes");
   $("#painel-receitas").classList.toggle("oculto", area !== "receitas");
-  [["#aba-inicio", area === "inicio"],
-   ["#aba-filmes", area === "filmes"],
-   ["#aba-receitas", area === "receitas"]].forEach(([sel, ativo]) => {
-    $(sel).classList.toggle("ativo", ativo);
-    $(sel).toggleAttribute("aria-current", ativo);
-  });
   // Busca instantânea só existe nas áreas especiais.
   const comBusca = area === "filmes" || area === "receitas";
   $("#btn-busca").classList.toggle("oculto", !comBusca);
@@ -1474,10 +1502,85 @@ function trocarArea(area) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+/* Barra de ferramentas flutuante (speed dial) + pesquisa global. */
+function fecharFerramentas() {
+  $("#ferramentas-acoes").classList.add("oculto");
+  $("#btn-ferramentas").setAttribute("aria-expanded", "false");
+}
+function fecharBuscaGlobal() {
+  $("#busca-global").classList.add("oculto");
+  document.body.style.overflow = "";
+}
+function resultadosBuscaGlobal(termo) {
+  const q = termo.trim().toLowerCase();
+  const caixa = $("#busca-global-resultados");
+  caixa.innerHTML = "";
+  if (!q) {
+    caixa.append(el("p", "busca-global-vazio",
+      "Digite para procurar em filmes e séries, receitas e itens das categorias."));
+    return;
+  }
+  const casa = (...campos) => campos.some((c) => (c || "").toLowerCase().includes(q));
+  const achados = [];
+  estado.titulos.filter((i) => casa(i.titulo, i.descricao, i.contaFonte))
+    .forEach((i) => achados.push({ rotulo: "Filmes e séries", titulo: i.titulo,
+      detalhe: i.contaFonte || "", abrir: () => abrirModalTitulo(i) }));
+  estado.receitas.filter((r) => casa(r.titulo, r.descricao, r.contaFonte,
+      (r.ingredientes || []).join(" ")))
+    .forEach((r) => achados.push({ rotulo: "Receitas", titulo: r.titulo,
+      detalhe: r.contaFonte || "", abrir: () => abrirModalReceita(r) }));
+  estado.categorias.filter((c) => c.tipo !== "especial").forEach((cat) => {
+    (cat.itens || []).filter((i) => casa(i.titulo, i.descricao, i.autor))
+      .forEach((i) => achados.push({ rotulo: cat.nome, titulo: i.titulo,
+        detalhe: i.autor || "",
+        abrir: () => { if (i.url) window.open(i.url, "_blank", "noopener"); } }));
+  });
+  if (!achados.length) {
+    caixa.append(el("p", "busca-global-vazio", "Nada encontrado para “" + termo + "”."));
+    return;
+  }
+  achados.slice(0, 60).forEach((a) => {
+    const b = el("button", "busca-global-item");
+    b.type = "button";
+    b.append(el("span", "busca-global-rotulo", a.rotulo));
+    b.append(el("span", "busca-global-titulo", a.titulo));
+    if (a.detalhe) b.append(el("span", "busca-global-detalhe", a.detalhe));
+    b.addEventListener("click", () => { fecharBuscaGlobal(); a.abrir(); });
+    caixa.append(b);
+  });
+}
+function ligarFerramentas() {
+  $("#btn-ferramentas").addEventListener("click", (e) => {
+    e.stopPropagation();
+    const acoes = $("#ferramentas-acoes");
+    const abrir = acoes.classList.contains("oculto");
+    acoes.classList.toggle("oculto", !abrir);
+    $("#btn-ferramentas").setAttribute("aria-expanded", String(abrir));
+  });
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("#ferramentas")) fecharFerramentas();
+  });
+  $("#btn-ferramenta-casa").addEventListener("click", () => {
+    fecharFerramentas();
+    irParaInicio();
+  });
+  $("#btn-ferramenta-busca").addEventListener("click", () => {
+    fecharFerramentas();
+    $("#busca-global").classList.remove("oculto");
+    document.body.style.overflow = "hidden";
+    resultadosBuscaGlobal($("#busca-global-input").value);
+    $("#busca-global-input").focus();
+  });
+  $("#busca-global-fechar").addEventListener("click", fecharBuscaGlobal);
+  $("#busca-global-input").addEventListener("input", (e) =>
+    resultadosBuscaGlobal(e.target.value));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { fecharFerramentas(); fecharBuscaGlobal(); }
+  });
+}
+
 function ligarEventos() {
-  $("#aba-inicio").addEventListener("click", irParaInicio);
-  $("#aba-filmes").addEventListener("click", () => trocarArea("filmes"));
-  $("#aba-receitas").addEventListener("click", () => trocarArea("receitas"));
+  ligarFerramentas();
   $("#logo").addEventListener("click", irParaInicio);
   $("#voltar-receitas").addEventListener("click", irParaInicio);
   $("#btn-atualizar").addEventListener("click", atualizarAgora);

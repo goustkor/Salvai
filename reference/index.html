@@ -27,12 +27,7 @@
 <body>
 
 <header class="topo" id="topo">
-  <button class="logo" id="logo" type="button" aria-label="Salvaí — voltar às categorias">Salvaí</button>
-  <nav class="abas" aria-label="Áreas do dashboard">
-    <button id="aba-inicio" class="ativo" type="button" aria-current="page">Início</button>
-    <button id="aba-filmes" type="button">Filmes e séries</button>
-    <button id="aba-receitas" type="button">Receitas</button>
-  </nav>
+  <button class="logo" id="logo" type="button" aria-label="Salvaí — voltar às categorias">SALVAÍ</button>
   <div class="topo-acoes">
     <div class="busca oculto" id="busca-caixa">
       <span class="lupa" aria-hidden="true">⌕</span>
@@ -85,6 +80,20 @@
   <footer class="rodape" id="rodape"></footer>
 </main>
 
+<div class="ferramentas" id="ferramentas">
+  <div class="ferramentas-acoes oculto" id="ferramentas-acoes">
+    <button class="ferramenta-bolinha" id="btn-ferramenta-casa" type="button" aria-label="Voltar às categorias" title="Categorias">⌂</button>
+    <button class="ferramenta-bolinha" id="btn-ferramenta-busca" type="button" aria-label="Pesquisa global" title="Pesquisa">⌕</button>
+  </div>
+  <button class="ferramentas-botao" id="btn-ferramentas" type="button" aria-label="Barra de ferramentas" aria-expanded="false" title="Ferramentas">⋯</button>
+</div>
+<div class="busca-global oculto" id="busca-global" role="dialog" aria-label="Pesquisa global">
+  <div class="busca-global-topo">
+    <input id="busca-global-input" type="search" placeholder="Buscar em todas as categorias…" aria-label="Buscar em todas as categorias">
+    <button class="busca-global-fechar" id="busca-global-fechar" type="button" aria-label="Fechar pesquisa">✕</button>
+  </div>
+  <div class="busca-global-resultados" id="busca-global-resultados"></div>
+</div>
 <div id="modal-raiz"></div>
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 

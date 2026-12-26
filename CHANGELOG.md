@@ -13,6 +13,34 @@ semântico (`MAIOR.MENOR.CORREÇÃO`):
 - **MENOR**: funcionalidade nova compatível com os dados existentes.
 - **CORREÇÃO**: ajuste pequeno de visual, texto ou regra.
 
+## [1.4.0] - 2026-12-25
+
+### Alterado
+
+- **Ficha de detalhes em tela cheia no celular**: ao abrir um filme/série
+  ou receita, nada de modal menor que a tela — a ficha ocupa a tela toda,
+  sem bordas nem margens. No desktop segue como painel amplo centralizado.
+- **Botão de fechar no canto superior esquerdo**, fixo e visível durante a
+  rolagem (o canto direito fica atrás do miniplayer do modo conversa do
+  Muse).
+- **Categorias em cards uniformes na tela inicial**: sai a área especial
+  separada no topo; todas as categorias viram cards iguais com ícone, arte
+  em gradiente, título e contagem. A descrição sai do card e aparece ao
+  tocar no botãozinho de informação ("i"), sem navegar.
+- **Header só com a marca SALVAÍ**: saem as abas "Filmes e séries"/"Receitas"
+  do topo (redundantes com os cards da tela inicial) e não há botão de
+  configurações. A navegação fica numa barra de ferramentas flutuante:
+  três pontinhos no canto inferior direito abrem bolinhas de casinha (volta
+  às categorias) e pesquisa global.
+- **Pesquisa global**: procura em filmes/séries, receitas e itens das
+  listas simples por título, descrição e autor, com resultados clicáveis.
+- **Capas com pôster do IMDb** (`poster_url`): a imagem oficial do título
+  confirmado aparece nas capas do catálogo e na ficha; sem confirmação,
+  placeholder tipográfico.
+- **Rolagem da ficha corrigida**: o contêiner da ficha rola no toque
+  (`overflow-y` próprio, `touch-action: pan-y`, altura `100dvh`), sem a
+  página travar ao ver um título.
+
 ## [1.3.2] - 2026-12-25
 
 ### Adicionado
