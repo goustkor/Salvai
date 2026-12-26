@@ -5,13 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SALVAÍ — implementação de referência</title>
 <!--
-  Salvaí — implementação de referência do front-end (versão 1.1.0).
+  Salvaí — implementação de referência do front-end (versão 1.2.0).
 
-  Recriação fiel e completa do dashboard do Salvaí: barra superior fixa,
-  hero cinematográfico com arte tipográfica gerada, faixa de classificação
-  dos salvos, chips de filtro, fileiras horizontais de pôsteres, modo grade
-  na busca/filtro, modais de título e de receita, onde assistir no Brasil,
-  selo IMDb, receitas em serifada dourada e formulários de adição manual.
+  Recriação fiel e completa do dashboard do Salvaí: tela inicial de
+  categorias (especiais em destaque, comuns e preexistentes em grade),
+  barra superior fixa, hero cinematográfico com arte tipográfica gerada,
+  faixa de classificação dos salvos, chips de filtro, fileiras horizontais
+  de pôsteres, modo grade na busca/filtro, modais de título e de receita,
+  onde assistir no Brasil, selo IMDb, receitas em serifada dourada, lista
+  simples clicável das categorias comuns e formulários de adição manual.
 
   NÃO é o código interno do espaço de nenhuma pessoa e NÃO contém dados
   pessoais: os itens são fictícios (demo-data.js, rotulados como exemplo) e
@@ -25,9 +27,10 @@
 <body>
 
 <header class="topo" id="topo">
-  <button class="logo" id="logo" type="button" aria-label="Salvaí — voltar ao catálogo">Salvaí</button>
+  <button class="logo" id="logo" type="button" aria-label="Salvaí — voltar às categorias">Salvaí</button>
   <nav class="abas" aria-label="Áreas do dashboard">
-    <button id="aba-filmes" class="ativo" type="button" aria-current="page">Filmes e séries</button>
+    <button id="aba-inicio" class="ativo" type="button" aria-current="page">Início</button>
+    <button id="aba-filmes" type="button">Filmes e séries</button>
     <button id="aba-receitas" type="button">Receitas</button>
   </nav>
   <div class="topo-acoes">
@@ -53,6 +56,12 @@
     <div class="spinner" role="status" aria-label="Carregando"></div>
   </div>
 
+  <!-- ===== Tela inicial: categorias ===== -->
+  <div id="painel-inicio" class="oculto"></div>
+
+  <!-- ===== Categoria comum/preexistente: lista simples ===== -->
+  <div id="painel-categoria" class="oculto"></div>
+
   <!-- ===== Filmes e séries ===== -->
   <div id="painel-filmes" class="oculto">
     <section class="hero" id="hero" aria-label="Título em destaque"></section>
@@ -64,6 +73,7 @@
   <!-- ===== Receitas ===== -->
   <div id="painel-receitas" class="oculto">
     <div class="receitas-cabecalho">
+      <button class="voltar" id="voltar-receitas" type="button">← Categorias</button>
       <h1 class="titulo-receitas">Receitas</h1>
       <p class="subtitulo-receitas" id="subtitulo-receitas"></p>
     </div>

@@ -1,18 +1,23 @@
 # Implementação de referência do front-end
 
-Esta pasta é uma **recriação fiel e completa do dashboard do Salvaí** —
-visual e comportamento — para o Muse de quem instala reproduzir o mesmo
-produto sem reinterpretar do zero. Ela **não** é o código interno do espaço
-de nenhuma pessoa (esse código não é exportável) e **não** contém dados
-pessoais: os itens exibidos são fictícios, rotulados como exemplo.
+Esta pasta é a **implementação canônica do front-end do Salvaí** — o
+repositório é a fonte da verdade e esta é a referência fiel e completa do
+dashboard, visual e comportamento — para o Muse de quem instala reproduzir
+o mesmo produto sem reinterpretar do zero. Cada espaço instalado (inclusive
+o de quem mantém o repositório) é só a instância com os dados da pessoa,
+reproduzindo esta implementação; melhoria visual/comportamental nasce aqui,
+em nova versão do repositório, e depois é aplicada aos espaços. Ela **não**
+é o código interno do espaço de nenhuma pessoa (esse código não é
+exportável) e **não** contém dados pessoais: os itens exibidos são
+fictícios, rotulados como exemplo.
 
 ## Arquivos
 
 | Arquivo | O que é |
 | --- | --- |
-| [`index.html`](index.html) | Estrutura da página: barra superior fixa, hero, faixa de classificação, painéis de filmes/séries e receitas, rodapé. |
-| [`styles.css`](styles.css) | Tema escuro cinematográfico completo: tokens, hero, fileiras de pôsteres com arte tipográfica gerada, chips, grade, modais, receitas serifadas douradas, formulários, estados e responsivo. |
-| [`app.js`](app.js) | Comportamento completo: vitrine ↔ grade, busca instantânea, filtros, destaque do hero, faixa de classificação, modais de título/receita, onde assistir agrupado, selo IMDb, baixa confiança sem ficha, marcar visto/já fiz, edição/remoção, adição manual, estados de carregamento/erro/vazio. |
+| [`index.html`](index.html) | Estrutura da página: barra superior fixa, tela inicial de categorias, lista simples de categoria, hero, faixa de classificação, painéis de filmes/séries e receitas, rodapé. |
+| [`styles.css`](styles.css) | Tema escuro cinematográfico completo: tokens, tela inicial de categorias, lista simples, hero, fileiras de pôsteres com arte tipográfica gerada, chips, grade, modais, receitas serifadas douradas, formulários, estados e responsivo. |
+| [`app.js`](app.js) | Comportamento completo: tela inicial de categorias (especiais em destaque, comuns/preexistentes em grade), lista simples clicável, voltar às categorias, vitrine ↔ grade, busca instantânea, filtros, destaque do hero, faixa de classificação, modais de título/receita, onde assistir agrupado, selo IMDb, baixa confiança sem ficha, marcar visto/já fiz, edição/remoção, adição manual, estados de carregamento/erro/vazio. |
 | [`demo-data.js`](demo-data.js) | Dados de demonstração **fictícios** no formato dos esquemas em [`../schema/`](../schema/). Não copie estes itens para o espaço de ninguém. |
 
 Para ver funcionando, abra `index.html` em qualquer navegador (ou sirva a
@@ -25,9 +30,10 @@ pasta com um servidor estático simples).
    plataforma do espaço. Não redesenhe a interface nem invente um layout
    novo.
 2. **Ligue o `adapter`** no topo de `app.js` às ações reais do espaço:
-   carregar dados, marcar visto/já fiz persistente (com data), classificar
-   os próximos 50 em segundo plano (com reconsulta periódica), atualizar a
-   partir das coleções classificadas, adicionar/editar/remover itens.
+   carregar dados (títulos, receitas, categorias e progresso), marcar
+   visto/já fiz persistente (com data), classificar os próximos 50 em
+   segundo plano (com reconsulta periódica), atualizar a partir das
+   coleções classificadas, adicionar/editar/remover itens.
 3. **Comece vazio**: troque `demo-data.js` pelos dados reais da pessoa,
    vindos da classificação dos salvos dela. Nenhum título, receita,
    contagem ou marcação de demonstração pode vazar para o catálogo real.

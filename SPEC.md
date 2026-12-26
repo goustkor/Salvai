@@ -10,19 +10,44 @@ Versão desta especificação: ver [`VERSION`](VERSION).
 
 ## 1. Visão geral
 
-O espaço "Salvaí" tem duas áreas principais, alimentadas pelos
-posts salvos do Instagram da pessoa:
+Ao abrir, o espaço "Salvaí" mostra uma **tela inicial de categorias** com
+todas as categorias classificadas dos salvos do Instagram da pessoa — não
+cai direto no catálogo. São três tipos de categoria:
 
-1. **Filmes e séries** — catálogo estilo streaming dos salvos relacionados a
-   filmes/séries.
-2. **Receitas** — área estilo site de receitas dos salvos de receita.
+1. **Especiais** — **Filmes e séries** (catálogo estilo streaming) e
+   **Receitas** (área estilo site de receitas). Ficam em destaque na tela
+   inicial e levam às áreas refinadas descritas nas seções 3 e 4.
+2. **Comuns** — as demais categorias da classificação (Música, Humor e
+   memes, Esporte e treino etc.). Aparecem em grade na tela inicial, com
+   nome e quantidade de salvos, e abrem uma **lista simples** de itens:
+   título curto + breve descrição do vídeo/post + autor/tipo, com clique
+   abrindo o post/vídeo original no Instagram.
+3. **Preexistentes** — coleções que a pessoa já tinha no Instagram antes do
+   projeto. Também aparecem na tela inicial, **marcadas como dela** (ex.:
+   selo "Coleção sua"), com a mesma lista simples, e **nunca são
+   alteradas** pelo projeto.
 
-Além disso, o espaço mostra o **progresso da classificação** dos salvos
-(quantos já foram classificados de quantos no total) e oferece o botão
-**"Classificar próximos 50"**.
+De qualquer categoria dá para **voltar à tela inicial** (botão "←
+Categorias", aba "Início" ou logo). A tela inicial também mostra o
+**progresso da classificação** dos salvos (quantos já foram classificados
+de quantos no total) e o botão **"Classificar próximos 50"**, acessíveis
+logo ao abrir — sem precisar entrar numa categoria.
 
 Os salvos também são organizados em **coleções no próprio Instagram** (ver
 seção 6). O dashboard é a vitrine; as coleções são a organização de origem.
+
+### Fonte única do front-end
+
+**Este repositório é a fonte da verdade do front-end do Salvaí**, e
+[`reference/`](reference/) é a **implementação canônica** (visual e
+comportamento). Cada espaço instalado no Muse de uma pessoa — inclusive o
+espaço de quem mantém este repositório — é apenas a **instância** desse
+modelo: guarda os dados e a persistência daquela pessoa e **reproduz
+`reference/` fielmente, sem redesenhar**. Toda melhoria visual ou
+comportamental **nasce primeiro neste repositório**, como uma nova versão
+(`VERSION` + `CHANGELOG.md`), e só depois é aplicada aos espaços
+instalados pelo fluxo de atualização (seção 9) — nunca o contrário, e
+nunca como ajuste solto dentro de um espaço só.
 
 ## 2. Visual
 
@@ -35,10 +60,32 @@ necessário à plataforma do espaço e ligando-a à persistência/ações reais 
 
 - **Escuro e cinematográfico**, como um produto de streaming de verdade:
   fundo preto, contraste alto, nada de cara de template genérico.
-- **Logo "SALVAÍ"** em vermelho, no topo, como marca do produto.
-- **Barra superior fixa** translúcida sobre o hero (solidifica ao rolar):
-  logo, abas "Filmes e séries" / "Receitas", busca instantânea por área
-  (lupa que abre o campo) e botão de atualizar das coleções classificadas.
+- **Logo "SALVAÍ"** em vermelho, no topo, como marca do produto; clicar
+  nela volta à tela inicial de categorias.
+- **Barra superior fixa** translúcida sobre o hero (solidifica ao rolar e
+  nas telas sem hero): logo, abas "Início" / "Filmes e séries" /
+  "Receitas", busca instantânea nas áreas especiais (lupa que abre o
+  campo; não aparece na tela inicial nem nas categorias comuns) e botão de
+  atualizar das coleções classificadas.
+- **Tela inicial de categorias** (primeira tela ao abrir): selo "DOS SEUS
+  SALVOS", título "Categorias", faixa de classificação com progresso e
+  botão "Classificar próximos 50", as duas **categorias especiais em
+  destaque** (cartões grandes cinematográficos com arte tipográfica,
+  descrição, quantidade de salvos e chamada para abrir a área) e as
+  **demais categorias em grade** (nome, quantidade, breve descrição e
+  seta), com as **preexistentes marcadas com selo "Coleção sua"**.
+  Categoria comum ainda sem itens mostra estado vazio próprio, sem sumir
+  da tela.
+- **Lista simples das categorias comuns/preexistentes**: cabeçalho com
+  botão "← Categorias", selo do tipo de categoria, nome, descrição e
+  quantidade; abaixo, linhas clicáveis com **título curto, breve descrição
+  e autor · tipo** (vídeo/post/reel/carrossel) e seta de link externo —
+  clicar abre o post/vídeo original no Instagram em nova aba. Se a lista
+  mostrar menos itens do que a contagem da categoria, isso é sinalizado
+  ("Mostrando X de Y salvos desta categoria").
+- **Voltar à tela inicial** a partir de qualquer categoria: botão "←
+  Categorias" no topo da lista simples, do hero/grade/vazio de filmes e
+  séries e do cabeçalho de receitas, além da aba "Início" e da logo.
 - **Hero grande** (quase tela cheia) no topo da área de filmes/séries: título
   em destaque (o primeiro não visto, com tracinhos para trocar de destaque),
   arte tipográfica gerada com a inicial gigante, selo "DOS SEUS SALVOS",
@@ -126,7 +173,9 @@ Regras de integridade:
 ## 5. Progresso e botão "Classificar próximos 50"
 
 - O dashboard mostra o progresso: **"X de Y classificados · faltam Z"**,
-  onde Y é o total de salvos da conta no momento da última contagem.
+  onde Y é o total de salvos da conta no momento da última contagem. A
+  faixa de classificação (progresso + botão) fica **na tela inicial de
+  categorias**, logo ao abrir, e continua também nas áreas especiais.
 - O botão **"Classificar próximos 50"** dispara, em segundo plano, a
   classificação dos próximos 50 salvos ainda sem coleção (seção 6), atualiza
   o progresso e traz os novos filmes/séries e receitas para o dashboard,
@@ -144,7 +193,11 @@ Fluxo de cada leva:
 
 1. Listar os salvos mais recentes ainda **sem coleção** (até 50 por leva),
    ignorando os que já estão em alguma coleção — inclusive coleções que a
-   pessoa já tinha antes do projeto, que **não são alteradas**.
+   pessoa já tinha antes do projeto, que **não são alteradas**. Essas
+   coleções preexistentes são registradas como categorias do tipo
+   **preexistente** (nome, contagem e itens simples, só leitura) para
+   aparecerem na tela inicial marcadas como da pessoa; a contagem delas
+   **não** entra no progresso de classificados pelo projeto.
 2. **Inspecionar cada post** antes de classificar (imagem/vídeo, legenda e
    contexto), em vez de classificar só pelo título ou pela conta que postou.
 3. Atribuir cada post à coleção mais adequada. Coleções típicas (criar só as
@@ -159,7 +212,17 @@ Fluxo de cada leva:
    pedido explícito da pessoa.
 6. Para posts de filmes/séries e de receitas, criar/atualizar o item
    correspondente no dashboard (seções 3 e 4), com enriquecimento de IMDb e
-   onde assistir quando confirmado.
+   onde assistir quando confirmado. Para posts das **categorias comuns**,
+   criar/atualizar o **item simples** da categoria (ver
+   [`schema/categoria.schema.json`](schema/categoria.schema.json)): título
+   curto, **breve descrição resumida fielmente da fonte** (legenda, texto
+   na tela, áudio transcrito ou o que o post mostra — **nunca inventar**
+   conteúdo, promessa ou detalhe que o post não tenha; se a fonte for
+   vaga, a descrição é vaga na mesma medida), autor, tipo
+   (vídeo/post/reel/carrossel) e link do post. O mesmo vale para os itens
+   simples lidos das coleções preexistentes. Atualizar nome e contagem de
+   cada categoria a cada leva, sem duplicar itens (o link do post é a
+   chave de deduplicação).
 7. Relatar o resultado da leva: quantos posts por coleção, progresso
    atualizado e **quais classificações ficaram com baixa confiança** (posts
    ambíguos, que poderiam ir para outra coleção), para a pessoa corrigir se
@@ -171,6 +234,9 @@ Fluxo de cada leva:
   espaço), seguindo os esquemas em [`schema/`](schema/):
   - `filme-serie.schema.json` — itens do catálogo;
   - `receita.schema.json` — receitas;
+  - `categoria.schema.json` — categorias da tela inicial (especiais,
+    comuns e preexistentes), com contagem e itens simples das comuns/
+    preexistentes;
   - `progresso.schema.json` — progresso de classificação e contagens;
   - `instalacao.schema.json` — versão instalada do modelo, para o fluxo de
     atualização comparar com a versão do repositório.
@@ -188,6 +254,10 @@ Uma rotina diária (agendada no Muse da pessoa) mantém o dashboard fresco,
 
 - Traz para o dashboard filmes/séries e receitas de posts que já estejam nas
   coleções correspondentes mas ainda não estejam no dashboard (sem duplicar).
+- Atualiza as **categorias da tela inicial** a partir das coleções já
+  classificadas e das preexistentes (só leitura): nome, contagem e itens
+  simples novos das categorias comuns/preexistentes, sem duplicar e sem
+  alterar coleção nenhuma.
 - Refresca nota do IMDb e onde assistir dos títulos existentes, registrando
   a nova data de verificação, preservando marcações.
 - Atualiza a contagem total de salvos e o progresso exibido.
@@ -198,17 +268,30 @@ já foi classificado; classificar olha os salvos ainda sem coleção.
 
 ## 9. Instalação e atualização do modelo
 
+Vale aqui a regra da **fonte única** (seção 1): o repositório é a fonte da
+verdade do front-end e `reference/` é a implementação canônica. Instalar e
+atualizar são os dois únicos caminhos pelos quais um espaço muda de visual
+ou comportamento — sempre reproduzindo a versão do repositório, nunca
+redesenhando dentro do espaço. Melhoria nova nasce no repositório (nova
+versão) e depois é aplicada aos espaços, inclusive ao espaço de quem
+mantém o projeto, que é uma instância como as outras.
+
 - **Instalar**: a pessoa cola o prompt de
   [`prompts/instalar.md`](prompts/instalar.md) no Muse dela, apontando para
   este repositório. O Muse lê esta especificação, a referência visual e os
   esquemas, cria o espaço full-stack equivalente (com persistência, ações dos
   botões e rotina diária), conecta o Instagram dela com autorização, grava a
-  versão instalada e classifica a primeira leva de 50 salvos.
+  versão instalada e classifica a primeira leva de 50 salvos — já montando
+  a tela inicial de categorias (especiais, comuns com itens simples e
+  preexistentes marcadas como dela).
 - **Atualizar**: a pessoa cola o prompt de
   [`prompts/atualizar.md`](prompts/atualizar.md). O Muse compara a versão
   instalada com a do repositório, lê o changelog entre as versões, aplica as
   mudanças de visual/comportamento/esquema **preservando todos os dados e
-  marcações**, e grava a nova versão instalada.
+  marcações** — inclusive coletando, quando a versão nova pedir, nome,
+  contagem e itens simples das categorias a partir das coleções já
+  classificadas/preexistentes, sem reclassificar nem mover post nenhum — e
+  grava a nova versão instalada.
 - A implementação em [`reference/`](reference/) roda com dados fictícios de
   demonstração e marcações só na memória: ela fixa visual e comportamento,
   mas quem instala deve **reutilizá-la como base** do espaço de verdade,
@@ -221,7 +304,10 @@ já foi classificado; classificar olha os salvos ainda sem coleção.
 
 - Não baixa nem republica o conteúdo dos posts; guarda apenas os dados
   extraídos e o link para o post original.
-- Não mexe em coleções preexistentes da pessoa nem remove salvos.
+- Não mexe em coleções preexistentes da pessoa nem remove salvos — elas só
+  são lidas para aparecer na tela inicial marcadas como dela.
+- Não inventa título nem descrição de item simples: resume fielmente o que
+  a fonte mostra.
 - Não classifica salvos novos sem a pessoa pedir.
 - Não promete disponibilidade em plataforma nenhuma sem confirmação para o
   Brasil na data da verificação.

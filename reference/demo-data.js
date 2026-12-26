@@ -8,17 +8,21 @@
  *
  * Quem instala o projeto NÃO deve copiar estes itens para o espaço da
  * pessoa: o catálogo real nasce vazio e é preenchido a partir dos salvos
- * do Instagram dela (ver ../SPEC.md, seções 3, 4 e 6). O formato dos
+ * do Instagram dela (ver ../SPEC.md, seções 2, 3, 4 e 6). O formato dos
  * objetos abaixo segue os esquemas em ../schema/.
+ *
+ * As categorias comuns abaixo mostram só alguns itens de exemplo de cada
+ * contagem fictícia; no espaço real, a lista simples traz todos os itens
+ * classificados da categoria.
  */
 "use strict";
 
 window.SALVAI_DEMO = {
-  versaoModelo: "1.1.0",
+  versaoModelo: "1.2.0",
 
   progresso: {
     totalSalvos: 340,
-    classificados: 120,
+    classificados: 131,
     levaEmAndamento: false,
     ultimaLevaEm: "2026-01-10T12:00:00-03:00",
     porColecao: {
@@ -27,7 +31,8 @@ window.SALVAI_DEMO = {
       "Música": 24,
       "Humor e memes": 31,
       "Curiosidades e dicas": 20,
-      "Reflexão e frases": 15
+      "Reflexão e frases": 15,
+      "Esporte e treino": 11
     },
     baixaConfianca: [
       {
@@ -38,6 +43,233 @@ window.SALVAI_DEMO = {
       }
     ]
   },
+
+  /*
+   * Categorias da tela inicial. "especial" leva às áreas refinadas
+   * (filmes/séries e receitas); "comum" abre a lista simples de itens;
+   * "preexistente" é uma coleção que a pessoa já tinha antes do Salvaí —
+   * aparece marcada como dela e nunca é alterada pelo projeto.
+   */
+  categorias: [
+    {
+      id: "filmes-e-series",
+      nome: "Filmes e séries",
+      tipo: "especial",
+      area: "filmes",
+      descricao: "Catálogo estilo streaming dos seus salvos, com IMDb e onde assistir no Brasil.",
+      contagem: 18,
+      itens: []
+    },
+    {
+      id: "receitas",
+      nome: "Receitas",
+      tipo: "especial",
+      area: "receitas",
+      descricao: "Ingredientes e modo de preparo extraídos dos posts, sem inventar nada.",
+      contagem: 12,
+      itens: []
+    },
+    {
+      id: "musica",
+      nome: "Música",
+      tipo: "comum",
+      area: null,
+      descricao: "Shows, clipes e descobertas musicais dos seus salvos.",
+      contagem: 24,
+      itens: [
+        {
+          titulo: "Solo de guitarra ao vivo (exemplo)",
+          descricao: "Exemplo fictício: trecho de show com solo improvisado no fim da música.",
+          url: "https://www.instagram.com/",
+          autor: "@musica.exemplo",
+          tipo: "video"
+        },
+        {
+          titulo: "Playlist de domingo de manhã (exemplo)",
+          descricao: "Exemplo fictício: lista de músicas calmas para café da manhã, com os nomes na legenda.",
+          url: "https://www.instagram.com/",
+          autor: "@musica.exemplo",
+          tipo: "carrossel"
+        },
+        {
+          titulo: "Versão acústica de um clássico (exemplo)",
+          descricao: "Exemplo fictício: cantora regrava música conhecida só com violão e voz.",
+          url: "https://www.instagram.com/",
+          autor: "@musica.exemplo",
+          tipo: "video"
+        },
+        {
+          titulo: "Bastidores da gravação (exemplo)",
+          descricao: "Exemplo fictício: fotos do estúdio durante a gravação de um álbum.",
+          url: "https://www.instagram.com/",
+          autor: "@musica.exemplo",
+          tipo: "post"
+        }
+      ]
+    },
+    {
+      id: "humor-e-memes",
+      nome: "Humor e memes",
+      tipo: "comum",
+      area: null,
+      descricao: "Vídeos engraçados e memes para rever quando quiser rir.",
+      contagem: 31,
+      itens: [
+        {
+          titulo: "Gato derrubando o copo (exemplo)",
+          descricao: "Exemplo fictício: gato encara a câmera e empurra o copo da mesa bem devagar.",
+          url: "https://www.instagram.com/",
+          autor: "@humor.exemplo",
+          tipo: "video"
+        },
+        {
+          titulo: "Meme da reunião de segunda (exemplo)",
+          descricao: "Exemplo fictício: imagem comparando a energia de sexta com a de segunda de manhã.",
+          url: "https://www.instagram.com/",
+          autor: "@humor.exemplo",
+          tipo: "post"
+        },
+        {
+          titulo: "Dublagem engraçada de novela (exemplo)",
+          descricao: "Exemplo fictício: cena clássica de novela redublada com diálogos do dia a dia.",
+          url: "https://www.instagram.com/",
+          autor: "@humor.exemplo",
+          tipo: "video"
+        },
+        {
+          titulo: "Print de conversa absurda (exemplo)",
+          descricao: "Exemplo fictício: troca de mensagens que termina numa resposta inesperada.",
+          url: "https://www.instagram.com/",
+          autor: "@humor.exemplo",
+          tipo: "carrossel"
+        }
+      ]
+    },
+    {
+      id: "esporte-e-treino",
+      nome: "Esporte e treino",
+      tipo: "comum",
+      area: null,
+      descricao: "Treinos, lances e dicas de esporte salvos para depois.",
+      contagem: 11,
+      itens: [
+        {
+          titulo: "Treino de pernas em casa (exemplo)",
+          descricao: "Exemplo fictício: sequência de exercícios sem equipamento, com séries e repetições na tela.",
+          url: "https://www.instagram.com/",
+          autor: "@treino.exemplo",
+          tipo: "video"
+        },
+        {
+          titulo: "Gol de bicicleta no fim do jogo (exemplo)",
+          descricao: "Exemplo fictício: lance decisivo filmado da arquibancada.",
+          url: "https://www.instagram.com/",
+          autor: "@esporte.exemplo",
+          tipo: "video"
+        },
+        {
+          titulo: "Alongamento de 10 minutos (exemplo)",
+          descricao: "Exemplo fictício: rotina guiada de alongamento para depois do treino.",
+          url: "https://www.instagram.com/",
+          autor: "@treino.exemplo",
+          tipo: "video"
+        }
+      ]
+    },
+    {
+      id: "curiosidades-e-dicas",
+      nome: "Curiosidades e dicas",
+      tipo: "comum",
+      area: null,
+      descricao: "Truques práticos e fatos curiosos que você salvou para não esquecer.",
+      contagem: 20,
+      itens: [
+        {
+          titulo: "Como descascar alho em segundos (exemplo)",
+          descricao: "Exemplo fictício: truque de cozinha usando dois potes iguais.",
+          url: "https://www.instagram.com/",
+          autor: "@dicas.exemplo",
+          tipo: "video"
+        },
+        {
+          titulo: "Atalhos escondidos do celular (exemplo)",
+          descricao: "Exemplo fictício: cinco gestos pouco conhecidos, um por imagem do carrossel.",
+          url: "https://www.instagram.com/",
+          autor: "@dicas.exemplo",
+          tipo: "carrossel"
+        },
+        {
+          titulo: "Por que o céu muda de cor (exemplo)",
+          descricao: "Exemplo fictício: explicação rápida sobre o pôr do sol avermelhado.",
+          url: "https://www.instagram.com/",
+          autor: "@dicas.exemplo",
+          tipo: "video"
+        }
+      ]
+    },
+    {
+      id: "reflexao-e-frases",
+      nome: "Reflexão e frases",
+      tipo: "comum",
+      area: null,
+      descricao: "Textos e frases salvos para reler com calma.",
+      contagem: 15,
+      itens: [
+        {
+          titulo: "Frase sobre paciência (exemplo)",
+          descricao: "Exemplo fictício: frase curta sobre esperar o tempo certo, sobre foto do mar.",
+          url: "https://www.instagram.com/",
+          autor: "@frases.exemplo",
+          tipo: "post"
+        },
+        {
+          titulo: "Texto sobre recomeços (exemplo)",
+          descricao: "Exemplo fictício: reflexão em carrossel sobre mudar de rota sem culpa.",
+          url: "https://www.instagram.com/",
+          autor: "@frases.exemplo",
+          tipo: "carrossel"
+        },
+        {
+          titulo: "Poema curto lido em voz alta (exemplo)",
+          descricao: "Exemplo fictício: leitura de poema sobre a casa da infância.",
+          url: "https://www.instagram.com/",
+          autor: "@frases.exemplo",
+          tipo: "video"
+        }
+      ]
+    },
+    {
+      id: "viagens",
+      nome: "Viagens",
+      tipo: "preexistente",
+      area: null,
+      descricao: "Coleção que você já tinha antes do Salvaí (exemplo) — ela não é alterada pelo projeto.",
+      contagem: 9,
+      itens: [
+        {
+          titulo: "Roteiro de praia deserta (exemplo)",
+          descricao: "Exemplo fictício: dicas de acesso e melhor época para uma praia pouco conhecida.",
+          url: "https://www.instagram.com/",
+          autor: "@viagens.exemplo",
+          tipo: "carrossel"
+        },
+        {
+          titulo: "Mirante ao pôr do sol (exemplo)",
+          descricao: "Exemplo fictício: vídeo curto do mirante no fim da tarde.",
+          url: "https://www.instagram.com/",
+          autor: "@viagens.exemplo",
+          tipo: "video"
+        },
+        {
+          titulo: "Onde comer na cidade histórica (exemplo)",
+          descricao: "Exemplo fictício: lista de restaurantes locais com pratos típicos.",
+          url: "https://www.instagram.com/",
+          autor: "@viagens.exemplo",
+          tipo: "post"
+        }
+      ]
+    }
+  ],
 
   titulos: [
     {

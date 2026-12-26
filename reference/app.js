@@ -1,10 +1,12 @@
 /*
  * Salvaí — implementação de referência (comportamento)
  *
- * Reproduz fielmente o comportamento do dashboard: vitrine com hero e
- * fileiras, busca instantânea, filtros que trocam para o modo grade,
- * faixa de classificação em levas de 50, modais de título/receita,
- * marcar visto/já fiz, onde assistir agrupado, selo IMDb, item de baixa
+ * Reproduz fielmente o comportamento do dashboard: tela inicial de
+ * categorias (especiais em destaque; comuns e preexistentes em grade,
+ * abrindo lista simples clicável), vitrine com hero e fileiras, busca
+ * instantânea, filtros que trocam para o modo grade, faixa de
+ * classificação em levas de 50, modais de título/receita, marcar
+ * visto/já fiz, onde assistir agrupado, selo IMDb, item de baixa
  * confiança sem ficha inventada, edição/remoção e adição manual.
  *
  * ADAPTAÇÃO PARA O ESPAÇO REAL: troque as funções do objeto `adapter`
@@ -20,7 +22,7 @@
 
 const adapter = {
   async carregar() {
-    // Espaço real: ação que devolve { titulos, receitas, progresso }.
+    // Espaço real: ação que devolve { titulos, receitas, categorias, progresso }.
     return structuredClone(window.SALVAI_DEMO);
   },
   async marcarVisto(id, visto) {
@@ -49,7 +51,8 @@ const adapter = {
 /* ================= estado ================= */
 
 const estado = {
-  area: "filmes", // "filmes" | "receitas"
+  area: "inicio", // "inicio" | "filmes" | "receitas" | "categoria"
+  categoriaAtual: null, // id da categoria comum/preexistente aberta
   busca: "",
   filtroEstado: "todos", // todos | nao-vistos | vistos
   filtroTipo: "todos", // todos | filme | serie
@@ -57,6 +60,7 @@ const estado = {
   destaqueId: null,
   titulos: [],
   receitas: [],
+  categorias: [],
   progresso: null,
   classificando: false,
   atualizando: false,
@@ -233,6 +237,208 @@ async function atualizarAgora() {
   }
 }
 
+/* ================= tela inicial de categorias ================= */
+
+function botaoVoltar(classeExtra) {
+  const b = el("button", "voltar" + (classeExtra ? " " + classeExtra : ""), "← Categorias");
+  b.type = "button";
+  b.setAttribute("aria-label", "Voltar à tela inicial de categorias");
+  b.addEventListener("click", irParaInicio);
+  return b;
+}
+
+function contagemCategoria(cat) {
+  return cat.contagem ?? (cat.itens?.length || 0);
+}
+
+function rotuloSalvos(n) {
+  return n + (n === 1 ? " salvo" : " salvos");
+}
+
+// As duas categorias especiais sempre existem, mesmo antes da primeira
+// leva: se os dados não as trouxerem, elas nascem vazias aqui.
+function categoriasEspeciais() {
+  const padroes = [
+    {
+      id: "filmes-e-series", nome: "Filmes e séries", tipo: "especial", area: "filmes",
+      descricao: "Catálogo estilo streaming dos seus salvos, com IMDb e onde assistir no Brasil.",
+      contagem: estado.titulos.length, itens: []
+    },
+    {
+      id: "receitas", nome: "Receitas", tipo: "especial", area: "receitas",
+      descricao: "Ingredientes e modo de preparo extraídos dos posts, sem inventar nada.",
+      contagem: estado.receitas.length, itens: []
+    }
+  ];
+  return padroes.map((padrao) =>
+    estado.categorias.find((c) => c.tipo === "especial" && c.area === padrao.area) || padrao);
+}
+
+function cartaoEspecial(cat) {
+  const filmes = cat.area === "filmes";
+  const cartao = el("button", "cartao-especial " + (filmes ? "filmes" : "receitas"));
+  cartao.type = "button";
+  cartao.style.setProperty("--hue", filmes ? 352 : 38);
+  cartao.setAttribute("aria-label",
+    "Abrir " + cat.nome + " (" + rotuloSalvos(contagemCategoria(cat)) + ")");
+  cartao.append(el("div", "grao"));
+  cartao.append(el("div", "especial-inicial", cat.nome.trim().charAt(0).toUpperCase()));
+  cartao.append(el("div", "especial-eyebrow", "Área especial"));
+  cartao.append(el("div", "especial-nome", cat.nome));
+  if (cat.descricao) cartao.append(el("p", "especial-descricao", cat.descricao));
+  const meta = el("div", "especial-meta");
+  meta.append(el("span", null, rotuloSalvos(contagemCategoria(cat))));
+  meta.append(el("span", "especial-cta", filmes ? "Abrir catálogo →" : "Abrir receitas →"));
+  cartao.append(meta);
+  cartao.addEventListener("click", () => trocarArea(cat.area));
+  return cartao;
+}
+
+function cartaoCategoria(cat) {
+  const cartao = el("button", "cartao-categoria");
+  cartao.type = "button";
+  cartao.setAttribute("aria-label",
+    "Abrir categoria " + cat.nome + " (" + rotuloSalvos(contagemCategoria(cat)) + ")" +
+    (cat.tipo === "preexistente" ? ", coleção sua, já existia antes do Salvaí" : ""));
+  const topo = el("div", "categoria-topo");
+  topo.append(el("span", "categoria-nome", cat.nome));
+  topo.append(el("span", "categoria-seta", "›"));
+  cartao.append(topo);
+  const meta = el("div", "categoria-meta");
+  meta.append(el("span", null, rotuloSalvos(contagemCategoria(cat))));
+  if (cat.tipo === "preexistente") {
+    meta.append(el("span", "selo-preexistente", "Coleção sua"));
+  }
+  cartao.append(meta);
+  if (cat.descricao) cartao.append(el("p", "categoria-descricao", cat.descricao));
+  cartao.addEventListener("click", () => abrirCategoria(cat.id));
+  return cartao;
+}
+
+function renderInicio() {
+  const raiz = $("#painel-inicio");
+  raiz.innerHTML = "";
+
+  const cab = el("div", "inicio-cabecalho");
+  cab.append(el("div", "inicio-selo", "Dos seus salvos"));
+  cab.append(el("h1", null, "Categorias"));
+  cab.append(el("p", "inicio-subtitulo",
+    "Seus salvos do Instagram, organizados. Filmes e séries e Receitas têm " +
+    "área própria; as demais categorias abrem numa lista simples."));
+  raiz.append(cab);
+
+  // Progresso + "Classificar próximos 50" também na tela inicial.
+  raiz.append(faixaClassificacao(true));
+
+  const especiais = el("section", "inicio-secao");
+  especiais.setAttribute("aria-label", "Categorias especiais");
+  const gradeEspeciais = el("div", "grade-especiais");
+  categoriasEspeciais().forEach((cat) => gradeEspeciais.append(cartaoEspecial(cat)));
+  especiais.append(gradeEspeciais);
+  raiz.append(especiais);
+
+  const comuns = estado.categorias.filter((c) => c.tipo !== "especial");
+  const outras = el("section", "inicio-secao");
+  outras.setAttribute("aria-label", "Outras categorias");
+  const h = el("h2", null, "Outras categorias");
+  if (comuns.length) {
+    h.append(el("span", "contagem",
+      comuns.length + (comuns.length === 1 ? " categoria" : " categorias")));
+  }
+  outras.append(h);
+  if (!comuns.length) {
+    outras.append(el("p", "sem-resultados",
+      "Nenhuma outra categoria por aqui ainda. Conforme a classificação dos " +
+      "salvos avança, elas aparecem nesta tela."));
+  } else {
+    const grade = el("div", "grade-categorias");
+    comuns.forEach((cat) => grade.append(cartaoCategoria(cat)));
+    outras.append(grade);
+  }
+  raiz.append(outras);
+}
+
+/* ================= categoria comum: lista simples ================= */
+
+const TIPO_SIMPLES_ROTULO = {
+  video: "Vídeo", post: "Post", reel: "Reel", carrossel: "Carrossel", outro: "Post"
+};
+
+function itemSimples(item) {
+  const linha = item.url ? el("a", "item-simples") : el("div", "item-simples sem-link");
+  if (item.url) {
+    linha.href = item.url;
+    linha.target = "_blank";
+    linha.rel = "noopener noreferrer";
+    linha.setAttribute("aria-label", "Abrir no Instagram: " + item.titulo);
+  }
+  const texto = el("div", "item-texto");
+  texto.append(el("div", "item-titulo", item.titulo));
+  if (item.descricao) texto.append(el("p", "item-descricao", item.descricao));
+  const meta = [item.autor, TIPO_SIMPLES_ROTULO[item.tipo] || null].filter(Boolean);
+  if (meta.length) texto.append(el("div", "item-meta", meta.join(" · ")));
+  linha.append(texto);
+  if (item.url) linha.append(el("span", "item-seta", "↗"));
+  return linha;
+}
+
+function renderCategoria() {
+  const raiz = $("#painel-categoria");
+  raiz.innerHTML = "";
+  const cat = estado.categorias.find((c) => c.id === estado.categoriaAtual);
+  if (!cat || cat.tipo === "especial") { irParaInicio(); return; }
+
+  const cab = el("div", "categoria-cabecalho");
+  cab.append(botaoVoltar());
+  cab.append(el("div", "inicio-selo",
+    cat.tipo === "preexistente"
+      ? "Coleção sua · já existia antes do Salvaí"
+      : "Categoria"));
+  cab.append(el("h1", null, cat.nome));
+  if (cat.descricao) cab.append(el("p", "inicio-subtitulo", cat.descricao));
+  cab.append(el("p", "categoria-contagem", rotuloSalvos(contagemCategoria(cat))));
+  raiz.append(cab);
+
+  const itens = cat.itens || [];
+  if (!itens.length) {
+    raiz.append(el("p", "sem-resultados",
+      "Nenhum item por aqui ainda. Conforme a classificação avança, eles aparecem nesta lista."));
+    return;
+  }
+  const lista = el("ul", "lista-simples");
+  itens.forEach((item) => {
+    const li = el("li");
+    li.append(itemSimples(item));
+    lista.append(li);
+  });
+  raiz.append(lista);
+  if (itens.length < contagemCategoria(cat)) {
+    raiz.append(el("p", "categoria-nota",
+      "Mostrando " + itens.length + " de " + contagemCategoria(cat) +
+      " salvos desta categoria."));
+  }
+}
+
+function abrirCategoria(id) {
+  estado.area = "categoria";
+  estado.categoriaAtual = id;
+  estado.busca = "";
+  $("#busca").value = "";
+  $("#busca-movel").value = "";
+  renderTudo();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function irParaInicio() {
+  estado.area = "inicio";
+  estado.categoriaAtual = null;
+  estado.busca = "";
+  $("#busca").value = "";
+  $("#busca-movel").value = "";
+  renderTudo();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
 /* ================= hero ================= */
 
 function tituloDestaque() {
@@ -259,6 +465,7 @@ function renderHero() {
     item.tituloConfirmado ? item.titulo.trim().charAt(0).toUpperCase() : "?"));
 
   const conteudo = el("div", "hero-conteudo");
+  conteudo.append(botaoVoltar("voltar-hero"));
   conteudo.append(el("div", "selo", "Dos seus salvos"));
   conteudo.append(el("h1", null, item.tituloConfirmado ? item.titulo : "Título a confirmar"));
 
@@ -518,6 +725,7 @@ function renderCatalogo() {
   if (!estado.titulos.length && !modoGrade()) {
     $("#hero").classList.add("oculto");
     const vazio = el("div", "vazio-grande");
+    vazio.append(botaoVoltar());
     vazio.append(el("h1", null, "Filmes e séries"));
     vazio.append(el("p", null,
       "Nenhum título por aqui ainda. Conforme a classificação dos salvos avança, eles aparecem nesta tela."));
@@ -530,6 +738,7 @@ function renderCatalogo() {
   if (modoGrade()) {
     $("#hero").classList.add("oculto");
     const cab = el("div", "grade-cabecalho");
+    cab.append(botaoVoltar());
     const termo = estado.busca.trim();
     const h = el("h1");
     if (termo) {
@@ -1189,25 +1398,40 @@ function renderRodape() {
 }
 
 function renderTudo() {
-  const filmes = estado.area === "filmes";
-  $("#painel-filmes").classList.toggle("oculto", !filmes);
-  $("#painel-receitas").classList.toggle("oculto", filmes);
-  $("#aba-filmes").classList.toggle("ativo", filmes);
-  $("#aba-receitas").classList.toggle("ativo", !filmes);
-  $("#aba-filmes").toggleAttribute("aria-current", filmes);
-  $("#aba-receitas").toggleAttribute("aria-current", !filmes);
+  const area = estado.area;
+  $("#painel-inicio").classList.toggle("oculto", area !== "inicio");
+  $("#painel-categoria").classList.toggle("oculto", area !== "categoria");
+  $("#painel-filmes").classList.toggle("oculto", area !== "filmes");
+  $("#painel-receitas").classList.toggle("oculto", area !== "receitas");
+  [["#aba-inicio", area === "inicio"],
+   ["#aba-filmes", area === "filmes"],
+   ["#aba-receitas", area === "receitas"]].forEach(([sel, ativo]) => {
+    $(sel).classList.toggle("ativo", ativo);
+    $(sel).toggleAttribute("aria-current", ativo);
+  });
+  // Busca instantânea só existe nas áreas especiais.
+  const comBusca = area === "filmes" || area === "receitas";
+  $("#btn-busca").classList.toggle("oculto", !comBusca);
+  if (!comBusca) {
+    $("#busca-caixa").classList.add("oculto");
+    $("#busca-linha").classList.add("oculto");
+  }
   document.querySelectorAll("#busca, #busca-movel").forEach((input) => {
-    input.placeholder = filmes ? "Títulos, @…" : "Receitas, ingredientes…";
-    input.setAttribute("aria-label", filmes ? "Buscar filme ou série" : "Buscar receita ou ingrediente");
+    input.placeholder = area === "receitas" ? "Receitas, ingredientes…" : "Títulos, @…";
+    input.setAttribute("aria-label",
+      area === "receitas" ? "Buscar receita ou ingrediente" : "Buscar filme ou série");
   });
   atualizarTopo();
-  if (filmes) renderCatalogo(); else renderReceitas();
+  if (area === "inicio") renderInicio();
+  else if (area === "categoria") renderCategoria();
+  else if (area === "filmes") renderCatalogo();
+  else renderReceitas();
   renderAdicionar();
   renderRodape();
 }
 
 function atualizarTopo() {
-  const solido = window.scrollY > 24 || estado.area === "receitas" || modoGrade();
+  const solido = window.scrollY > 24 || estado.area !== "filmes" || modoGrade();
   $("#topo").classList.toggle("solido", solido);
 }
 
@@ -1218,13 +1442,11 @@ function trocarArea(area) {
 }
 
 function ligarEventos() {
+  $("#aba-inicio").addEventListener("click", irParaInicio);
   $("#aba-filmes").addEventListener("click", () => trocarArea("filmes"));
   $("#aba-receitas").addEventListener("click", () => trocarArea("receitas"));
-  $("#logo").addEventListener("click", () => {
-    estado.area = "filmes";
-    limparBuscaEFiltros();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  });
+  $("#logo").addEventListener("click", irParaInicio);
+  $("#voltar-receitas").addEventListener("click", irParaInicio);
   $("#btn-atualizar").addEventListener("click", atualizarAgora);
   window.addEventListener("scroll", atualizarTopo, { passive: true });
 
@@ -1264,6 +1486,7 @@ async function iniciar() {
     await new Promise((r) => setTimeout(r, 550));
     estado.titulos = dados.titulos.map((t) => ({ contaFonte: "@conta.exemplo", ...t }));
     estado.receitas = dados.receitas.map((r) => ({ contaFonte: "@conta.exemplo", ...r }));
+    estado.categorias = dados.categorias || [];
     estado.progresso = dados.progresso;
     estado.versaoModelo = dados.versaoModelo || "—";
     $("#carregando").classList.add("oculto");
