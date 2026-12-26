@@ -13,6 +13,34 @@ semântico (`MAIOR.MENOR.CORREÇÃO`):
 - **MENOR**: funcionalidade nova compatível com os dados existentes.
 - **CORREÇÃO**: ajuste pequeno de visual, texto ou regra.
 
+## [1.5.2] - 2026-12-26
+
+### Corrigido
+
+- **Fullscreen do trailer travava a ficha**: clicar no fullscreen do
+  player do YouTube embutido congelava o vídeo, nada acontecia e, ao
+  voltar, a ficha do filme fechava (era preciso reabrir pela lista).
+  O embed dentro do espaço não suporta fullscreen de forma confiável,
+  então o botão some do player (`fs=0`, sem `allowfullscreen`) e a
+  tela cheia passa a ser o **botão próprio em destaque**
+  **"⛶ Assistir em tela cheia no YouTube"**, que abre o trailer
+  oficial fora, onde o fullscreen funciona. O player embutido segue
+  em largura total 16:9 com play/pause/volume clicáveis, e voltar
+  durante/depois do trailer não fecha a ficha.
+- **Hero do catálogo limpo**: saem o botão de voltar às categorias
+  (casinha flutuante e voltar do aparelho já fazem isso), "Ver no
+  Instagram", "Marcar como visto", o selo "Dos seus salvos", o
+  "salvo de…" e o onde assistir. Fica **imagem, título e um
+  botãozinho de detalhes ao lado do título**; marcar como visto e
+  onde assistir continuam na ficha. Mesmo critério em Receitas
+  (sem voltar no cabeçalho, subtítulo sem "dos seus salvos").
+
+### Adicionado
+
+- **"O que assistir hoje"**: o filme/série em destaque do hero é
+  **sorteado a cada abertura da categoria entre os ainda não
+  vistos** (todos vistos, qualquer um).
+
 ## [1.5.1] - 2026-12-26
 
 ### Corrigido

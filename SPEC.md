@@ -96,15 +96,17 @@ necessário à plataforma do espaço e ligando-a à persistência/ações reais 
   clicar abre o post/vídeo original no Instagram em nova aba. Se a lista
   mostrar menos itens do que a contagem da categoria, isso é sinalizado
   ("Mostrando X de Y salvos desta categoria").
-- **Voltar à tela inicial** a partir de qualquer categoria: botão "←
-  Categorias" no topo da lista simples, do hero/grade/vazio de filmes e
-  séries e do cabeçalho de receitas, além da casinha flutuante e da logo.
-- **Hero grande** (quase tela cheia) no topo da área de filmes/séries: título
-  em destaque (o primeiro não visto, com tracinhos para trocar de destaque),
-  arte tipográfica gerada com a inicial gigante, selo "DOS SEUS SALVOS",
-  título condensado em caixa alta, metadados (selo IMDb clicável, ano, tipo,
-  conta-fonte, "✓ Visto"), descrição, chips de onde assistir e ações
-  ("Ver no Instagram", "Marcar como visto", detalhes).
+- **Voltar à tela inicial** a partir de qualquer categoria: casinha da
+  barra flutuante, voltar do aparelho e logo. Botão "← Categorias" só
+  na lista simples e no modo grade/vazio de filmes e séries — **não**
+  no hero do catálogo nem no cabeçalho de receitas (1.5.2).
+- **Hero grande e limpo** (quase tela cheia) no topo da área de
+  filmes/séries: **imagem, título e um botãozinho de detalhes ao lado
+  do título** — nada mais. Sem voltar, sem selo "Dos seus salvos", sem
+  "salvo de…", sem onde assistir, sem "Ver no Instagram" e sem
+  "Marcar como visto" (tudo isso vive na ficha). O título em destaque
+  é **sorteado a cada abertura da categoria entre os ainda não
+  vistos** ("o que assistir hoje"; todos vistos, qualquer um).
 - **Fileiras horizontais de pôsteres** 2:3 (rolagem lateral com snap, setas
   no desktop), nesta ordem e omitindo as vazias: "Para assistir", "Filmes",
   "Séries", "Já vistos" (um título pode aparecer em mais de uma). O **card
@@ -162,13 +164,19 @@ necessário à plataforma do espaço e ligando-a à persistência/ações reais 
   confirmado, a ficha mostra o player em **largura total 16:9
   responsivo** (fachada e iframe ocupam toda a largura da ficha, nada de
   playerzinho) — fachada com botão de play que carrega o **embed
-  oficial** (YouTube/Vimeo) ao tocar, com **controles clicáveis**,
-  `allowfullscreen` + `playsinline` (e `fs=1&controls=1` no YouTube);
-  URL oficial não incorporável vira **botão visual de player** que abre
-  o trailer em nova aba. Sempre há botão de reserva claro —
-  **"▶ Assistir no YouTube"** quando é YouTube (saída garantida se o
-  fullscreen do embed travar dentro do espaço), senão "Abrir trailer em
-  nova aba". Sem `trailer_url`, nada de player (seção 3).
+  oficial** (YouTube/Vimeo) ao tocar, com **controles clicáveis**
+  (play/pause/volume) e `playsinline`. **Sem botão de fullscreen no
+  embed** (`fs=0` no YouTube, sem `allowfullscreen`): o fullscreen do
+  player embutido trava dentro do espaço (vídeo congela e o voltar
+  fecha a ficha), então não se oferece controle quebrado. O caminho
+  de tela cheia é o **botão próprio em destaque abaixo do player** —
+  **"⛶ Assistir em tela cheia no YouTube"** quando é YouTube (abre o
+  trailer oficial fora, onde o fullscreen funciona), senão "Abrir
+  trailer em nova aba". URL oficial não incorporável vira **botão
+  visual de player** que abre o trailer em nova aba. Voltar
+  durante/depois do trailer não fecha a ficha indevidamente (camadas
+  do histórico íntegras). Sem `trailer_url`, nada de player
+  (seção 3).
 - **Posts que eu salvei** (fontes): no lugar do antigo botão "Ver no
   Instagram", a ficha tem — **abaixo do trailer** (receita: ao fim da
   ficha) — a seção **"Posts que eu salvei"** listando **todos os

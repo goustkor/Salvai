@@ -7,9 +7,10 @@ mova-o para "Concluído" com a versão em que saiu.
 
 ## A fazer
 
-1. **Filtro por plataforma e "o que assistir hoje"** — no catálogo de
-   filmes/séries, filtrar por onde está disponível (ex.: só Netflix) e
-   sortear um título ainda não visto. Transforma catálogo em decisão.
+1. **Filtro por plataforma** — no catálogo de filmes/séries, filtrar
+   por onde está disponível (ex.: só Netflix). (O "o que assistir
+   hoje" foi entregue na 1.5.2: destaque do hero sorteado entre os
+   não vistos a cada abertura da categoria.)
 2. **Licença do projeto** — definir a licença do repositório (decisão do
    dono do projeto) e adicionar o arquivo `LICENSE`.
 3. **Teste de instalação do zero** — simular uma pessoa instalando o

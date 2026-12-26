@@ -1010,3 +1010,10 @@ a.item-simples:hover .item-seta{color:var(--text)}
 .fonte-autor{font-weight:700}
 .fonte-descricao{color:var(--muted);font-size:.92rem;line-height:1.45}
 .fonte-seta{margin-left:auto;flex:0 0 auto;color:var(--muted)}
+
+/* ===== 1.5.2: tela cheia do trailer só pelo botão externo ===== */
+.trailer-reserva{background:var(--red);border-color:transparent;color:#fff;font-size:1rem;padding:.8rem 1.4rem;box-shadow:0 6px 24px rgba(0,0,0,.45)}
+.trailer-reserva:hover{background:var(--red);filter:brightness(1.12)}
+
+.hero-titulo-linha{display:flex;align-items:center;gap:.9rem;flex-wrap:wrap}
+.btn-info-hero{width:40px;height:40px;font-size:1rem;flex:none}

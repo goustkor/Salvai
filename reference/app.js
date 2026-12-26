@@ -660,6 +660,17 @@ function irParaInicioUI(suave) {
 
 /* ================= hero ================= */
 
+// "O que assistir hoje": a cada abertura da categoria, o destaque é
+// sorteado entre os títulos ainda não vistos (todos vistos: qualquer um).
+function sortearDestaque() {
+  const lista = estado.titulos;
+  if (!lista.length) { estado.destaqueId = null; return; }
+  const naoVistos = lista.filter((t) => !t.visto);
+  const candidatos = naoVistos.length ? naoVistos : lista;
+  estado.destaqueId =
+    candidatos[Math.floor(Math.random() * candidatos.length)].id;
+}
+
 function tituloDestaque() {
   const lista = estado.titulos;
   if (!lista.length) return null;
@@ -683,71 +694,22 @@ function renderHero() {
   hero.append(el("div", "hero-inicial",
     item.tituloConfirmado ? item.titulo.trim().charAt(0).toUpperCase() : "?"));
 
+  // Hero limpo (1.5.2): imagem, título e botãozinho de detalhes.
+  // Sem voltar (casinha flutuante e voltar do aparelho fazem isso),
+  // sem "Dos seus salvos"/"salvo de", sem onde assistir e sem
+  // "Ver no Instagram"/"Marcar como visto" — isso vive na ficha.
   const conteudo = el("div", "hero-conteudo");
-  conteudo.append(botaoVoltar("voltar-hero"));
-  conteudo.append(el("div", "selo", "Dos seus salvos"));
-  conteudo.append(el("h1", null, item.tituloConfirmado ? item.titulo : "Título a confirmar"));
-
-  const meta = el("div", "hero-meta");
-  const selo = seloImdb(item, true);
-  if (selo) meta.append(selo);
-  if (item.ano) meta.append(el("span", null, String(item.ano)));
-  meta.append(el("span", "chip-tipo", tipoRotulo(item)));
-  if (item.contaFonte) meta.append(el("span", null, "salvo de " + item.contaFonte));
-  if (item.visto) meta.append(el("span", "visto-verde", "✓ Visto"));
-  conteudo.append(meta);
-
-  if (item.sinopse) conteudo.append(el("p", "sinopse", item.sinopse));
-
-  const onde = item.ondeAssistirBr;
-  const assinatura = onde?.assinatura || [];
-  const emBreve = onde?.emBreve || [];
-  if (assinatura.length || emBreve.length) {
-    conteudo.append(el("div", "onde-rotulo", assinatura.length ? "Onde assistir" : "Em breve"));
-    const chips = el("div", "chips-plataforma");
-    assinatura.forEach((p) => chips.append(el("span", "chip-plataforma", p)));
-    if (!assinatura.length) {
-      emBreve.forEach((e) => chips.append(el("span", "chip-plataforma em-breve", e.plataforma)));
-    }
-    conteudo.append(chips);
-  }
-
-  const acoes = el("div", "hero-acoes");
-  if (item.postOrigemUrl) {
-    const ver = el("a", "btn btn-primario", "▶ Ver no Instagram");
-    ver.href = item.postOrigemUrl;
-    ver.target = "_blank";
-    ver.rel = "noopener noreferrer";
-    acoes.append(ver);
-  }
-  const marcar = el("button", "btn btn-secundario",
-    item.visto ? "✓ Visto" : "+ Marcar como visto");
-  marcar.type = "button";
-  marcar.setAttribute("aria-pressed", String(!!item.visto));
-  marcar.addEventListener("click", () => alternarVisto(item, marcar));
-  acoes.append(marcar);
-
-  const info = el("button", "btn-info", "ⓘ");
+  const linhaTitulo = el("div", "hero-titulo-linha");
+  linhaTitulo.append(el("h1", null,
+    item.tituloConfirmado ? item.titulo : "Título a confirmar"));
+  const info = el("button", "btn-info btn-info-hero", "ⓘ");
   info.type = "button";
   info.setAttribute("aria-label", "Detalhes de " + item.titulo);
   info.addEventListener("click", () => abrirModalTitulo(item));
-  acoes.append(info);
-  conteudo.append(acoes);
+  linhaTitulo.append(info);
+  conteudo.append(linhaTitulo);
   hero.append(conteudo);
 
-  const destaques = estado.titulos.slice(0, 8);
-  if (destaques.length > 1) {
-    const tracinhos = el("div", "tracinhos");
-    destaques.forEach((t) => {
-      const b = el("button", t.id === item.id ? "ativo" : "");
-      b.type = "button";
-      b.setAttribute("aria-label", "Destacar " + t.titulo);
-      if (t.id === item.id) b.setAttribute("aria-current", "true");
-      b.addEventListener("click", () => { estado.destaqueId = t.id; renderHero(); });
-      tracinhos.append(b);
-    });
-    hero.append(tracinhos);
-  }
 }
 
 async function alternarVisto(item, botao) {
@@ -1304,7 +1266,9 @@ function secaoOndeAssistir(item) {
  * ficha: fachada com botão de play que, ao tocar, carrega o embed
  * oficial (youtube-nocookie / player.vimeo.com). Qualquer outra URL
  * oficial vira botão visual de player que abre em nova aba. Em ambos
- * os casos há link "Abrir trailer em nova aba" como reserva. */
+ * os casos há botão de tela cheia que abre o trailer fora do espaço
+ * (o fullscreen do embed trava dentro do espaço — correção 1.5.2:
+ * fs=0 no YouTube, sem allowfullscreen; tela cheia só pelo botão). */
 function urlSegura(url) {
   try {
     const u = new URL(url);
@@ -1323,14 +1287,14 @@ function trailerEmbed(url) {
       (u.pathname.match(/^\/(?:embed|shorts|live)\/([\w-]{6,})/) || [])[1];
     if (id && /^[\w-]{6,}$/.test(id)) {
       return "https://www.youtube-nocookie.com/embed/" + id +
-        "?autoplay=1&rel=0&playsinline=1&fs=1&controls=1";
+        "?autoplay=1&rel=0&playsinline=1&fs=0&controls=1";
     }
   }
   if (host === "youtu.be") {
     const id = u.pathname.slice(1);
     if (/^[\w-]{6,}$/.test(id)) {
       return "https://www.youtube-nocookie.com/embed/" + id +
-        "?autoplay=1&rel=0&playsinline=1&fs=1&controls=1";
+        "?autoplay=1&rel=0&playsinline=1&fs=0&controls=1";
     }
   }
   if (host === "vimeo.com" || host === "player.vimeo.com") {
@@ -1360,10 +1324,8 @@ function secaoTrailer(item) {
       const iframe = el("iframe", "trailer-iframe");
       iframe.src = embed;
       iframe.title = "Trailer oficial de " + item.titulo;
-      iframe.allow = "accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen";
-      iframe.setAttribute("allowfullscreen", "");
+      iframe.allow = "accelerometer; autoplay; encrypted-media; picture-in-picture";
       iframe.setAttribute("playsinline", "");
-      iframe.allowFullscreen = true;
       fachada.replaceWith(iframe);
     });
     secao.append(fachada);
@@ -1383,7 +1345,7 @@ function secaoTrailer(item) {
   }
   const ehYoutube = /youtube|youtu\.be/.test(item.trailerUrl);
   const reserva = el("a", "trailer-reserva",
-    ehYoutube ? "▶ Assistir no YouTube" : "Abrir trailer em nova aba ↗");
+    ehYoutube ? "⛶ Assistir em tela cheia no YouTube" : "Abrir trailer em nova aba ↗");
   reserva.href = item.trailerUrl;
   reserva.target = "_blank";
   reserva.rel = "noopener noreferrer";
@@ -1694,7 +1656,7 @@ function renderReceitas() {
   const feitas = estado.receitas.filter((r) => r.jaFiz).length;
   $("#subtitulo-receitas").textContent =
     estado.receitas.length + (estado.receitas.length === 1 ? " receita" : " receitas") +
-    " dos seus salvos" + (feitas ? " · " + feitas + (feitas === 1 ? " já feita" : " já feitas") : "");
+    "" + (feitas ? " · " + feitas + (feitas === 1 ? " já feita" : " já feitas") : "");
   const raiz = $("#receitas");
   raiz.innerHTML = "";
   const filtros = el("div", "filtros");
@@ -1938,6 +1900,7 @@ function atualizarTopo() {
 
 function trocarArea(area) {
   if (estado.area === area) return;
+  if (area === "filmes") sortearDestaque();
   empilharCamada("categoria");
   estado.area = area;
   renderTudo();
@@ -2037,7 +2000,6 @@ function ligarEventos() {
   inicializarHistorico();
   ligarFerramentas();
   $("#logo").addEventListener("click", irParaInicio);
-  $("#voltar-receitas").addEventListener("click", irParaInicio);
   $("#btn-atualizar").addEventListener("click", atualizarAgora);
   window.addEventListener("scroll", atualizarTopo, { passive: true });
 
