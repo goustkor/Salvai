@@ -286,6 +286,35 @@ function seloImdb(item, grande) {
 }
 const notaPtBr = (n) => Number(n).toFixed(1).replace(".", ",");
 
+/* Selo Rotten Tomatoes (1.8.0): 🍅 Tomatometer e, quando houver,
+ * nota do público, com link para a página do título. Só aparece
+ * com correspondência confirmada e nota publicada; no card não
+ * entra (card mantém só a estrela do IMDb). */
+function seloRottenTomatoes(item, grande) {
+  const rt = item.rottenTomatoes;
+  if (!rt || !rt.url || (rt.notaCritica == null && rt.notaPublico == null)) return null;
+  const a = el("a", "selo-rt");
+  a.href = rt.url;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  a.title = "Ver no Rotten Tomatoes" + (rt.escopo ? " (" + rt.escopo + ")" : "");
+  const partes = [];
+  if (rt.notaCritica != null) partes.push("crítica " + Math.round(rt.notaCritica) + "%");
+  if (rt.notaPublico != null) partes.push("público " + Math.round(rt.notaPublico) + "%");
+  a.setAttribute("aria-label",
+    "Rotten Tomatoes de " + item.titulo + ": " + partes.join(", ") +
+    (rt.escopo ? " (" + rt.escopo + ")" : ""));
+  if (grande) a.style.fontSize = "1rem";
+  a.append(el("span", null, "🍅"));
+  if (rt.notaCritica != null) a.append(el("span", null, Math.round(rt.notaCritica) + "%"));
+  if (rt.notaPublico != null) {
+    a.append(el("span", "rt-publico", "🍿 " + Math.round(rt.notaPublico) + "%"));
+  }
+  a.append(el("span", "rt-nome", "Rotten Tomatoes"));
+  a.addEventListener("click", (e) => e.stopPropagation());
+  return a;
+}
+
 /* ================= faixa de classificação ================= */
 
 function faixaClassificacao() {
@@ -730,6 +759,14 @@ function renderHero() {
       nota.setAttribute("aria-label",
         "Nota " + notaPtBr(item.imdb.nota) + " no IMDb");
       meta.append(nota);
+    }
+    if (item.rottenTomatoes?.notaCritica != null) {
+      const rt = el("span", "nota",
+        "🍅 " + Math.round(item.rottenTomatoes.notaCritica) + "%");
+      rt.setAttribute("aria-label",
+        "Nota da crítica " + Math.round(item.rottenTomatoes.notaCritica) +
+        "% no Rotten Tomatoes");
+      meta.append(rt);
     }
     if (item.ano) meta.append(el("span", null, String(item.ano)));
     if (item.tipo === "filme" || item.tipo === "serie") {
@@ -1632,6 +1669,8 @@ function abrirModalTitulo(item, manter) {
   meta.style.marginTop = "1.2rem";
   const selo = seloImdb(item, true);
   if (selo) meta.append(selo);
+  const seloRt = seloRottenTomatoes(item, true);
+  if (seloRt) meta.append(seloRt);
   if (item.ano) meta.append(el("strong", null, String(item.ano)));
   meta.append(el("span", "chip-tipo", tipoRotulo(item)));
   if (item.visto && item.vistoEm) {
@@ -1644,7 +1683,7 @@ function abrirModalTitulo(item, manter) {
     avisoCaixa.style.fontFamily = "Georgia, serif";
     avisoCaixa.style.fontStyle = "italic";
     avisoCaixa.textContent =
-      "O post salvo não diz o nome deste título, então ele fica sem nota do IMDb " +
+      "O post salvo não diz o nome deste título, então ele fica sem nota do IMDb, sem Rotten Tomatoes " +
       "e sem plataformas — sem chutar uma ficha. Se você souber qual é, toque no " +
       "lápis e edite com o nome certo.";
     corpo.append(avisoCaixa);

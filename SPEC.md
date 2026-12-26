@@ -102,7 +102,7 @@ necessário à plataforma do espaço e ligando-a à persistência/ações reais 
   no hero do catálogo nem no cabeçalho de receitas (1.5.2).
 - **Hero grande e limpo** (quase tela cheia) no topo da área de
   filmes/séries: **imagem, título, metadados leves (nota do IMDb com
-  estrela, ano e tipo — só os que existirem), sinopse curta quando
+  estrela, Tomatometer do Rotten Tomatoes quando houver, ano e tipo — só os que existirem), sinopse curta quando
   confirmada (limitada a poucas linhas) e um botãozinho de detalhes
   (ⓘ) ao lado do título**. Sem sinopse confirmada, mostra só o que
   existe, sem inventar texto; título a confirmar não ganha nota,
@@ -266,6 +266,16 @@ Cada título do catálogo guarda (ver [`schema/filme-serie.schema.json`](schema/
   aparece — **nunca** usar trailer de outro título/ano nem inventar URL.
 - **IMDb**: nota e link, somente quando a correspondência com a ficha do
   IMDb estiver confirmada (título + ano + contexto do post batendo).
+- **Rotten Tomatoes (`rotten_tomatoes`, 1.8.0)**: Tomatometer da
+  crítica (%) e, quando publicada, nota do público (%), com link para
+  a página do título — somente com correspondência confirmada
+  (título + ano) e nota publicada. Sem nota publicada (ex.:
+  lançamento sem crítica suficiente) ou sem correspondência, o campo
+  fica nulo, **nunca inventado**. Em séries, registrar o escopo da
+  nota (série ou temporada específica, sem misturar). Exibição: na
+  ficha, junto do selo IMDb (🍅 % crítica, 🍿 % público, com link);
+  no hero, só o Tomatometer de forma compacta; no card, **não**
+  entra — o card mantém só a estrela do IMDb.
 - **Onde assistir no Brasil**, separado por:
   - **Assinatura** (streaming incluso),
   - **Aluguel**,
@@ -305,7 +315,7 @@ Regras de integridade:
 
 - Se o título não puder ser confirmado a partir do post, o item entra como
   **"título a confirmar"**, com a descrição do que o post mostra, **sem**
-  sinopse, nota, link do IMDb, trailer ou plataformas atribuídas. Nunca
+  sinopse, nota, link do IMDb, Rotten Tomatoes, trailer ou plataformas atribuídas. Nunca
   chute uma ficha.
 - Se o post citar um nome que na verdade corresponde a outro título (ex.:
   nome de trabalho, título provisório ou erro do post), corrija para o título
@@ -401,7 +411,7 @@ Fluxo de cada leva:
    em que ele já esteja. Não remover, não renomear e não apagar nada sem
    pedido explícito da pessoa.
 6. Para posts de filmes/séries e de receitas, criar/atualizar o item
-   correspondente no dashboard (seções 3 e 4), com enriquecimento de IMDb,
+   correspondente no dashboard (seções 3 e 4), com enriquecimento de IMDb e Rotten Tomatoes,
    **agrupando por título/receita**: se outro post salvo já gerou ficha do
    **mesmo filme/série ou da mesma receita**, **não duplicar a ficha** —
    acrescentar o post à lista **`fontes`** da ficha existente (link +
@@ -481,7 +491,7 @@ Todo dia, a tarefa:
   e do backlog sincronizado nas áreas especiais (IMDb/onde assistir
   quando confirmado), itens simples nas categorias comuns, contagens,
   total de salvos e progresso.
-- Refresca nota do IMDb, capa, **sinopse curta (`sinopse`)**,
+- Refresca nota do IMDb, notas do Rotten Tomatoes, capa, **sinopse curta (`sinopse`)**,
   `trailer_url` (preenche quando um trailer oficial confirmado
   aparecer; nunca inventa) e onde assistir dos títulos existentes —
   inclusive preenchendo a sinopse curta confirmada dos títulos que

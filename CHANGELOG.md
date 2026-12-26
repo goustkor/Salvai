@@ -13,6 +13,23 @@ semântico (`MAIOR.MENOR.CORREÇÃO`):
 - **MENOR**: funcionalidade nova compatível com os dados existentes.
 - **CORREÇÃO**: ajuste pequeno de visual, texto ou regra.
 
+## [1.8.0] - 2026-12-26
+
+### Adicionado
+
+- **Classificação do Rotten Tomatoes nos filmes e séries.** Novo
+  campo `rotten_tomatoes`: Tomatometer da crítica (%) e, quando
+  publicada, nota do público (%), com link para a página do título
+  e o escopo da nota em séries (série ou temporada específica, sem
+  misturar). Só entra com correspondência confirmada (título + ano)
+  e nota publicada — título a confirmar e lançamento sem crítica
+  suficiente ficam sem o campo, nunca inventado. Exibição: na ficha,
+  junto do selo IMDb (🍅 crítica, 🍿 público, com link); no hero, só
+  o Tomatometer compacto ao lado da nota do IMDb; no card, nada muda
+  (só a estrela). O enriquecimento do botão "Classificar próximos
+  50", da instalação e da tarefa diária passa a buscar também o
+  Rotten Tomatoes, e a diária refresca as notas junto com as do IMDb.
+
 ## [1.7.1] - 2026-12-26
 
 ### Corrigido

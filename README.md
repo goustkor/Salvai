@@ -9,7 +9,7 @@ posts salvos do seu Instagram em:
 - **Um catálogo de filmes e séries** — categoria especial em destaque, como
   uma Netflix pessoal, montada a partir dos salvos que falam de
   filmes/séries, com cards limpos (capa, título, ano, estrela+nota) e
-  ficha com nota e link do IMDb, trailer oficial quando confirmado,
+  ficha com nota e link do IMDb e do Rotten Tomatoes, trailer oficial quando confirmado,
   onde assistir no Brasil e a opção de marcar o que você já viu.
 - **Uma área de receitas** — a outra categoria especial, como um site de
   receitas, com ingredientes e modo de preparo extraídos do post salvo, e a
@@ -111,7 +111,7 @@ nada manualmente nem perder suas marcações:
 
 ## Princípios do projeto
 
-- **Nada é inventado.** Título, ano, nota do IMDb, trailer, plataforma de streaming,
+- **Nada é inventado.** Título, ano, nota do IMDb, nota do Rotten Tomatoes, trailer, plataforma de streaming,
   ingrediente, passo de receita e descrição de item das categorias comuns
   só entram se estiverem confirmados na fonte (a descrição é um resumo
   fiel do post). Se não der para confirmar, o item fica marcado como "a

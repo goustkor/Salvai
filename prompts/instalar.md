@@ -66,7 +66,7 @@ Faça o seguinte:
    que sobrar, dentro do teto total de 30 posts/dia, vai sincronizar
    gradualmente o que falta (backlog de salvos sem coleção e itens de
    categorias ainda não listados), atualizar o dashboard e refrescar
-   IMDb/onde assistir, respeitando os limites do `OPERACAO.md` — em
+   IMDb/Rotten Tomatoes/onde assistir, respeitando os limites do `OPERACAO.md` — em
    429, parar sem retry e retomar no dia seguinte sem duplicar, e nunca
    em paralelo com o botão. Ao criar essa tarefa no horário que eu
    escolher, eu autorizo esse comportamento. Registre horário e fuso no
@@ -82,7 +82,7 @@ Faça o seguinte:
    confiança. Registre também as coleções que eu já tinha antes do projeto
    como categorias preexistentes (só leitura, marcadas como minhas na tela
    inicial, sem alterar nada nelas).
-6. Para os filmes/séries dessa leva, enriqueça com IMDb, capa, sinopse
+6. Para os filmes/séries dessa leva, enriqueça com IMDb, Rotten Tomatoes (Tomatometer e público quando publicados, com link; sem nota ou sem correspondência confirmada, fica nulo), capa, sinopse
    curta (`sinopse`, de fonte confiável do título confirmado — nunca
    inventar), trailer oficial (`trailer_url`, só quando confirmado
    para o título e ano exatos — nunca inventar) e onde assistir no

@@ -324,6 +324,7 @@ window.SALVAI_DEMO = {
           descricao: null }
       ],
       imdb: { nota: 7.8, url: "https://www.imdb.com/" },
+      rottenTomatoes: { notaCritica: 84, notaPublico: 91, url: "https://www.rottentomatoes.com/", escopo: null },
       ondeAssistirBr: {
         // Variante fictícia no mesmo título: funde com "Beta Stream
         // Exemplo" no chip de filtro e na ficha (1.7.1).
@@ -348,6 +349,7 @@ window.SALVAI_DEMO = {
       posterUrl: null,
       postOrigemUrl: "https://www.instagram.com/",
       imdb: { nota: 8.6, url: "https://www.imdb.com/" },
+      rottenTomatoes: { notaCritica: 97, notaPublico: 95, url: "https://www.rottentomatoes.com/", escopo: "temporada 1" },
       ondeAssistirBr: {
         // Só a variante fictícia: o filtro pelo chip "Beta Stream
         // Exemplo" precisa encontrar este título também (1.7.1).
@@ -461,6 +463,7 @@ window.SALVAI_DEMO = {
       posterUrl: null,
       postOrigemUrl: "https://www.instagram.com/",
       imdb: null,
+      rottenTomatoes: null,
       ondeAssistirBr: null,
       visto: false
     }

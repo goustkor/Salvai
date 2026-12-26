@@ -65,7 +65,7 @@ que o Instagram aceita tudo isso sempre:
 | Botão "Classificar próximos 50" | **Uma leva de até 50** salvos sem coleção por clique. Nunca duas levas em paralelo, nunca enfileirar a próxima sozinho. |
 | Tarefa diária | **Prioridade 1: salvos novos desde a última verificação**, até **20 novos/dia**. A cota que sobrar **sincroniza gradualmente o backlog** (salvos ainda sem coleção e itens de categorias ainda não listados). **Teto diário total conservador: até 30 posts/dia** somando novos + backlog (ex.: 0 novos = até 30 de backlog; 20 novos = até 10 de backlog). Cada post inspecionado/coletado conta 1. Nunca em paralelo com o botão. |
 | Coleta/atualização de categorias | Uma coleção por vez; itens já conhecidos (pelo link do post) **não são relidos**. Só entram itens novos da coleção. |
-| Atualização IMDb/onde assistir | Não usa o Instagram; mesmo assim, refresque em lotes e só o que estiver vencido, sem martelar as fontes. |
+| Atualização IMDb/Rotten Tomatoes/onde assistir | Não usa o Instagram; mesmo assim, refresque em lotes e só o que estiver vencido, sem martelar as fontes. |
 
 Regras gerais, sempre:
 
@@ -151,7 +151,7 @@ ela, o Salvaí fica parado no dia da instalação.
      de onde parou **sem duplicar** (o link do post é a chave de
      deduplicação).
   4. Atualiza o dashboard: filmes/séries e receitas dos novos e do
-     backlog sincronizado entram nas áreas especiais (com IMDb, capa
+     backlog sincronizado entram nas áreas especiais (com IMDb, Rotten Tomatoes, capa
      `poster_url`, sinopse curta `sinopse`, trailer oficial
      `trailer_url` e onde assistir quando confirmados — nunca inventar
      sinopse nem trailer), itens simples entram nas
@@ -162,7 +162,7 @@ ela, o Salvaí fica parado no dia da instalação.
      with Ads" grava como Netflix, "HBO Max Amazon Channel" como
      HBO Max; "Prime Video", "Claro tv+" e "Apple TV Store" não
      mudam).
-  5. Refresca nota do IMDb, capa (`poster_url`), sinopse curta
+  5. Refresca nota do IMDb, notas do Rotten Tomatoes (só com correspondência confirmada e nota publicada; sem nota, fica nulo), capa (`poster_url`), sinopse curta
      (`sinopse`, preenchendo a confirmada de quem ainda não tem),
      `trailer_url` (só trailer oficial confirmado) e onde assistir dos
      títulos existentes, preservando marcações de visto/já fiz —
