@@ -1,0 +1,44 @@
+# Roadmap — lista de tarefas do Salvaí
+
+Melhorias planejadas, em ordem de prioridade. Cada item nasce primeiro
+neste repositório (fonte única do front-end) e depois é aplicado aos
+espaços instalados, preservando dados e marcações. Ao concluir um item,
+mova-o para "Concluído" com a versão em que saiu.
+
+## A fazer
+
+1. **Busca global na tela inicial** — procurar em todas as categorias de
+   uma vez (filmes/séries, receitas e listas simples), por título,
+   descrição e autor. Com centenas de salvos classificados, sem busca o
+   dashboard vira um arquivo bonito e inútil.
+2. **Filtro por plataforma e "o que assistir hoje"** — no catálogo de
+   filmes/séries, filtrar por onde está disponível (ex.: só Netflix) e
+   sortear um título ainda não visto. Transforma catálogo em decisão.
+3. **Licença do projeto** — definir a licença do repositório (decisão do
+   dono do projeto) e adicionar o arquivo `LICENSE`.
+4. **Teste de instalação do zero** — simular uma pessoa instalando o
+   Salvaí pela primeira vez, seguindo só o README e o prompt de
+   instalação, e corrigir o que travar.
+
+## Em andamento
+
+- **Completar listas simples que ficaram vazias por rate limit** — numa
+  instalação real, a coleta de itens de algumas categorias foi
+  interrompida por 429; as listas mostram contagem real e aviso honesto.
+  A coleta deve ser repetida quando o limite esfriar, uma coleção por
+  vez (ver `OPERACAO.md`), sem inventar descrições.
+
+## Concluído
+
+- **1.3.x** — Limites do Instagram documentados (`OPERACAO.md`), tarefa
+  diária obrigatória na instalação em horário escolhido pela pessoa,
+  botão "Classificar próximos 50" especificado por completo, pesquisa
+  sobre o limite (API oficial × acesso usado pelo projeto).
+- **1.2.0** — Tela inicial de categorias: Filmes e séries e Receitas em
+  destaque com visualização refinada; demais categorias em lista simples
+  clicável; coleções preexistentes com selo "Coleção sua".
+- **1.1.0** — Implementação de referência completa do dashboard (hero,
+  fileiras de pôsteres, busca/filtros, modais IMDb/onde assistir,
+  receitas, progresso, botão de classificação).
+- **1.0.0** — Primeira versão: especificação, prompts de
+  instalação/atualização e schemas.

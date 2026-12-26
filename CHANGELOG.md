@@ -13,6 +13,15 @@ semântico (`MAIOR.MENOR.CORREÇÃO`):
 - **MENOR**: funcionalidade nova compatível com os dados existentes.
 - **CORREÇÃO**: ajuste pequeno de visual, texto ou regra.
 
+## [1.3.2] - 2026-12-25
+
+### Adicionado
+
+- **`ROADMAP.md`**: lista de tarefas do projeto em ordem de prioridade —
+  busca global na tela inicial, filtro por plataforma e "o que assistir
+  hoje", licença do projeto e teste de instalação do zero; com o que já
+  foi concluído por versão.
+
 ## [1.3.1] - 2026-12-25
 
 ### Adicionado
