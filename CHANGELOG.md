@@ -13,6 +13,36 @@ semântico (`MAIOR.MENOR.CORREÇÃO`):
 - **MENOR**: funcionalidade nova compatível com os dados existentes.
 - **CORREÇÃO**: ajuste pequeno de visual, texto ou regra.
 
+## [1.6.0] - 2026-12-26
+
+### Alterado
+
+- **Tarefa diária passa a sincronizar gradualmente o backlog.** A regra
+  anterior — "a diária não ataca o backlog, só classifica os salvos
+  novos" — está **substituída**. Agora, todo dia, a tarefa: **(1)**
+  classifica primeiro os **salvos novos** do dia (prioridade 1, teto de
+  **20 novos/dia**; excedente continua prioridade no dia seguinte);
+  **(2)** usa a **cota que sobrar** para sincronizar aos poucos o que
+  falta — **backlog de salvos ainda sem coleção** (mais recentes
+  primeiro) e, depois, **itens de categorias ainda não listados** (uma
+  coleção por vez, sem reler itens conhecidos). **Teto diário total
+  conservador: até 30 posts/dia** somando novos + backlog (ex.: 0 novos
+  = até 30 de backlog; 20 novos = até 10 de backlog); cada post
+  inspecionado/coletado conta 1. Em **429, para imediatamente, sem
+  retry**, registra o progresso parcial item a item e retoma no dia
+  seguinte **sem duplicar** (link do post = chave de deduplicação). O
+  botão **"Classificar próximos 50"** continua como caminho manual para
+  acelerar o backlog e **nunca roda em paralelo com a diária** (nem a
+  diária durante uma leva: nesse dia ela pula a classificação e retoma
+  no seguinte). Regra aplicada de forma consistente em `OPERACAO.md`
+  (orçamentos e seção da diária), `prompts/tarefa-diaria.md`
+  (texto-modelo completo), `SPEC.md`, prompts de instalação/atualização,
+  `README.md`, `reference/` (comentários do `adapter` e texto do rodapé)
+  e `ROADMAP.md`. **Para quem já instalou:** atualizar não muda dados
+  nem marcações; basta alinhar o texto da tarefa diária existente ao
+  novo modelo (sem duplicar a tarefa nem mudar o horário escolhido) —
+  o prompt de atualização já pede essa conferência.
+
 ## [1.5.2] - 2026-12-26
 
 ### Corrigido

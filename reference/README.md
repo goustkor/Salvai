@@ -35,8 +35,10 @@ pasta com um servidor estático simples).
    segundo plano (com reconsulta periódica e os estados
    pronto/classificando/concluído/erro/limite da faixa), atualizar a
    partir das coleções classificadas, adicionar/editar/remover itens.
-   A tarefa agendada diária (horário escolhido pela pessoa, só salvos
-   novos) e os limites do Instagram estão em
+   A tarefa agendada diária (horário escolhido pela pessoa; salvos novos
+   primeiro, até 20/dia, e a cota que sobrar — teto total de 30
+   posts/dia — sincronizando gradualmente o backlog) e os limites do
+   Instagram estão em
    [`../OPERACAO.md`](../OPERACAO.md).
 3. **Comece vazio**: troque `demo-data.js` pelos dados reais da pessoa,
    vindos da classificação dos salvos dela. Nenhum título, receita,

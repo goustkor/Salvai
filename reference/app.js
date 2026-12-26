@@ -40,8 +40,10 @@ const adapter = {
   },
   async classificarProximos50() {
     // Espaço real: dispara em segundo plano a classificação do backlog
-    // (até 50 salvos ainda sem coleção — único caminho do backlog antigo;
-    // ver OPERACAO.md seção 5) e a página reconsulta o estado a cada 8s
+    // (até 50 salvos ainda sem coleção — caminho manual para acelerar; a
+    // tarefa diária já sincroniza o backlog aos poucos, teto total de
+    // 30 posts/dia, e nunca roda em paralelo com o botão; ver
+    // OPERACAO.md seções 4–5) e a página reconsulta o estado a cada 8s
     // até terminar. O resultado da leva vem no progresso:
     // estado_classificacao pronto|classificando|concluido|erro|limite,
     // classificados_ultima_leva e mensagem_status. Em limite (429) a
@@ -52,9 +54,10 @@ const adapter = {
   async atualizarAgora() {
     // Espaço real: traz itens novos das coleções já classificadas e
     // refresca nota do IMDb / onde assistir, sem apagar marcações.
-    // Não classifica backlog (isso é o botão) nem substitui a tarefa
-    // diária, que classifica só os salvos novos desde a última
-    // verificação, no horário escolhido pela pessoa (OPERACAO.md §4).
+    // Não classifica nada nem substitui a tarefa diária, que classifica
+    // os salvos novos primeiro (até 20/dia) e usa a cota que sobrar
+    // (teto total de 30 posts/dia) para sincronizar gradualmente o
+    // backlog, no horário escolhido pela pessoa (OPERACAO.md §4).
     return { atualizado: true };
   },
   async salvarTitulo(item) { return item; },
@@ -1860,8 +1863,8 @@ function renderRodape() {
   const p = estado.progresso;
   $("#rodape").textContent =
     p.classificados + " de " + p.totalSalvos +
-    " salvos de @sua-conta classificados. O dashboard se atualiza sozinho uma vez " +
-    "por dia a partir das coleções já classificadas; o botão no topo atualiza na hora. " +
+    " salvos de @sua-conta classificados. A tarefa diária classifica os salvos " +
+    "novos e sincroniza aos poucos o que falta; o botão no topo atualiza na hora. " +
     "Implementação de referência do Salvaí " + estado.versaoModelo +
     " — itens de demonstração fictícios, sem dados pessoais.";
 }

@@ -45,8 +45,9 @@ Faça o seguinte:
    na faixa de classificação **somente da tela inicial de categorias**,
    estados pronto/classificando/concluído/erro/limite com os textos e o
    comportamento de parcial honesto, disparando em segundo plano a leva
-   de até 50 salvos sem coleção sem duplicar itens — ele é o único
-   caminho do meu backlog antigo. **Não
+   de até 50 salvos sem coleção sem duplicar itens — ele é o caminho
+   manual para acelerar meu backlog antigo (a tarefa diária já o
+   sincroniza aos poucos, item 4). **Não
    redesenhe nem reinterprete a interface do zero**; adapte só o
    necessário à plataforma do espaço e ligue o `adapter` de `app.js` à
    persistência e às ações reais (banco do espaço, classificação em
@@ -58,10 +59,16 @@ Faça o seguinte:
    (sugira um padrão de manhã, ex. 8h, se eu não tiver preferência) e
    crie a tarefa diária nesse horário, no meu fuso, usando o
    texto-modelo de `prompts/tarefa-diaria.md` adaptado à minha conta.
-   Ela vai ler os salvos novos desde a última verificação, classificar
-   só esses novos, atualizar o dashboard e refrescar IMDb/onde assistir,
-   respeitando os limites do `OPERACAO.md` — sem atacar meu backlog
-   antigo. Registre horário e fuso no registro de instalação do espaço.
+   Ela vai ler os salvos novos desde a última verificação e
+   classificá-los primeiro (prioridade 1, até 20 novos/dia); com a cota
+   que sobrar, dentro do teto total de 30 posts/dia, vai sincronizar
+   gradualmente o que falta (backlog de salvos sem coleção e itens de
+   categorias ainda não listados), atualizar o dashboard e refrescar
+   IMDb/onde assistir, respeitando os limites do `OPERACAO.md` — em
+   429, parar sem retry e retomar no dia seguinte sem duplicar, e nunca
+   em paralelo com o botão. Ao criar essa tarefa no horário que eu
+   escolher, eu autorizo esse comportamento. Registre horário e fuso no
+   registro de instalação do espaço.
 5. Conecte o meu Instagram (peça minha autorização se precisar) e classifique
    a primeira leva: os 50 salvos mais recentes ainda sem coleção, seguindo as
    regras do `SPEC.md` e o orçamento de requisições do `OPERACAO.md`
@@ -88,6 +95,7 @@ Faça o seguinte:
    resumo da primeira leva por coleção e a confirmação da tarefa diária
    criada, com o horário e o fuso que eu escolhi.
 
-Não classifique além da primeira leva de 50 sem eu pedir — o backlog
-antigo anda pelo botão "Classificar próximos 50", e a tarefa diária só
-classifica os salvos novos de cada dia.
+Não classifique além da primeira leva de 50 durante a instalação sem eu
+pedir — depois dela, o backlog anda aos poucos pela tarefa diária
+(novos primeiro, teto total de 30 posts/dia) e mais rápido pelo botão
+"Classificar próximos 50", quando eu clicar.

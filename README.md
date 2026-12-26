@@ -22,9 +22,12 @@ posts salvos do seu Instagram em:
   classificados em coleções (filmes e séries, receitas, música, humor etc.),
   em levas, sem tirar nada dos Salvos.
 - **Tarefa diária no horário que você escolher** — a instalação cria uma
-  tarefa agendada que, todo dia, lê o que você salvou de novo, classifica
-  só as novidades e atualiza o dashboard. O backlog antigo anda pelo
-  botão "Classificar próximos 50", quando você quiser.
+  tarefa agendada que, todo dia, lê o que você salvou de novo e
+  classifica as novidades primeiro (até 20/dia); com a cota que sobrar
+  (teto total de 30 posts/dia), ela sincroniza aos poucos o backlog —
+  salvos ainda sem coleção e itens de categorias ainda não listados.
+  Para acelerar, o botão "Classificar próximos 50" continua aí, quando
+  você quiser (nunca em paralelo com a diária).
 
 O projeto foi pensado para rodar dentro do **Muse**: você aponta o seu Muse
 para este repositório, ele cria um espaço (dashboard) equivalente na sua
@@ -120,9 +123,11 @@ nada manualmente nem perder suas marcações:
 - **Seus salvos continuam seus.** A classificação adiciona os posts a
   coleções; ela não remove nada dos Salvos nem das coleções que você já
   tinha, e não renomeia nem apaga nada sem você pedir.
-- **Em levas, com calma.** A classificação anda de 50 em 50 salvos, para
-  você revisar o resultado antes de escalar para centenas de posts — e
-  respeitando os limites de requisição do Instagram documentados no
+- **Em levas, com calma.** Pelo botão, a classificação anda de 50 em 50
+  salvos, para você revisar o resultado antes de escalar para centenas
+  de posts; pela tarefa diária, ela avança aos poucos (novos primeiro,
+  teto total de 30 posts/dia) — sempre respeitando os limites de
+  requisição do Instagram documentados no
   [`OPERACAO.md`](OPERACAO.md): orçamento conservador, nada de retry
   contra o limite, progresso parcial sempre salvo e reportado.
 - **Dados de cada pessoa ficam com ela.** Este repositório não guarda

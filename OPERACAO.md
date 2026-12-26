@@ -47,9 +47,10 @@ observação prática e regra de segurança:
   chamadas individuais numa sessão pesada) mostra que, para abrir post
   por post, o teto prático é bem menor que isso.
 - Conclusão do projeto: **não existe "limite certinho" para prometer**.
-  O orçamento da seção 2 (levas de até 50, diária de até 20, uma coleção
-  por vez, parar no primeiro 429) é a regra de segurança calibrada pela
-  observação real. Se uma instalação observar um comportamento diferente
+  O orçamento da seção 2 (levas de até 50; diária de até 30 posts no
+  total, com os novos limitados a 20 e a cota que sobrar para o backlog;
+  uma coleção por vez; parar no primeiro 429) é a regra de segurança
+  calibrada pela observação real. Se uma instalação observar um comportamento diferente
   (429 muito antes ou muito depois), registre no espaço dela e ajuste o
   ritmo para baixo — nunca para cima sem evidência.
 
@@ -62,7 +63,7 @@ que o Instagram aceita tudo isso sempre:
 | --- | --- |
 | Instalação / primeira leva | Até **50 posts** inspecionados e classificados (uma leva). Coleta de itens simples das categorias comuns/preexistentes: **uma coleção por vez**, reaproveitando o que a classificação já leu — sem reler post já inspecionado. Se a coleta de categorias estourar o orçamento, ela continua em outra sessão (ver seção 3). |
 | Botão "Classificar próximos 50" | **Uma leva de até 50** salvos sem coleção por clique. Nunca duas levas em paralelo, nunca enfileirar a próxima sozinho. |
-| Tarefa diária | Só os **salvos novos desde a última verificação** (normalmente poucos). Teto de segurança: se houver mais de **20 novos** acumulados, classifique no máximo 20 e deixe o restante para o dia seguinte ou para o botão — não transforme a tarefa diária numa leva do backlog antigo. |
+| Tarefa diária | **Prioridade 1: salvos novos desde a última verificação**, até **20 novos/dia**. A cota que sobrar **sincroniza gradualmente o backlog** (salvos ainda sem coleção e itens de categorias ainda não listados). **Teto diário total conservador: até 30 posts/dia** somando novos + backlog (ex.: 0 novos = até 30 de backlog; 20 novos = até 10 de backlog). Cada post inspecionado/coletado conta 1. Nunca em paralelo com o botão. |
 | Coleta/atualização de categorias | Uma coleção por vez; itens já conhecidos (pelo link do post) **não são relidos**. Só entram itens novos da coleção. |
 | Atualização IMDb/onde assistir | Não usa o Instagram; mesmo assim, refresque em lotes e só o que estiver vencido, sem martelar as fontes. |
 
@@ -75,8 +76,9 @@ Regras gerais, sempre:
    por vez. Nada de disparar coletas em paralelo "para adiantar".
 3. **Espaçe as sessões pesadas.** Instalação, coleta completa de
    categorias e levas do botão são operações pesadas: não empilhe duas
-   na mesma sessão se puder evitar. A tarefa diária é leve por desenho
-   (só novidades).
+   na mesma sessão se puder evitar. A tarefa diária é contida por
+   desenho (teto total de 30 posts/dia, seção 4) e **nunca roda em
+   paralelo com uma leva do botão** — nem o botão durante a diária.
 4. **Registre progresso parcial.** A cada item classificado/coletado,
    grave o resultado (coleção, categoria, item, link) antes de seguir.
    Se parar no meio, o que foi feito está salvo e a retomada continua de
@@ -125,41 +127,69 @@ ela, o Salvaí fica parado no dia da instalação.
 - **O que a tarefa faz, todo dia:**
   1. Lê os salvos **novos desde a última verificação** (o espaço guarda
      a data/hora da última verificação e os links já conhecidos).
-  2. **Classifica só esses novos** nas coleções/categorias, seguindo as
-     regras de classificação do `SPEC.md` (inspecionar cada post, manter
-     nos Salvos, não mexer em coleções preexistentes, criar coleção só
-     quando nenhuma servir, relatar baixa confiança). A autorização para
-     isso é a própria instalação com o horário escolhido — a pessoa
-     sabe que a tarefa classifica as novidades do dia.
-  3. Atualiza o dashboard: novos filmes/séries e receitas entram nas
-     áreas especiais (com IMDb, capa `poster_url`, trailer oficial
-     `trailer_url` e onde assistir quando confirmados — nunca inventar
-     trailer), itens
-     simples novos entram nas categorias comuns, contagens e progresso
-     são atualizados, sem duplicar.
-  4. Refresca nota do IMDb, capa (`poster_url`), `trailer_url` (só
+  2. **Classifica os novos primeiro (prioridade 1)**, nas
+     coleções/categorias, seguindo as regras de classificação do
+     `SPEC.md` (inspecionar cada post, manter nos Salvos, não mexer em
+     coleções preexistentes, criar coleção só quando nenhuma servir,
+     relatar baixa confiança). **Teto de 20 novos/dia**: se houver mais,
+     classifica os 20 mais recentes e o excedente continua prioridade
+     no dia seguinte (ou anda pelo botão). A autorização para isso — e
+     para a sincronização gradual do item 3 — é a própria instalação
+     com o horário escolhido: a pessoa sabe que a tarefa classifica as
+     novidades do dia e usa a cota que sobrar para o que falta.
+  3. **Usa a cota que sobrar para sincronizar gradualmente o que
+     falta**, dentro do **teto diário total de até 30 posts/dia**
+     somando novos + backlog (0 novos = até 30 de backlog; 20 novos =
+     até 10 de backlog). "O que falta" é, nesta ordem: **(a)** salvos
+     ainda **sem coleção** (backlog antigo, mais recentes primeiro),
+     classificados com as mesmas regras do item 2; **(b)** **itens de
+     categorias ainda não listados** (coleções cuja contagem é maior
+     que os itens já no dashboard), coletados como itens simples, uma
+     coleção por vez e sem reler itens já conhecidos. Cada post
+     inspecionado/coletado conta 1 no teto. O progresso é gravado item
+     a item (onde parou, quantos faltam), para o dia seguinte retomar
+     de onde parou **sem duplicar** (o link do post é a chave de
+     deduplicação).
+  4. Atualiza o dashboard: filmes/séries e receitas dos novos e do
+     backlog sincronizado entram nas áreas especiais (com IMDb, capa
+     `poster_url`, trailer oficial `trailer_url` e onde assistir quando
+     confirmados — nunca inventar trailer), itens simples entram nas
+     categorias comuns, contagens e progresso são atualizados, sem
+     duplicar.
+  5. Refresca nota do IMDb, capa (`poster_url`), `trailer_url` (só
      trailer oficial confirmado) e onde assistir dos títulos existentes,
      preservando marcações de visto/já fiz.
-  5. Respeita o orçamento da seção 2 e as regras de limite da seção 3.
-     Se bater 429, para, salva o parcial e reporta — sem retry.
-  6. Se não houver nada novo, **silêncio** (ou um resumo curto, se a
-     pessoa tiver pedido resumo diário). Se houver novidade, resumo
-     curto: quantos salvos novos, para quais categorias foram e
-     classificações de baixa confiança.
-- **O que a tarefa NÃO faz:** não ataca o **backlog antigo** (salvos sem
-  coleção de antes da última verificação/da instalação). Backlog só anda
-  pelo botão "Classificar próximos 50" ou por pedido explícito no chat.
-  Se um dia houver novidades demais (> 50), ela classifica até 50 e
-  avisa que sobrou para o botão/dia seguinte.
+  6. Respeita o orçamento da seção 2 e as regras de limite da seção 3.
+     **Se bater 429, para imediatamente, sem retry**, registra o
+     progresso parcial e retoma no dia seguinte sem duplicar.
+  7. Se não houver nada novo nem avanço do backlog, **silêncio** (ou um
+     resumo curto, se a pessoa tiver pedido resumo diário). Se houver
+     novidade ou sincronização, resumo curto: quantos salvos novos e
+     quantos de backlog foram tratados, para quais categorias foram,
+     quanto ainda falta e classificações de baixa confiança.
+- **Limites da tarefa:** ela **não passa dos tetos** (20 novos/dia; 30
+  posts/dia no total) nem se transforma numa leva de 50 — acelerar o
+  backlog continua sendo o botão "Classificar próximos 50" ou pedido
+  explícito no chat. **Nunca roda em paralelo com o botão**: se uma
+  leva do botão estiver em andamento no horário da diária, ela pula a
+  leitura/classificação do Instagram naquele dia, registra o motivo e
+  retoma no dia seguinte; o botão, por sua vez, não inicia uma leva
+  enquanto a diária estiver rodando.
 - **Atualização de instalações antigas:** se o espaço ainda não tiver a
   tarefa diária, a atualização a cria (perguntando o horário); se já
   tiver, **não duplica** — só confere se o texto dela está alinhado com
-  o modelo atual e ajusta se a pessoa concordar.
+  o modelo atual (novos com prioridade e teto de 20/dia, cota restante
+  para o backlog, teto total de 30 posts/dia, parar em 429 sem retry,
+  nunca em paralelo com o botão) e ajusta se a pessoa concordar, sem
+  mudar o horário já escolhido.
 
 ## 5. Botão "Classificar próximos 50" (especificação completa)
 
-É o **único caminho do backlog antigo**: salvos sem coleção que já
-existiam antes. Quem instala recria o botão exatamente assim:
+É o **caminho manual para acelerar o backlog antigo** (salvos sem
+coleção que já existiam antes): a tarefa diária já sincroniza esse
+backlog aos poucos, dentro do teto de 30 posts/dia (seção 4), e o botão
+serve para avançar mais rápido quando a pessoa quiser. Quem instala
+recria o botão exatamente assim:
 
 - **Onde fica:** **somente** na faixa de classificação da **tela
   inicial de categorias** (progresso + botão logo ao abrir), junto do
@@ -207,5 +237,9 @@ existiam antes. Quem instala recria o botão exatamente assim:
   autor + descrição curta quando conhecidos, deduplicado pelo link),
   preservando marcações e enriquecimento. Mesma regra na tarefa diária.
 - **Autorização:** o clique da pessoa é a autorização daquela leva. O
-  botão nunca roda sozinho, nunca enfileira a leva seguinte e a tarefa
-  diária não o substitui para o backlog.
+  botão nunca roda sozinho, nunca enfileira a leva seguinte e **não
+  roda em paralelo com a tarefa diária** (nem a diária durante uma
+  leva): se um dos dois estiver em andamento, o outro espera a próxima
+  oportunidade, sem enfileirar classificação. A diária sincroniza o
+  backlog gradualmente dentro dos tetos dela; o botão é o atalho manual
+  para acelerar.

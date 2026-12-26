@@ -101,7 +101,7 @@
       "default": null
     },
     "ultima_verificacao_novos_em": {
-      "description": "Data/hora da última verificação de salvos novos pela tarefa diária; a próxima execução lê só salvos posteriores a ela.",
+      "description": "Data/hora da última verificação de salvos novos pela tarefa diária; a próxima execução trata como novos só os salvos posteriores a ela (prioridade 1, até 20/dia) e usa a cota restante do teto total de 30 posts/dia para sincronizar gradualmente o backlog (salvos sem coleção e itens de categorias não listados).",
       "format": "date-time",
       "type": [
         "string",

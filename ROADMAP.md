@@ -22,11 +22,17 @@ mova-o para "Concluído" com a versão em que saiu.
 - **Completar listas simples que ficaram vazias por rate limit** — numa
   instalação real, a coleta de itens de algumas categorias foi
   interrompida por 429; as listas mostram contagem real e aviso honesto.
-  A coleta deve ser repetida quando o limite esfriar, uma coleção por
-  vez (ver `OPERACAO.md`), sem inventar descrições.
+  Desde a 1.6.0, a tarefa diária sincroniza esses itens não listados
+  aos poucos, com a cota que sobrar do teto de 30 posts/dia, uma
+  coleção por vez (ver `OPERACAO.md`), sem inventar descrições.
 
 ## Concluído
 
+- **1.6.0** — Tarefa diária com sincronização gradual do backlog: novos
+  primeiro (até 20/dia) e a cota que sobrar (teto total de 30 posts/dia)
+  para salvos sem coleção e itens de categorias não listados; parar em
+  429 sem retry e retomar no dia seguinte sem duplicar; botão continua
+  para acelerar, nunca em paralelo com a diária.
 - **1.5.0** — Cards de categoria sólidos sem gradientes (especiais em
   largura total com ícone à esquerda; comuns sem ícone), card de filme
   limpo (capa, título, ano, estrela+nota no canto), faixa de
