@@ -13,6 +13,88 @@ semântico (`MAIOR.MENOR.CORREÇÃO`):
 - **MENOR**: funcionalidade nova compatível com os dados existentes.
 - **CORREÇÃO**: ajuste pequeno de visual, texto ou regra.
 
+## [1.9.0] - 2026-12-26
+
+### Adicionado
+
+- **Música vira categoria especial, com interface estilo Spotify.**
+  Na tela inicial, Música entra no grupo das especiais — card de
+  largura total, um por linha, ícone grande à esquerda e título à
+  direita (ordem: Filmes e séries, Música, Receitas) — e abre uma
+  área própria em fundo escuro com acento verde: **lista de faixas**
+  com capa (oficial confirmada ou arte tipográfica gerada), título,
+  artista e **duração quando confirmada**, chips "Todas" /
+  "♥ Favoritas", busca instantânea por música/artista e **coração de
+  favorita persistente** em cada faixa identificada (marcação da
+  pessoa, como "visto"/"já fiz"; alternar dentro do player não
+  reconstrói a tela, para não interromper o embed tocando).
+- **Player da faixa em tela cheia no celular** (mesma ficha das
+  outras áreas: voltar por camadas, fechar fixo no canto superior
+  esquerdo): capa grande, título/artista, álbum/ano/duração quando
+  confirmados, **player embutido oficial** — **Spotify embed ou
+  YouTube oficial**, conforme o que estiver confirmado para aquela
+  faixa (música + artista + versão compatíveis) — atrás de fachada
+  "Ouvir agora" (nada carrega nem toca sem toque), sem fullscreen no
+  embed (mesma regra do trailer) e com botão **"Abrir no
+  Spotify/YouTube"** para abrir fora. URL oficial não incorporável
+  vira botão visual para nova aba; sem player confirmado, estado
+  honesto com botões de busca rotulados como busca.
+- **Letra no player, com direitos respeitados.** Fonte de letras
+  (Genius/Letras.mus.br) com link, mas **sem reproduzir a letra
+  completa de fonte não licenciada**: guarda-se e mostra-se só um
+  **trecho inicial curto** (teto de 300 caracteres no esquema e na
+  exibição) com crédito e botão **"Ver letra completa"** na fonte —
+  salvo **embed oficial permitido pela própria fonte**, mostrado no
+  lugar do trecho (só de host da fonte). Sem letra confirmada,
+  estado honesto com link de busca na fonte. Decisão documentada no
+  `SPEC.md` seção 5.
+- **Faixa a identificar honesta e agrupamento por faixa.** Sem
+  identificação confirmada, a faixa é item simples na lista
+  (descrição provisória fiel do post, selo "Música a identificar",
+  link do post salvo), sem artista/capa/duração/player/letra/coração
+  inventados. Posts da mesma música agrupam numa faixa só, com as
+  fontes em **"Posts que eu salvei"**, como filmes e receitas. A
+  **busca global** passa a achar músicas e artistas (resultado abre o
+  player por cima da busca; faixa a identificar abre o post).
+- **Schema novo de faixa** (`schema/faixa.schema.json`):
+  identificação confirmada, álbum/ano, capa, duração em segundos,
+  player (serviço + URL oficial), letra (fonte + URL + trecho curto
+  ou embed permitido), favorita com data, fontes agrupadas e
+  observações (ex.: versão ao vivo/cover sem player correspondente).
+  `categoria.schema.json` ganha a área `musica`; o estado vazio de
+  exemplo ganha `faixas: []`.
+- **Enriquecimento de música na classificação futura.** Instalação,
+  botão "Classificar próximos 50" e tarefa diária passam a, para
+  posts de música: identificar música/artista só com confirmação a
+  partir do post, preencher capa, duração, álbum/ano, player oficial
+  e letra (trecho + link) somente quando confirmados para aquela
+  gravação, agrupar por faixa preservando a favorita e **nunca
+  inventar correspondência** — inclusive de versão (cover/ao
+  vivo/remix sem player daquela interpretação fica sem player). A
+  diária também completa aos poucos identificação/capa/duração/
+  player/letra que faltarem nas faixas existentes, dentro dos tetos
+  de sempre (`SPEC.md` seções 5, 7 e 9; `OPERACAO.md` e prompts
+  alinhados). A seção de música do `SPEC.md` é a nova seção 5; as
+  seções seguintes foram renumeradas (progresso/botão 6,
+  classificação 7, dados 8, diária 9, instalação/atualização 10).
+- Demo da referência com faixas fictícias rotuladas "(exemplo)"
+  cobrindo player Spotify, player YouTube, letra com trecho fictício,
+  faixa sem player/letra confirmados, faixa a identificar, favorita
+  e fontes agrupadas — URLs apontando para example.com ou para a raiz
+  do serviço, sem atribuir gravação real a música fictícia.
+
+**Para quem já instalou:** atualizar preserva todos os dados e
+marcações. O registro da categoria Música do projeto migra de comum
+para especial (nome e contagem preservados) e os itens simples que
+ela já tinha viram **faixas a identificar** (título provisório, autor
+e descrição preservados como fonte, link do post como chave, sem
+inventar música/artista); identificação e enriquecimento acontecem
+depois, pelo botão e pela tarefa diária, dentro dos tetos. Coleção
+preexistente chamada Música continua da pessoa, só leitura, sem se
+fundir com a especial. A tarefa diária existente não duplica: só o
+texto é alinhado ao modelo novo (enriquecimento de música), sem
+mudar o horário escolhido.
+
 ## [1.8.0] - 2026-12-26
 
 ### Adicionado

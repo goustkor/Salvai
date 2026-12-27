@@ -46,8 +46,9 @@ registre o motivo e retome amanhã.
    no teto. Grave o progresso item a item (onde parou e quanto falta)
    para amanhã retomar de onde parou, **sem duplicar** (o link do post
    é a chave de deduplicação).
-4. **Atualize o dashboard.** Filmes/séries e receitas dos novos e do
-   backlog sincronizado entram nas áreas especiais — IMDb, Rotten Tomatoes (Tomatometer e público quando publicados, com link; sem nota publicada ou sem correspondência confirmada, fica nulo — nunca inventar; em séries, registrar se a nota é da série ou de temporada específica), capa/pôster oficial (`poster_url`), sinopse
+4. **Atualize o dashboard.** Filmes/séries, faixas de música e
+   receitas dos novos e do backlog sincronizado entram nas áreas
+   especiais — IMDb, Rotten Tomatoes (Tomatometer e público quando publicados, com link; sem nota publicada ou sem correspondência confirmada, fica nulo — nunca inventar; em séries, registrar se a nota é da série ou de temporada específica), capa/pôster oficial (`poster_url`), sinopse
    curta (`sinopse`, 1 a 3 frases de fonte confiável do título confirmado — nunca inventar), trailer
    oficial (`trailer_url`, ex.: YouTube/Vimeo do estúdio/distribuidora,
    só quando confirmado para o título e ano exatos — nunca inventar nem
@@ -59,16 +60,28 @@ registre o motivo e retome amanhã.
    "HBO Max Amazon Channel" como HBO Max; "Prime Video", "Claro tv+"
    e "Apple TV Store" não mudam, e assinatura/aluguel/compra seguem
    separados) —, receita sem inventar ingrediente
-   ou passo. Itens das categorias comuns (novos ou sincronizados do
-   backlog) entram como item simples
+   ou passo. **Música**: identifique música e artista só com
+   confirmação a partir do post e enriqueça a faixa (capa, duração,
+   álbum/ano, player oficial no Spotify ou YouTube — o que estiver
+   confirmado para música + artista + versão compatíveis — e letra
+   via Genius/Letras.mus.br guardando só trecho inicial curto + link
+   para a fonte, ou embed oficial permitido; **nunca** a letra
+   completa de fonte não licenciada, `SPEC.md` seção 5); sem
+   identificação confirmada, a faixa entra como "música a identificar"
+   (item simples com link do post, sem artista/capa/duração/player/
+   letra) — **nunca invente correspondência**, inclusive de versão
+   (cover/ao vivo/remix sem player daquela interpretação fica sem
+   player, com observação). Itens das categorias comuns (novos ou
+   sincronizados do backlog) entram como item simples
    (título curto, breve descrição resumida fielmente da fonte, autor,
    tipo e link). Atualize contagens das categorias e o progresso, sem
    duplicar nada (o link do post é a chave de deduplicação) e sem apagar
-   marcações de "visto" / "já fiz". **Agrupe por título/receita:** post
-   novo de filme/série ou receita que já tem ficha não duplica a ficha —
-   acrescente o post à lista `fontes` dela (link + autor + descrição
-   curta quando conhecidos, sem repetir link), para a seção "Posts que
-   eu salvei" mostrar todos os posts daquele título.
+   marcações de "visto" / "já fiz" / "favorita". **Agrupe por
+   título/receita/faixa:** post novo de filme/série, receita ou música
+   que já tem ficha/faixa não duplica — acrescente o post à lista
+   `fontes` dela (link + autor + descrição curta quando conhecidos,
+   sem repetir link), para a seção "Posts que eu salvei" mostrar
+   todos os posts daquele título/faixa.
 5. **Refresque o catálogo.** Atualize nota do IMDb, notas do Rotten Tomatoes, capa (`poster_url`, só de título confirmado),
    sinopse curta (`sinopse`; preencha a confirmada dos títulos que ainda não têm, sem inventar),
    `trailer_url` (preencha quando um trailer oficial confirmado
@@ -76,7 +89,9 @@ registre o motivo e retome amanhã.
    títulos existentes que estiverem vencidos, registrando a data da
    verificação e preservando as marcações. Ao gravar "onde assistir",
    normalize os nomes de plataforma (item 4), corrigindo aos poucos
-   variantes antigas.
+   variantes antigas. Nas faixas de música, complete aos poucos
+   identificação, capa, duração, player e letra que faltarem e
+   estiverem confirmados, preservando as favoritas.
 6. **Respeite os limites do Instagram** (ver `OPERACAO.md` do
    repositório): tetos de 20 novos/dia e 30 posts/dia no total, uma
    coleção/operação por vez, progresso parcial gravado item a item,

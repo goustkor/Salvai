@@ -65,7 +65,7 @@ que o Instagram aceita tudo isso sempre:
 | Botão "Classificar próximos 50" | **Uma leva de até 50** salvos sem coleção por clique. Nunca duas levas em paralelo, nunca enfileirar a próxima sozinho. |
 | Tarefa diária | **Prioridade 1: salvos novos desde a última verificação**, até **20 novos/dia**. A cota que sobrar **sincroniza gradualmente o backlog** (salvos ainda sem coleção e itens de categorias ainda não listados). **Teto diário total conservador: até 30 posts/dia** somando novos + backlog (ex.: 0 novos = até 30 de backlog; 20 novos = até 10 de backlog). Cada post inspecionado/coletado conta 1. Nunca em paralelo com o botão. |
 | Coleta/atualização de categorias | Uma coleção por vez; itens já conhecidos (pelo link do post) **não são relidos**. Só entram itens novos da coleção. |
-| Atualização IMDb/Rotten Tomatoes/onde assistir | Não usa o Instagram; mesmo assim, refresque em lotes e só o que estiver vencido, sem martelar as fontes. |
+| Atualização IMDb/Rotten Tomatoes/onde assistir; enriquecimento de música (Spotify/YouTube/Genius/Letras.mus.br) | Não usa o Instagram; mesmo assim, refresque em lotes e só o que estiver vencido/faltando, sem martelar as fontes. Player e letra de faixa só com correspondência confirmada (música + artista + versão); letra nunca completa de fonte não licenciada — trecho inicial curto + link, ou embed oficial permitido (`SPEC.md` seção 5). |
 
 Regras gerais, sempre:
 
@@ -150,8 +150,9 @@ ela, o Salvaí fica parado no dia da instalação.
      a item (onde parou, quantos faltam), para o dia seguinte retomar
      de onde parou **sem duplicar** (o link do post é a chave de
      deduplicação).
-  4. Atualiza o dashboard: filmes/séries e receitas dos novos e do
-     backlog sincronizado entram nas áreas especiais (com IMDb, Rotten Tomatoes, capa
+  4. Atualiza o dashboard: filmes/séries, faixas de música e receitas
+     dos novos e do backlog sincronizado entram nas áreas especiais
+     (com IMDb, Rotten Tomatoes, capa
      `poster_url`, sinopse curta `sinopse`, trailer oficial
      `trailer_url` e onde assistir quando confirmados — nunca inventar
      sinopse nem trailer), itens simples entram nas
@@ -161,13 +162,27 @@ ela, o Salvaí fica parado no dia da instalação.
      lista de sufixos no `SPEC.md` seção 3: ex.: "Netflix Standard
      with Ads" grava como Netflix, "HBO Max Amazon Channel" como
      HBO Max; "Prime Video", "Claro tv+" e "Apple TV Store" não
-     mudam).
+     mudam). **Música**: identificar música/artista só com
+     confirmação a partir do post e enriquecer a faixa (capa,
+     duração, álbum/ano, player oficial Spotify/YouTube e letra —
+     trecho inicial curto + link para Genius/Letras.mus.br, ou embed
+     oficial permitido; nunca a letra completa de fonte não
+     licenciada), **agrupando por faixa** (post da mesma música entra
+     em `fontes` da faixa existente, preservando a favorita). Sem
+     identificação confirmada, a faixa entra como "música a
+     identificar" (item simples com link do post, sem
+     artista/capa/duração/player/letra) — **nunca inventar
+     correspondência**, inclusive de versão (cover/ao vivo/remix sem
+     player daquela interpretação fica sem player). Regras completas
+     no `SPEC.md` seção 5.
   5. Refresca nota do IMDb, notas do Rotten Tomatoes (só com correspondência confirmada e nota publicada; sem nota, fica nulo), capa (`poster_url`), sinopse curta
      (`sinopse`, preenchendo a confirmada de quem ainda não tem),
      `trailer_url` (só trailer oficial confirmado) e onde assistir dos
      títulos existentes, preservando marcações de visto/já fiz —
      gravando os nomes de plataforma já normalizados, o que corrige
-     aos poucos variantes antigas.
+     aos poucos variantes antigas. Nas faixas de música, completa aos
+     poucos identificação, capa, duração, player e letra que faltarem
+     e estiverem confirmados, preservando as favoritas.
   6. Respeita o orçamento da seção 2 e as regras de limite da seção 3.
      **Se bater 429, para imediatamente, sem retry**, registra o
      progresso parcial e retoma no dia seguinte sem duplicar.
@@ -190,8 +205,9 @@ ela, o Salvaí fica parado no dia da instalação.
   o modelo atual (novos com prioridade e teto de 20/dia, cota restante
   para o backlog, teto total de 30 posts/dia, parar em 429 sem retry,
   nunca em paralelo com o botão, nomes de plataforma gravados já
-  normalizados) e ajusta se a pessoa concordar, sem
-  mudar o horário já escolhido.
+  normalizados, enriquecimento de música com identificação
+  confirmada, agrupamento por faixa e letra só em trecho + link) e
+  ajusta se a pessoa concordar, sem mudar o horário já escolhido.
 
 ## 5. Botão "Classificar próximos 50" (especificação completa)
 
@@ -205,8 +221,8 @@ recria o botão exatamente assim:
   inicial de categorias** (progresso + botão logo ao abrir), junto do
   texto "X de Y classificados · faltam Z", da barra de progresso e do
   status. **Não aparece dentro de categoria** (catálogo de
-  filmes/séries, receitas, lista simples) **nem na ficha** de
-  título/receita.
+  filmes/séries, música, receitas, lista simples) **nem na
+  ficha/player** de título/receita/faixa.
 - **Rótulo:** "Classificar próximos 50"; se faltarem menos de 50,
   "Classificar os N que faltam"; se não faltar nenhum, botão desabilitado
   "✓ Tudo classificado".
@@ -233,21 +249,25 @@ recria o botão exatamente assim:
     retry automático.
 - **O que dispara:** em segundo plano, a classificação dos próximos até
   50 salvos ainda sem coleção (os mais recentes primeiro), seguindo as
-  regras do `SPEC.md` seção 6: inspecionar cada post, coleção mais
+  regras do `SPEC.md` seção 7: inspecionar cada post, coleção mais
   adequada, criar coleção só quando nenhuma servir, manter nos Salvos e
   nas coleções existentes, não renomear/remover nada, enriquecer
-  filmes/séries e receitas (gravando os nomes de plataforma de "onde
-  assistir" **já normalizados** e deduplicados por grupo — `SPEC.md`
-  seção 3), criar itens simples das categorias comuns e
-  registrar baixa confiança. A página reconsulta o estado periodicamente
-  até a leva terminar (a referência usa 8s).
+  filmes/séries, faixas de música e receitas (gravando os nomes de
+  plataforma de "onde assistir" **já normalizados** e deduplicados
+  por grupo — `SPEC.md` seção 3; música só com identificação
+  confirmada, capa/duração/player oficial/letra em trecho + link —
+  `SPEC.md` seção 5, nunca inventar correspondência), criar itens
+  simples das categorias comuns e registrar baixa confiança. A página
+  reconsulta o estado periodicamente até a leva terminar (a
+  referência usa 8s).
 - **Sem duplicar:** item já no dashboard (mesmo link de post) é
   atualizado, não duplicado; post já em alguma coleção — inclusive
-  preexistente — não entra na leva. **Agrupar por título/receita:** post
-  novo de filme/série ou receita que **já tem ficha** não cria ficha
-  duplicada — entra na lista **`fontes`** da ficha existente (link +
-  autor + descrição curta quando conhecidos, deduplicado pelo link),
-  preservando marcações e enriquecimento. Mesma regra na tarefa diária.
+  preexistente — não entra na leva. **Agrupar por título/receita/
+  faixa:** post novo de filme/série, receita ou música que **já tem
+  ficha/faixa** não cria duplicada — entra na lista **`fontes`** da
+  existente (link + autor + descrição curta quando conhecidos,
+  deduplicado pelo link), preservando marcações (visto, já fiz,
+  favorita) e enriquecimento. Mesma regra na tarefa diária.
 - **Autorização:** o clique da pessoa é a autorização daquela leva. O
   botão nunca roda sozinho, nunca enfileira a leva seguinte e **não
   roda em paralelo com a tarefa diária** (nem a diária durante uma

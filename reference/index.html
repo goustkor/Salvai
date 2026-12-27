@@ -5,22 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SALVAÍ — implementação de referência</title>
 <!--
-  Salvaí — implementação de referência do front-end (versão 1.7.1).
+  Salvaí — implementação de referência do front-end (versão 1.9.0).
 
   Recriação fiel e completa do dashboard do Salvaí: tela inicial de
-  categorias (especiais em largura total com ícone, comuns e
-  preexistentes em cards sólidos sem ícone), faixa de classificação
-  somente na tela inicial, header só com a marca SALVAÍ, barra
-  flutuante de três pontinhos (casinha + busca global), hero
-  cinematográfico (sinopse curta, nota IMDb, ano e tipo quando
-  confirmados), chips de filtro roláveis (Todos, Filmes, Séries, Não
-  vistos, Vistos e plataformas de assinatura presentes nos dados com
-  nome normalizado — variantes como "Netflix Standard with Ads" e
-  "HBO Max Amazon Channel" fundem no chip da plataforma-base —,
-  combinados com AND), fileiras de cards de filme limpos,
-  modo grade na busca/filtro, fichas de título/receita em tela cheia no
-  celular (pôster expansível, trailer oficial), onde assistir no
-  Brasil, receitas em serifada dourada, lista simples clicável das
+  categorias (especiais Filmes e séries, Música e Receitas em largura
+  total com ícone; comuns e preexistentes em cards sólidos sem ícone),
+  faixa de classificação somente na tela inicial, header só com a
+  marca SALVAÍ, barra flutuante de três pontinhos (casinha + busca
+  global, que acha também músicas/artistas), hero cinematográfico
+  (sinopse curta, nota IMDb, ano e tipo quando confirmados), chips de
+  filtro roláveis (Todos, Filmes, Séries, Não vistos, Vistos e
+  plataformas de assinatura presentes nos dados com nome normalizado —
+  variantes como "Netflix Standard with Ads" e "HBO Max Amazon
+  Channel" fundem no chip da plataforma-base —, combinados com AND),
+  fileiras de cards de filme limpos, modo grade na busca/filtro,
+  fichas de título/receita em tela cheia no celular (pôster
+  expansível, trailer oficial), onde assistir no Brasil, música
+  estilo Spotify (lista de faixas com capa/artista/duração, coração de
+  favorita, player em tela cheia com embed oficial Spotify/YouTube,
+  letra em trecho curto + link para a fonte, faixa a identificar
+  honesta), receitas em serifada dourada, lista simples clicável das
   categorias comuns, histórico interno para o botão voltar e
   formulários de adição manual.
 
@@ -71,6 +75,15 @@
     <section class="hero" id="hero" aria-label="Título em destaque"></section>
     <div id="catalogo"></div>
     <section class="adicionar" id="adicionar-titulo"></section>
+  </div>
+
+  <!-- ===== Música ===== -->
+  <div id="painel-musica" class="oculto">
+    <div class="musica-cabecalho">
+      <h1 class="titulo-musica">Música</h1>
+      <p class="subtitulo-musica" id="subtitulo-musica"></p>
+    </div>
+    <div id="musica"></div>
   </div>
 
   <!-- ===== Receitas ===== -->

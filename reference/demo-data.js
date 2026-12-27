@@ -8,12 +8,18 @@
  *
  * Quem instala o projeto NÃO deve copiar estes itens para o espaço da
  * pessoa: o catálogo real nasce vazio e é preenchido a partir dos salvos
- * do Instagram dela (ver ../SPEC.md, seções 2, 3, 4 e 6). O formato dos
+ * do Instagram dela (ver ../SPEC.md, seções 2, 3, 4, 5 e 7). O formato dos
  * objetos abaixo segue os esquemas em ../schema/.
  *
  * As categorias comuns abaixo mostram só alguns itens de exemplo de cada
  * contagem fictícia; no espaço real, a lista simples traz todos os itens
- * classificados da categoria.
+ * classificados da categoria. O mesmo vale para as faixas de Música:
+ * poucas faixas fictícias rotuladas ("(exemplo)") para uma contagem
+ * maior, cobrindo player Spotify, player YouTube, letra com trecho
+ * fictício, faixa sem player/letra confirmados e faixa a identificar.
+ * As URLs de player/letra da demo apontam para a raiz do serviço ou
+ * para example.com — nenhuma faixa real é atribuída às músicas
+ * fictícias.
  *
  * As sinopses curtas são fictícias e rotuladas ("Exemplo fictício: …"),
  * para o hero mostrar sinopse/nota/ano/tipo; as plataformas de
@@ -30,7 +36,7 @@
 "use strict";
 
 window.SALVAI_DEMO = {
-  versaoModelo: "1.7.1",
+  versaoModelo: "1.9.0",
 
   progresso: {
     totalSalvos: 340,
@@ -62,9 +68,10 @@ window.SALVAI_DEMO = {
 
   /*
    * Categorias da tela inicial. "especial" leva às áreas refinadas
-   * (filmes/séries e receitas); "comum" abre a lista simples de itens;
-   * "preexistente" é uma coleção que a pessoa já tinha antes do Salvaí —
-   * aparece marcada como dela e nunca é alterada pelo projeto.
+   * (filmes/séries, música e receitas); "comum" abre a lista simples
+   * de itens; "preexistente" é uma coleção que a pessoa já tinha
+   * antes do Salvaí — aparece marcada como dela e nunca é alterada
+   * pelo projeto.
    */
   categorias: [
     {
@@ -77,6 +84,15 @@ window.SALVAI_DEMO = {
       itens: []
     },
     {
+      id: "musica",
+      nome: "Música",
+      tipo: "especial",
+      area: "musica",
+      descricao: "Suas músicas salvas para ouvir e acompanhar a letra, com player oficial e favoritas.",
+      contagem: 24,
+      itens: []
+    },
+    {
       id: "receitas",
       nome: "Receitas",
       tipo: "especial",
@@ -84,44 +100,6 @@ window.SALVAI_DEMO = {
       descricao: "Ingredientes e modo de preparo extraídos dos posts, sem inventar nada.",
       contagem: 12,
       itens: []
-    },
-    {
-      id: "musica",
-      nome: "Música",
-      tipo: "comum",
-      area: null,
-      descricao: "Shows, clipes e descobertas musicais dos seus salvos.",
-      contagem: 24,
-      itens: [
-        {
-          titulo: "Solo de guitarra ao vivo (exemplo)",
-          descricao: "Exemplo fictício: trecho de show com solo improvisado no fim da música.",
-          url: "https://www.instagram.com/",
-          autor: "@musica.exemplo",
-          tipo: "video"
-        },
-        {
-          titulo: "Playlist de domingo de manhã (exemplo)",
-          descricao: "Exemplo fictício: lista de músicas calmas para café da manhã, com os nomes na legenda.",
-          url: "https://www.instagram.com/",
-          autor: "@musica.exemplo",
-          tipo: "carrossel"
-        },
-        {
-          titulo: "Versão acústica de um clássico (exemplo)",
-          descricao: "Exemplo fictício: cantora regrava música conhecida só com violão e voz.",
-          url: "https://www.instagram.com/",
-          autor: "@musica.exemplo",
-          tipo: "video"
-        },
-        {
-          titulo: "Bastidores da gravação (exemplo)",
-          descricao: "Exemplo fictício: fotos do estúdio durante a gravação de um álbum.",
-          url: "https://www.instagram.com/",
-          autor: "@musica.exemplo",
-          tipo: "post"
-        }
-      ]
     },
     {
       id: "humor-e-memes",
@@ -466,6 +444,124 @@ window.SALVAI_DEMO = {
       rottenTomatoes: null,
       ondeAssistirBr: null,
       visto: false
+    }
+  ],
+
+  /*
+   * Faixas da área de Música (1.9.0) — todas fictícias e rotuladas.
+   * Player/letra apontam para example.com ou para a raiz do serviço:
+   * nenhuma gravação real é atribuída à música fictícia. No uso real,
+   * player só entra com correspondência confirmada (música + artista
+   * + versão) e a letra é trecho inicial curto + link para a fonte,
+   * nunca a letra completa de fonte não licenciada (SPEC seção 5).
+   */
+  musicas: [
+    {
+      id: "exemplo-mare-de-neon",
+      titulo: "Maré de Neon (exemplo)",
+      artista: "Banda Exemplo",
+      musicaConfirmada: true,
+      album: "Noites de Exemplo (exemplo)",
+      ano: 2024,
+      duracaoSegundos: 214,
+      hue: 141,
+      // Capa fictícia gerada (SVG embutido), só para demonstrar a capa
+      // da lista e do player sem imagem externa.
+      capaUrl: "data:image/svg+xml;utf8," + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400">' +
+        '<rect width="400" height="400" fill="#0e2a1a"/>' +
+        '<circle cx="200" cy="180" r="110" fill="#1db954"/>' +
+        '<circle cx="200" cy="180" r="42" fill="#0e2a1a"/>' +
+        '<text x="200" y="350" font-family="Arial" font-size="30" ' +
+        'font-weight="bold" fill="#f5f5f1" text-anchor="middle">EXEMPLO</text></svg>'),
+      // Player fictício de exemplo: URL não incorporável, então o
+      // player mostra o botão que abre em nova aba. No uso real, só
+      // entra faixa oficial confirmada no Spotify/YouTube.
+      player: { servico: "spotify", url: "https://example.com/musica-exemplo-spotify" },
+      letra: {
+        fonte: "Genius",
+        url: "https://genius.com/",
+        trecho: "Exemplo fictício de trecho inicial:\nlinha inventada um,\nlinha inventada dois…",
+        embedUrl: null
+      },
+      favorita: true,
+      postOrigemUrl: "https://www.instagram.com/",
+      // Agrupamento: 3 posts salvos da mesma música viram uma faixa
+      // só, listados em "Posts que eu salvei".
+      fontes: [
+        { url: "https://www.instagram.com/", autor: "@musica.exemplo",
+          descricao: "Exemplo fictício: reel com o refrão da música (exemplo)." },
+        { url: "https://www.instagram.com/exemplo2", autor: "@shows.exemplo",
+          descricao: "Exemplo fictício: trecho ao vivo da mesma música (exemplo)." },
+        { url: "https://www.instagram.com/exemplo3", autor: "@dicas.exemplo",
+          descricao: null }
+      ]
+    },
+    {
+      id: "exemplo-cafe-da-manha",
+      titulo: "Café da Manhã (exemplo)",
+      artista: "Cantora Exemplo",
+      musicaConfirmada: true,
+      album: null,
+      ano: 2023,
+      duracaoSegundos: 187,
+      hue: 265,
+      capaUrl: null,
+      player: { servico: "youtube", url: "https://example.com/musica-exemplo-youtube" },
+      letra: {
+        fonte: "Letras.mus.br",
+        url: "https://www.letras.mus.br/",
+        trecho: "Exemplo fictício de trecho inicial:\noutra linha inventada,\nsó para demonstrar…",
+        embedUrl: null
+      },
+      favorita: false,
+      postOrigemUrl: "https://www.instagram.com/",
+      fontes: [
+        { url: "https://www.instagram.com/", autor: "@musica.exemplo",
+          descricao: "Exemplo fictício: vídeo acústico da música (exemplo)." }
+      ]
+    },
+    {
+      id: "exemplo-estrada-de-terra",
+      titulo: "Estrada de Terra (exemplo)",
+      artista: "Dupla Exemplo",
+      musicaConfirmada: true,
+      album: null,
+      ano: null,
+      // Sem duração, player nem letra confirmados: a lista não mostra
+      // duração e o player mostra os estados honestos com busca na
+      // fonte — nada inventado.
+      duracaoSegundos: null,
+      hue: 24,
+      capaUrl: null,
+      player: null,
+      letra: null,
+      favorita: false,
+      postOrigemUrl: "https://www.instagram.com/",
+      fontes: [
+        { url: "https://www.instagram.com/", autor: "@musica.exemplo",
+          descricao: "Exemplo fictício: post indicando a música (exemplo)." }
+      ]
+    },
+    {
+      id: "exemplo-a-identificar",
+      titulo: "Reel de show acústico (música a identificar)",
+      artista: null,
+      musicaConfirmada: false,
+      album: null,
+      ano: null,
+      duracaoSegundos: null,
+      hue: 0,
+      capaUrl: null,
+      player: null,
+      letra: null,
+      favorita: false,
+      observacoes: "Exemplo fictício: o post não diz o nome da música nem do artista.",
+      postOrigemUrl: "https://www.instagram.com/",
+      fontes: [
+        { url: "https://www.instagram.com/", autor: "@musica.exemplo",
+          descricao: "Exemplo fictício: trecho de show sem legenda com o nome da música." }
+      ]
     }
   ],
 

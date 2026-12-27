@@ -24,6 +24,25 @@ mova-o para "Concluído" com a versão em que saiu.
 
 ## Concluído
 
+- **1.9.0** — Música vira categoria especial estilo Spotify: card em
+  largura total na tela inicial (Filmes e séries, Música, Receitas),
+  lista de faixas com capa/título/artista/duração confirmada e
+  coração de favorita persistente (filtro de favoritas), player em
+  tela cheia no celular com embed oficial (Spotify ou YouTube, o que
+  estiver confirmado) + abrir fora, letra em trecho inicial curto +
+  link para a fonte (Genius/Letras.mus.br; nunca letra completa de
+  fonte não licenciada, salvo embed oficial permitido), faixa a
+  identificar honesta, posts da mesma música agrupados em fontes,
+  busca global por música/artista, schema de faixa e enriquecimento
+  de música no botão/diária/instalação (identificação confirmada,
+  capa, duração, player, letra; nunca inventar correspondência).
+  Atualização migra a categoria Música comum e seus itens simples
+  para faixas a identificar, preservando dados e marcações.
+- **1.8.0** — Classificação do Rotten Tomatoes na ficha (🍅 crítica,
+  🍿 público, com link e escopo em séries) e Tomatometer compacto no
+  hero, só com correspondência confirmada e nota publicada;
+  enriquecimento do botão/diária/instalação busca e refresca as
+  notas junto com as do IMDb.
 - **1.7.0** — Filtro por plataforma entregue: chips roláveis estilo
   Netflix no catálogo (Todos, Filmes, Séries, Não vistos, Vistos +
   plataformas de assinatura presentes nos dados, combinados com AND)

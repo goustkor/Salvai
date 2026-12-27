@@ -24,15 +24,27 @@ Faça o seguinte:
    é a fonte da verdade do front-end e o meu espaço é só a instância com os
    meus dados; visual, comportamento, botões, rotina diária e esquema de
    dados vêm da versão nova — **preservando todos os meus dados**:
-   filmes/séries, receitas, categorias e itens simples, progresso de
-   classificação e as marcações de "visto" e "já fiz". Não recrie o espaço
+   filmes/séries, faixas de música, receitas, categorias e itens
+   simples, progresso de classificação e as marcações de "visto",
+   "já fiz" e "favorita". Não recrie o espaço
    do zero e não apague nem sobrescreva meus itens. Se o esquema tiver
    mudado, migre os dados mantendo esses campos. Se a versão nova trouxer
    a tela inicial de categorias (ou mudar as categorias), colete nome,
    contagem e itens simples (título curto, breve descrição resumida
    fielmente da fonte sem inventar, autor, tipo e link) das categorias
    comuns e das coleções que eu já tinha — marcadas como minhas — a partir
-   das coleções já classificadas/preexistentes, só leitura.
+   das coleções já classificadas/preexistentes, só leitura. **Na
+   atualização para a 1.9.0** (Música vira categoria especial estilo
+   Spotify): migre o registro da categoria Música do projeto de comum
+   para especial (`area: "musica"`, preservando nome e contagem) e
+   transforme os itens simples que ela já tinha em **faixas a
+   identificar** (título provisório, autor e descrição preservados
+   como fonte, link do post como chave — sem inventar música/artista;
+   identificação e enriquecimento com capa, duração, player oficial
+   Spotify/YouTube e letra em trecho + link acontecem depois, pelo
+   botão e pela tarefa diária, dentro dos tetos). Se eu já tiver uma
+   coleção **preexistente** chamada Música, ela continua minha, só
+   leitura, sem se fundir com a especial.
 4. Não reclassifique meus salvos nem mexa nas minhas coleções do Instagram
    como parte da atualização (coletar categorias/itens simples das coleções
    existentes é só leitura e não move post nenhum — e mesmo a leitura
@@ -53,7 +65,9 @@ Faça o seguinte:
    teto total de 30 posts/dia; em 429 parar sem retry e retomar no dia
    seguinte sem duplicar; nunca em paralelo com o botão; nomes de
    plataforma de "onde assistir" gravados já normalizados, conforme o
-   `SPEC.md` seção 3) e ajuste se eu
+   `SPEC.md` seção 3; enriquecimento de música com identificação
+   confirmada, agrupamento por faixa e letra só em trecho inicial
+   curto + link, conforme a seção 5) e ajuste se eu
    concordar, sem mudar o horário que eu já escolhi. Dados já gravados
    com variante de plataforma não precisam de migração: o front-end
    normaliza na exibição (chip/filtro) e o enriquecimento futuro

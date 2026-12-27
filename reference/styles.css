@@ -1042,3 +1042,78 @@ a.item-simples:hover .item-seta{color:var(--text)}
 .selo-rt{display:inline-flex;align-items:center;gap:.35em;color:inherit;text-decoration:none;font-weight:600}
 .selo-rt .rt-publico{opacity:.85;font-weight:500}
 .selo-rt .rt-nome{opacity:.75;font-weight:500;font-size:.85em}
+
+/* ===== 1.9.0: Música especial estilo Spotify =====
+   Fundo escuro como o resto do Salvaí, acento verde (#1db954) só na
+   área de música: ícone do card especial, coração de favorita,
+   botão de play e cartão da letra. Lista de faixas com capa
+   quadrada, título/artista e duração confirmada; player em tela
+   cheia no celular (mesma ficha das outras áreas) com capa grande,
+   embed oficial atrás de fachada e letra em trecho curto + link. */
+.cartao-cat-especial.area-musica .cat-icone-grande{color:#1db954}
+.musica-cabecalho{padding:calc(var(--header-h) + 2.2rem) var(--pad-x) .4rem}
+.titulo-musica{font-size:48px;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.subtitulo-musica{color:var(--muted);margin-top:.4rem}
+.filtros-musica{padding-top:1.2rem}
+.lista-faixas{display:flex;flex-direction:column;gap:.15rem;padding:.8rem var(--pad-x) 1rem;max-width:920px}
+.faixa{display:flex;align-items:center;gap:.35rem;border-radius:8px}
+.faixa:hover{background:rgba(255,255,255,.06)}
+.faixa-abrir{flex:1;min-width:0;display:flex;align-items:center;gap:.9rem;padding:.6rem .6rem;background:none;border:0;color:var(--text);cursor:pointer;text-align:left;text-decoration:none;font-family:inherit;border-radius:8px}
+.faixa-abrir:focus-visible{outline:2px solid #1db954;outline-offset:-2px}
+.faixa-capa{position:relative;flex:0 0 auto;width:56px;height:56px;border-radius:4px;overflow:hidden;background:radial-gradient(ellipse 90% 90% at 82% 8%,hsla(var(--hue,141),72%,46%,.9),transparent 62%),linear-gradient(155deg,hsl(var(--hue,141),52%,30%),hsl(var(--hue,141),55%,14%));box-shadow:0 6px 18px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center}
+.faixa-capa img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.faixa-capa-inicial{font-family:"Arial Narrow",Arial,sans-serif;font-weight:900;font-size:1.7rem;line-height:1;color:rgba(255,255,255,.92);text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.faixa-capa-nota{position:absolute;right:.3rem;bottom:.15rem;font-size:.85rem;color:rgba(255,255,255,.75)}
+.faixa-textos{display:flex;flex-direction:column;gap:.18rem;min-width:0}
+.faixa-titulo{font-weight:600;font-size:1rem;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.faixa-artista{color:var(--muted);font-size:.9rem;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:.45rem}
+.faixa-duracao{margin-left:auto;flex:0 0 auto;color:var(--muted);font-size:.9rem;font-variant-numeric:tabular-nums;padding-left:.8rem}
+.faixa-seta{margin-left:auto;flex:0 0 auto;color:var(--muted);font-size:1.05rem;padding-left:.8rem}
+.selo-a-identificar{flex:0 0 auto;font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:.22rem .5rem;border-radius:4px;border:1px dashed #4a4a4a;color:var(--muted)}
+.faixa-a-identificar .faixa-titulo{color:rgba(255,255,255,.82);font-weight:500}
+.coracao{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:var(--muted-2);font-size:1.3rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .15s ease,transform .1s ease}
+.coracao:hover{color:var(--text)}
+.coracao:active{transform:scale(.92)}
+.coracao.favorita{color:#1db954}
+.coracao:disabled{opacity:.55;cursor:wait}
+.coracao-grande{width:52px;height:52px;font-size:1.7rem}
+
+/* Player da faixa (ficha em tela cheia no celular, como as demais). */
+.player-corpo{padding-top:calc(1.3rem + env(safe-area-inset-top))}
+.faixa-capa-grande{width:min(320px,74vw);height:auto;aspect-ratio:1/1;border-radius:8px;margin:1.6rem auto 1.8rem;box-shadow:0 18px 50px rgba(0,0,0,.65)}
+.faixa-capa-grande .faixa-capa-inicial{font-size:6.5rem}
+.faixa-capa-grande .faixa-capa-nota{right:.8rem;bottom:.5rem;font-size:1.6rem}
+.player-titulo-linha{display:flex;align-items:center;gap:.8rem}
+.player-textos{min-width:0;flex:1}
+.player-titulo{font-size:clamp(1.5rem,5vw,2.1rem);font-weight:800;letter-spacing:-.01em;line-height:1.15}
+.player-artista{color:var(--muted);font-size:1.05rem;margin-top:.25rem}
+.player-meta{color:var(--muted-2);font-size:.92rem;margin-top:.55rem}
+.player-musica-secao{margin-top:1.5rem}
+.ouvir-fachada{position:relative;display:flex;align-items:center;justify-content:center;gap:.9rem;width:100%;min-height:118px;padding:1.2rem;border:1px solid var(--border);border-radius:12px;background:#101010 center/cover no-repeat;color:var(--text);cursor:pointer;text-decoration:none;overflow:hidden;font-family:inherit}
+.ouvir-fachada-youtube{aspect-ratio:16/9;min-height:0}
+.ouvir-fachada::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.ouvir-fachada:hover::before{background:rgba(0,0,0,.3)}
+.ouvir-play{position:relative;z-index:1;width:60px;height:60px;flex:0 0 auto;border-radius:50%;background:#1db954;color:#000;font-size:1.4rem;display:flex;align-items:center;justify-content:center;padding-left:.25rem;box-shadow:0 6px 24px rgba(0,0,0,.6)}
+.ouvir-rotulo{position:relative;z-index:1;font-weight:700;font-size:1.05rem;text-shadow:0 2px 12px rgba(0,0,0,.8)}
+.player-iframe{display:block;width:100%;border:0;border-radius:12px;background:#000}
+.player-iframe-spotify{height:152px}
+.player-iframe-youtube{aspect-ratio:16/9}
+.musica-acoes-externas{display:flex;gap:.65rem;flex-wrap:wrap;margin-top:.9rem}
+.btn-abrir-player,.btn-letra{display:inline-flex;align-items:center;gap:.4rem;padding:.68rem 1.25rem;border-radius:999px;font-weight:700;font-size:.96rem;text-decoration:none;transition:filter .15s ease,background .15s ease}
+.btn-abrir-spotify{background:#1db954;color:#000}
+.btn-abrir-youtube{background:var(--red);color:#fff}
+.btn-abrir-player:hover{filter:brightness(1.12)}
+.btn-letra{border:1px solid rgba(255,255,255,.35);color:var(--text)}
+.btn-letra:hover{background:rgba(255,255,255,.12)}
+.musica-nota{color:var(--muted);line-height:1.6}
+.letra{margin-top:1.9rem}
+.letra-trecho{background:rgba(29,185,84,.12);border:1px solid rgba(29,185,84,.35);border-radius:12px;padding:1.2rem 1.3rem}
+.letra-texto{font-size:1.16rem;font-weight:600;line-height:1.65;white-space:pre-line}
+.letra-fonte{color:var(--muted);font-size:.87rem;margin-top:.9rem;line-height:1.5}
+.letra-iframe{display:block;width:100%;min-height:320px;border:1px solid var(--border);border-radius:12px;background:#101010}
+.player-remover{margin-top:2rem}
+@media(max-width:760px){
+  .titulo-musica{font-size:40px}
+  .lista-faixas{padding-left:calc(var(--pad-x) - .6rem);padding-right:calc(var(--pad-x) - .6rem)}
+  .faixa-capa{width:52px;height:52px}
+}

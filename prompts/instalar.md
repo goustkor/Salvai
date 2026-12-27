@@ -24,24 +24,31 @@ Faça o seguinte:
    comportamental fiel** (`index.html`, `styles.css`, `app.js`) — o
    repositório é a fonte da verdade do front-end e o meu espaço é só a
    instância com os meus dados: **tela inicial de categorias** como
-   primeira tela (especiais Filmes e séries e Receitas em destaque, demais
+   primeira tela (especiais Filmes e séries, Música e Receitas em
+   largura total com ícone à esquerda e título à direita, demais
    categorias em grade com nome e quantidade, coleções que eu já tinha
    marcadas como minhas), lista simples clicável das categorias comuns
    (título curto + breve descrição + autor/tipo, clique abre o post),
    voltar às categorias de qualquer área (inclusive pelo botão voltar
-   do aparelho, que fecha a camada atual: ficha > busca > menu >
+   do aparelho, que fecha a camada atual: ficha/player > busca > menu >
    categoria > início), barra fixa, logo SALVAÍ
    vermelha, hero cinematográfico com arte tipográfica, faixa de
    classificação com progresso e botão "Classificar próximos 50"
-   **somente na tela inicial** (nunca dentro de categoria nem na ficha),
+   **somente na tela inicial** (nunca dentro de categoria nem na
+   ficha/player),
    chips de filtro (plataforma com nome normalizado: variantes como
    "Netflix Standard with Ads" fundem no chip da plataforma-base),
    fileiras de cards de filme limpos (capa, título,
    ano, estrela+nota no canto), modo grade na
    busca/filtro, fichas de título/receita em tela cheia no celular com
    pôster expansível e trailer oficial quando confirmado, onde assistir no
-   Brasil (assinatura/aluguel/compra) quando confirmado, receitas
-   serifadas com ingredientes marcáveis, marcar visto/já fiz,
+   Brasil (assinatura/aluguel/compra) quando confirmado, **música
+   estilo Spotify** (lista de faixas com capa, título, artista e
+   duração confirmada, coração de favorita persistente, player em
+   tela cheia com embed oficial Spotify/YouTube quando confirmado +
+   botão abrir fora, letra em trecho inicial curto + link para a
+   fonte, faixa a identificar honesta com link do post), receitas
+   serifadas com ingredientes marcáveis, marcar visto/já fiz/favorita,
    edição/remoção e adição manual. O botão **"Classificar próximos 50"**
    precisa nascer completo, como especificado no `OPERACAO.md` seção 5:
    na faixa de classificação **somente da tela inicial de categorias**,
@@ -66,7 +73,8 @@ Faça o seguinte:
    que sobrar, dentro do teto total de 30 posts/dia, vai sincronizar
    gradualmente o que falta (backlog de salvos sem coleção e itens de
    categorias ainda não listados), atualizar o dashboard e refrescar
-   IMDb/Rotten Tomatoes/onde assistir, respeitando os limites do `OPERACAO.md` — em
+   IMDb/Rotten Tomatoes/onde assistir e o enriquecimento das faixas de
+   música, respeitando os limites do `OPERACAO.md` — em
    429, parar sem retry e retomar no dia seguinte sem duplicar, e nunca
    em paralelo com o botão. Ao criar essa tarefa no horário que eu
    escolher, eu autorizo esse comportamento. Registre horário e fuso no
@@ -93,6 +101,19 @@ Faça o seguinte:
    como HBO Max; "Prime Video", "Claro tv+" e "Apple TV Store" não
    mudam); o que não der
    para confirmar fica como "título a confirmar", sem ficha. Para as
+   **músicas** dessa leva, identifique música e artista só com
+   confirmação a partir do post e enriqueça a faixa (capa, duração,
+   álbum/ano, player oficial no Spotify ou YouTube — o que estiver
+   confirmado para música + artista + versão compatíveis — e letra
+   via Genius/Letras.mus.br guardando só trecho inicial curto + link
+   para a fonte, ou embed oficial permitido; **nunca** a letra
+   completa de fonte não licenciada), agrupando posts da mesma música
+   numa faixa só com as fontes em "Posts que eu salvei"; sem
+   identificação confirmada, a faixa entra como "música a identificar"
+   (item simples com link do post, sem artista/capa/duração/player/
+   letra) — **nunca invente correspondência**, inclusive de versão
+   (cover/ao vivo/remix sem player daquela interpretação fica sem
+   player). Para as
    receitas, extraia ingredientes e preparo da fonte, sem inventar nada.
    Para as **categorias comuns** (e as preexistentes), colete nome,
    contagem e os **itens simples** de cada uma — título curto, breve

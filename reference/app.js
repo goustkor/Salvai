@@ -2,30 +2,39 @@
  * Salvaí — implementação de referência (comportamento)
  *
  * Reproduz fielmente o comportamento do dashboard: tela inicial de
- * categorias (especiais em largura total com ícone; comuns e
- * preexistentes em cards sólidos sem ícone, abrindo lista simples
- * clicável), faixa de classificação em levas de 50 somente na tela
- * inicial, vitrine com hero (sinopse curta, nota IMDb, ano e tipo
- * quando confirmados) e fileiras de cards limpos, busca
- * instantânea, chips de filtro roláveis (tipo + estado + plataforma
- * de assinatura com nome normalizado — variantes como "Netflix
- * Standard with Ads" e "HBO Max Amazon Channel" fundem no chip da
- * plataforma-base, ver nomePlataformaNormalizado — combinados com
- * AND) que trocam para o modo grade,
- * fichas de título/receita em tela cheia no celular (pôster expansível ao
- * arrastar para baixo, trailer oficial quando confirmado), marcar
- * visto/já fiz, onde assistir agrupado, selo IMDb, item de baixa
- * confiança sem ficha inventada, edição/remoção e adição manual.
- * O botão voltar do aparelho fecha a camada atual (ficha > busca
- * global > menu > categoria > início) via histórico interno —
- * ver a seção "histórico interno" abaixo.
+ * categorias (especiais Filmes e séries, Música e Receitas em largura
+ * total com ícone; comuns e preexistentes em cards sólidos sem
+ * ícone, abrindo lista simples clicável), faixa de classificação em
+ * levas de 50 somente na tela inicial, vitrine com hero (sinopse
+ * curta, nota IMDb, ano e tipo quando confirmados) e fileiras de
+ * cards limpos, busca instantânea nas áreas especiais, chips de
+ * filtro roláveis (tipo + estado + plataforma de assinatura com nome
+ * normalizado — variantes como "Netflix Standard with Ads" e "HBO
+ * Max Amazon Channel" fundem no chip da plataforma-base, ver
+ * nomePlataformaNormalizado — combinados com AND) que trocam para o
+ * modo grade, fichas de título/receita em tela cheia no celular
+ * (pôster expansível ao arrastar para baixo, trailer oficial quando
+ * confirmado), música estilo Spotify (lista de faixas com
+ * capa/título/artista/duração confirmada, coração de favorita
+ * persistente, player em tela cheia com embed oficial Spotify ou
+ * YouTube quando confirmado, letra em trecho inicial curto + link
+ * para a fonte — nunca letra completa de fonte não licenciada —,
+ * faixa a identificar como item simples honesto, posts da mesma
+ * música agrupados em "Posts que eu salvei"), marcar visto/já
+ * fiz/favorita, onde assistir agrupado, selos IMDb e Rotten
+ * Tomatoes, item de baixa confiança sem ficha inventada,
+ * edição/remoção e adição manual. O botão voltar do aparelho fecha a
+ * camada atual (ficha/player > busca global > menu > categoria >
+ * início) via histórico interno — ver a seção "histórico interno"
+ * abaixo.
  *
  * ADAPTAÇÃO PARA O ESPAÇO REAL: troque as funções do objeto `adapter`
- * abaixo pelas ações do espaço full-stack (carregar dados, marcar visto/
- * já fiz persistente com data, classificar próxima leva em segundo plano,
- * atualizar das coleções classificadas, adicionar/editar/remover itens).
- * Nesta referência, o adapter usa os dados fictícios de demo-data.js e
- * guarda tudo só na memória da página.
+ * abaixo pelas ações do espaço full-stack (carregar dados, marcar
+ * visto/já fiz/favorita persistente com data, classificar próxima
+ * leva em segundo plano, atualizar das coleções classificadas,
+ * adicionar/editar/remover itens). Nesta referência, o adapter usa
+ * os dados fictícios de demo-data.js e guarda tudo só na memória da
+ * página.
  */
 "use strict";
 
@@ -33,7 +42,8 @@
 
 const adapter = {
   async carregar() {
-    // Espaço real: ação que devolve { titulos, receitas, categorias, progresso }.
+    // Espaço real: ação que devolve
+    // { titulos, musicas, receitas, categorias, progresso }.
     return structuredClone(window.SALVAI_DEMO);
   },
   async marcarVisto(id, visto) {
@@ -42,6 +52,11 @@ const adapter = {
   },
   async marcarJaFiz(id, jaFiz) {
     return { id, jaFiz, feitaEm: jaFiz ? new Date().toISOString() : null };
+  },
+  async marcarFavorita(id, favorita) {
+    // Espaço real: persiste `favorita` + data (ou limpa ao desmarcar);
+    // a marcação sobrevive a atualização do modelo e a novas levas.
+    return { id, favorita, favoritadaEm: favorita ? new Date().toISOString() : null };
   },
   async classificarProximos50() {
     // Espaço real: dispara em segundo plano a classificação do backlog
@@ -57,9 +72,11 @@ const adapter = {
     return { iniciado: true };
   },
   async atualizarAgora() {
-    // Espaço real: traz itens novos das coleções já classificadas e
-    // refresca nota do IMDb / onde assistir e preenche a sinopse
-    // curta confirmada quando faltar, sem apagar marcações.
+    // Espaço real: traz itens novos das coleções já classificadas,
+    // refresca nota do IMDb / Rotten Tomatoes / onde assistir,
+    // preenche a sinopse curta confirmada quando faltar e completa
+    // capa/duração/player/letra confirmados das faixas de música,
+    // sem apagar marcações (visto, já fiz, favorita).
     // Não classifica nada nem substitui a tarefa diária, que classifica
     // os salvos novos primeiro (até 20/dia) e usa a cota que sobrar
     // (teto total de 30 posts/dia) para sincronizar gradualmente o
@@ -69,21 +86,24 @@ const adapter = {
   async salvarTitulo(item) { return item; },
   async removerTitulo(id) { return { id }; },
   async salvarReceita(item) { return item; },
-  async removerReceita(id) { return { id }; }
+  async removerReceita(id) { return { id }; },
+  async removerFaixa(id) { return { id }; }
 };
 
 /* ================= estado ================= */
 
 const estado = {
-  area: "inicio", // "inicio" | "filmes" | "receitas" | "categoria"
+  area: "inicio", // "inicio" | "filmes" | "musica" | "receitas" | "categoria"
   categoriaAtual: null, // id da categoria comum/preexistente aberta
   busca: "",
   filtroEstado: "todos", // todos | nao-vistos | vistos
   filtroTipo: "todos", // todos | filme | serie
   filtroPlataforma: null, // nome NORMALIZADO da plataforma de assinatura | null
+  filtroMusica: "todas", // todas | favoritas
   filtroReceita: "todas", // todas | nao-fiz | ja-fiz
   destaqueId: null,
   titulos: [],
+  musicas: [],
   receitas: [],
   categorias: [],
   progresso: null,
@@ -113,6 +133,7 @@ function hashTexto(s) {
 
 const PALETAS_TITULO = [352, 174, 38, 322, 216, 142, 24, 46];
 const PALETAS_RECEITA = [24, 84, 332, 44];
+const PALETAS_MUSICA = [141, 265, 190, 330, 24, 210];
 
 function arteDoItem(item, paletas) {
   const h = hashTexto(item.titulo + (item.contaFonte || ""));
@@ -453,7 +474,7 @@ function rotuloSalvos(n) {
   return n + (n === 1 ? " salvo" : " salvos");
 }
 
-// As duas categorias especiais sempre existem, mesmo antes da primeira
+// As três categorias especiais sempre existem, mesmo antes da primeira
 // leva: se os dados não as trouxerem, elas nascem vazias aqui.
 function categoriasEspeciais() {
   const padroes = [
@@ -463,6 +484,11 @@ function categoriasEspeciais() {
       contagem: estado.titulos.length, itens: []
     },
     {
+      id: "musica", nome: "Música", tipo: "especial", area: "musica",
+      descricao: "Suas músicas salvas para ouvir e acompanhar a letra, com player oficial e favoritas.",
+      contagem: estado.musicas.length, itens: []
+    },
+    {
       id: "receitas", nome: "Receitas", tipo: "especial", area: "receitas",
       descricao: "Ingredientes e modo de preparo extraídos dos posts, sem inventar nada.",
       contagem: estado.receitas.length, itens: []
@@ -470,6 +496,17 @@ function categoriasEspeciais() {
   ];
   return padroes.map((padrao) =>
     estado.categorias.find((c) => c.tipo === "especial" && c.area === padrao.area) || padrao);
+}
+
+// Instalação anterior à 1.9.0 ainda pode trazer a Música como
+// categoria comum (a atualização migra o registro para especial e os
+// itens simples para faixas a identificar — SPEC seção 10). Enquanto
+// isso, o card comum antigo não duplica o card especial novo na tela
+// inicial nem na busca global. Uma coleção PREEXISTENTE chamada
+// Música não é afetada: ela continua aparecendo marcada como da
+// pessoa, sem se fundir com a especial.
+function ehMusicaComumAntiga(cat) {
+  return cat.tipo === "comum" && cat.id === "musica";
 }
 
 // Ícone SVG simples por categoria (traço, sem imagem externa).
@@ -534,9 +571,10 @@ function rotuloAriaCategoria(cat) {
     (cat.tipo === "preexistente" ? ", coleção sua, já existia antes do Salvaí" : "");
 }
 
-// Card ESPECIAL (Filmes e séries, Receitas): um por linha, largura
-// total, fundo sólido escuro, ícone grande à esquerda, título à
-// direita do ícone, contagem e botão "i". Sem gradiente colorido.
+// Card ESPECIAL (Filmes e séries, Música, Receitas): um por linha,
+// largura total, fundo sólido escuro, ícone grande à esquerda,
+// título à direita do ícone, contagem e botão "i". Sem gradiente
+// colorido.
 function cartaoCategoriaEspecial(cat) {
   const envolucro = el("div", "cartao-cat-wrap");
   const cartao = el("button", "cartao-cat cartao-cat-especial area-" + cat.area);
@@ -599,7 +637,8 @@ function renderInicio() {
   const especiais = el("div", "lista-especiais");
   categoriasEspeciais().forEach((cat) => especiais.append(cartaoCategoriaEspecial(cat)));
   secao.append(especiais);
-  const comuns = estado.categorias.filter((c) => c.tipo !== "especial");
+  const comuns = estado.categorias.filter(
+    (c) => c.tipo !== "especial" && !ehMusicaComumAntiga(c));
   if (comuns.length) {
     const grade = el("div", "grade-categorias");
     comuns.forEach((cat) => grade.append(cartaoCategoriaComum(cat)));
@@ -2117,6 +2156,416 @@ function formularioReceita() {
   return form;
 }
 
+/* ================= música (categoria especial, estilo Spotify) =================
+ *
+ * Lista de faixas com capa, título, artista e duração (só quando
+ * confirmada), coração de favorita persistente e player em tela
+ * cheia no celular (mesma ficha das outras áreas: voltar por
+ * camadas, fechar fixo no canto superior esquerdo).
+ *
+ * Player: embed OFICIAL derivado da URL confirmada da faixa —
+ * Spotify (open.spotify.com/track/<id> -> /embed/track/<id>) ou
+ * YouTube oficial (youtube-nocookie, fs=0, como o trailer) —
+ * atrás de uma fachada "Ouvir agora" (nada carrega nem toca sem
+ * toque) e com botão para abrir fora, no Spotify/YouTube. URL
+ * confirmada não incorporável vira botão visual que abre em nova
+ * aba. Sem player confirmado, estado honesto com botões de BUSCA
+ * (busca não é correspondência: o rótulo diz que é busca).
+ *
+ * Letra (direitos): nunca reproduzir a letra completa de fonte não
+ * licenciada. Mostra só o trecho inicial curto guardado (com teto
+ * defensivo na exibição) + botão "Ver letra completa" na fonte
+ * (Genius/Letras.mus.br), salvo embed oficial permitido pela
+ * própria fonte — e mesmo assim só de host da fonte. Sem letra
+ * confirmada, estado honesto com link de busca na fonte.
+ *
+ * Faixa sem identificação confirmada é item simples honesto na
+ * lista (descrição provisória do post + "música a identificar"),
+ * clicando abre o post salvo — sem artista, capa, duração, player,
+ * letra nem coração inventados. Posts da mesma música agrupam numa
+ * faixa só, com as fontes em "Posts que eu salvei". */
+function duracaoRotulo(segundos) {
+  if (segundos == null || !(segundos > 0)) return null;
+  const s = Math.round(segundos);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const r = String(s % 60).padStart(2, "0");
+  return h ? h + ":" + String(m).padStart(2, "0") + ":" + r : m + ":" + r;
+}
+
+function capaFaixa(faixa, grande) {
+  const arte = arteDoItem(faixa, PALETAS_MUSICA);
+  const caixa = el("div", "faixa-capa" + (grande ? " faixa-capa-grande" : ""));
+  caixa.style.setProperty("--hue", arte.hue);
+  if (faixa.capaUrl) {
+    const img = el("img");
+    img.src = faixa.capaUrl;
+    img.alt = "";
+    caixa.append(img);
+  } else {
+    // Sem capa confirmada: arte tipográfica gerada, como nos pôsteres.
+    caixa.append(el("span", "faixa-capa-inicial",
+      faixa.musicaConfirmada ? faixa.titulo.trim().charAt(0).toUpperCase() : "?"));
+    caixa.append(el("span", "faixa-capa-nota", "♪"));
+  }
+  return caixa;
+}
+
+function botaoCoracao(faixa, grande) {
+  const b = el("button",
+    "coracao" + (grande ? " coracao-grande" : "") + (faixa.favorita ? " favorita" : ""),
+    faixa.favorita ? "♥" : "♡");
+  b.type = "button";
+  b.dataset.coracaoId = faixa.id;
+  b.setAttribute("aria-pressed", String(!!faixa.favorita));
+  b.setAttribute("aria-label", faixa.favorita
+    ? "Desfavoritar " + faixa.titulo
+    : "Favoritar " + faixa.titulo);
+  b.title = faixa.favorita ? "Favorita" : "Favoritar";
+  b.addEventListener("click", (e) => {
+    e.stopPropagation();
+    alternarFavorita(faixa, b);
+  });
+  return b;
+}
+
+// Sincroniza todos os corações da faixa (lista e player) sem
+// reconstruir o player — reconstruir mataria o embed tocando.
+function sincronizarCoracoes(faixa) {
+  document.querySelectorAll("[data-coracao-id]").forEach((b) => {
+    if (b.dataset.coracaoId !== faixa.id) return;
+    b.classList.toggle("favorita", !!faixa.favorita);
+    b.textContent = faixa.favorita ? "♥" : "♡";
+    b.setAttribute("aria-pressed", String(!!faixa.favorita));
+    b.setAttribute("aria-label", faixa.favorita
+      ? "Desfavoritar " + faixa.titulo
+      : "Favoritar " + faixa.titulo);
+    b.title = faixa.favorita ? "Favorita" : "Favoritar";
+  });
+}
+
+async function alternarFavorita(faixa, botao) {
+  if (botao) botao.disabled = true;
+  try {
+    const r = await adapter.marcarFavorita(faixa.id, !faixa.favorita);
+    faixa.favorita = r.favorita;
+    faixa.favoritadaEm = r.favoritadaEm;
+    // Re-renderiza a lista atrás (contagens, filtro de favoritas);
+    // o player aberto fica intacto e só o coração dele sincroniza.
+    renderTudo();
+    sincronizarCoracoes(faixa);
+  } catch (e) {
+    aviso("Algo não deu certo. Tente de novo.");
+    if (botao) botao.disabled = false;
+  }
+}
+
+function musicasFiltradas() {
+  const termo = normalizar(estado.busca);
+  return estado.musicas.filter((f) => {
+    if (estado.filtroMusica === "favoritas" && !f.favorita) return false;
+    if (!termo) return true;
+    const autores = (f.fontes || []).map((fonte) => fonte.autor);
+    return [f.titulo, f.artista, f.album, f.contaFonte, ...autores]
+      .some((campo) => normalizar(campo).includes(termo));
+  });
+}
+
+function linhaFaixa(faixa) {
+  const linha = el("div", "faixa" + (faixa.musicaConfirmada ? "" : " faixa-a-identificar"));
+  if (!faixa.musicaConfirmada) {
+    // Item simples honesto: sem identificação, nada de artista,
+    // capa, duração, player ou coração — clicar abre o post salvo.
+    const abrir = faixa.postOrigemUrl ? el("a", "faixa-abrir") : el("div", "faixa-abrir");
+    if (faixa.postOrigemUrl) {
+      abrir.href = faixa.postOrigemUrl;
+      abrir.target = "_blank";
+      abrir.rel = "noopener noreferrer";
+      abrir.setAttribute("aria-label",
+        "Abrir o post salvo de " + faixa.titulo + " no Instagram");
+    }
+    abrir.append(capaFaixa(faixa, false));
+    const textos = el("span", "faixa-textos");
+    textos.append(el("span", "faixa-titulo", faixa.titulo));
+    const meta = el("span", "faixa-artista");
+    meta.append(el("span", "selo-a-identificar", "Música a identificar"));
+    const nFontes = fontesDoItem(faixa).length;
+    if (nFontes > 1) meta.append(document.createTextNode(" · " + nFontes + " posts salvos"));
+    textos.append(meta);
+    abrir.append(textos);
+    if (faixa.postOrigemUrl) abrir.append(el("span", "faixa-seta", "↗"));
+    linha.append(abrir);
+    return linha;
+  }
+  const abrir = el("button", "faixa-abrir");
+  abrir.type = "button";
+  abrir.setAttribute("aria-label",
+    "Ouvir " + faixa.titulo + (faixa.artista ? " — " + faixa.artista : ""));
+  abrir.append(capaFaixa(faixa, false));
+  const textos = el("span", "faixa-textos");
+  textos.append(el("span", "faixa-titulo", faixa.titulo));
+  if (faixa.artista) textos.append(el("span", "faixa-artista", faixa.artista));
+  abrir.append(textos);
+  const duracao = duracaoRotulo(faixa.duracaoSegundos);
+  if (duracao) abrir.append(el("span", "faixa-duracao", duracao));
+  abrir.addEventListener("click", () => abrirModalMusica(faixa));
+  linha.append(abrir, botaoCoracao(faixa, false));
+  return linha;
+}
+
+function renderMusica() {
+  const favoritas = estado.musicas.filter((f) => f.favorita).length;
+  const aIdentificar = estado.musicas.filter((f) => !f.musicaConfirmada).length;
+  $("#subtitulo-musica").textContent =
+    estado.musicas.length + (estado.musicas.length === 1 ? " faixa" : " faixas") +
+    (favoritas ? " · " + favoritas + (favoritas === 1 ? " favorita" : " favoritas") : "") +
+    (aIdentificar ? " · " + aIdentificar + " a identificar" : "");
+  const raiz = $("#musica");
+  raiz.innerHTML = "";
+  const filtros = el("div", "filtros filtros-musica");
+  filtros.setAttribute("aria-label", "Filtros de música");
+  [["todas", "Todas"], ["favoritas", "♥ Favoritas"]].forEach(([v, r]) => {
+    const chip = el("button", "chip" + (estado.filtroMusica === v ? " ativo" : ""), r);
+    chip.type = "button";
+    chip.setAttribute("aria-pressed", String(estado.filtroMusica === v));
+    chip.addEventListener("click", () => { estado.filtroMusica = v; renderTudo(); });
+    filtros.append(chip);
+  });
+  raiz.append(filtros);
+
+  if (!estado.musicas.length) {
+    raiz.append(el("p", "sem-resultados",
+      "Nenhuma música por aqui ainda. Conforme a classificação avança, as faixas dos seus salvos aparecem nesta tela."));
+    return;
+  }
+  const itens = musicasFiltradas();
+  if (!itens.length) {
+    raiz.append(el("p", "sem-resultados",
+      estado.filtroMusica === "favoritas" && !estado.busca.trim()
+        ? "Nenhuma favorita ainda. Toque no coração de uma faixa para ela aparecer aqui."
+        : "Nenhuma música com essa busca."));
+    return;
+  }
+  const lista = el("div", "lista-faixas");
+  itens.forEach((faixa) => lista.append(linhaFaixa(faixa)));
+  raiz.append(lista);
+}
+
+// Embed oficial do Spotify derivado da URL confirmada da faixa.
+// Só /track/<id> incorpora; álbum/playlist/outra URL vira botão.
+function spotifyEmbed(url) {
+  let u;
+  try { u = new URL(url); } catch (e) { return null; }
+  const host = u.hostname.replace(/^(www\.|m\.)/, "");
+  if (host !== "open.spotify.com") return null;
+  const id = (u.pathname.match(/^\/(?:intl-[\w-]+\/)?track\/([A-Za-z0-9]+)/) || [])[1];
+  if (!id) return null;
+  return "https://open.spotify.com/embed/track/" + id + "?utm_source=generator";
+}
+
+function nomeServicoPlayer(faixa) {
+  return faixa.player?.servico === "youtube" ? "YouTube" : "Spotify";
+}
+
+function secaoPlayerMusica(faixa) {
+  const secao = el("section", "player-musica-secao");
+  const player = faixa.player;
+  if (!player || !urlSegura(player.url)) {
+    // Sem player confirmado: honesto, com busca (não correspondência).
+    secao.append(el("p", "musica-nota",
+      "Player oficial ainda não confirmado para esta faixa. " +
+      "Você pode procurar por ela:"));
+    const busca = encodeURIComponent(
+      [faixa.titulo, faixa.artista].filter(Boolean).join(" "));
+    const acoes = el("div", "musica-acoes-externas");
+    const spotify = el("a", "btn-abrir-player btn-abrir-spotify",
+      "Buscar no Spotify ↗");
+    spotify.href = "https://open.spotify.com/search/" + busca;
+    spotify.target = "_blank";
+    spotify.rel = "noopener noreferrer";
+    const youtube = el("a", "btn-abrir-player btn-abrir-youtube",
+      "Buscar no YouTube ↗");
+    youtube.href = "https://www.youtube.com/results?search_query=" + busca;
+    youtube.target = "_blank";
+    youtube.rel = "noopener noreferrer";
+    acoes.append(spotify, youtube);
+    secao.append(acoes);
+    return secao;
+  }
+  const servico = nomeServicoPlayer(faixa);
+  const embed = player.servico === "youtube"
+    ? trailerEmbed(player.url)
+    : spotifyEmbed(player.url);
+  const play = el("span", "ouvir-play", "▶");
+  play.setAttribute("aria-hidden", "true");
+  if (embed) {
+    const fachada = el("button",
+      "ouvir-fachada" + (player.servico === "youtube" ? " ouvir-fachada-youtube" : ""));
+    fachada.type = "button";
+    fachada.setAttribute("aria-label",
+      "Ouvir " + faixa.titulo + " no player oficial do " + servico);
+    if (player.servico === "youtube" && faixa.capaUrl) {
+      fachada.style.backgroundImage =
+        'url("' + faixa.capaUrl.replace(/"/g, "%22") + '")';
+    }
+    fachada.append(play, el("span", "ouvir-rotulo", "Ouvir agora · " + servico));
+    fachada.addEventListener("click", () => {
+      const iframe = el("iframe",
+        "player-iframe" + (player.servico === "youtube" ? " player-iframe-youtube" : " player-iframe-spotify"));
+      iframe.src = embed;
+      iframe.title = faixa.titulo + " — player oficial do " + servico;
+      // Sem fullscreen no embed (trava dentro do espaço, como no
+      // trailer): tela cheia é pelo botão de abrir fora.
+      iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture";
+      iframe.setAttribute("playsinline", "");
+      iframe.loading = "lazy";
+      fachada.replaceWith(iframe);
+    });
+    secao.append(fachada);
+  } else {
+    const botao = el("a", "ouvir-fachada");
+    botao.href = player.url;
+    botao.target = "_blank";
+    botao.rel = "noopener noreferrer";
+    botao.setAttribute("aria-label",
+      "Ouvir " + faixa.titulo + " no " + servico + " (abre em nova aba)");
+    botao.append(play, el("span", "ouvir-rotulo", "Ouvir no " + servico));
+    secao.append(botao);
+  }
+  const abrirFora = el("a",
+    "btn-abrir-player " + (player.servico === "youtube" ? "btn-abrir-youtube" : "btn-abrir-spotify"),
+    "Abrir no " + servico + " ↗");
+  abrirFora.href = player.url;
+  abrirFora.target = "_blank";
+  abrirFora.rel = "noopener noreferrer";
+  const acoes = el("div", "musica-acoes-externas");
+  acoes.append(abrirFora);
+  secao.append(acoes);
+  return secao;
+}
+
+// Teto defensivo do trecho exibido: mesmo que um dado venha com
+// texto longo, a interface só mostra o trecho inicial curto.
+function trechoLetraExibido(trecho) {
+  const texto = esc(trecho).trim();
+  if (!texto) return null;
+  const linhas = texto.split("\n").slice(0, 6).join("\n");
+  return linhas.length > 300 ? linhas.slice(0, 300).trimEnd() + "…" : linhas;
+}
+
+// Embed de letra só do host da própria fonte (embed oficial
+// permitido); qualquer outro host cai para trecho + link.
+function letraEmbedSeguro(letra) {
+  if (!letra?.embedUrl || !urlSegura(letra.embedUrl)) return null;
+  try {
+    const host = new URL(letra.embedUrl).hostname.replace(/^www\./, "");
+    if (host === "genius.com" || host.endsWith(".genius.com") ||
+        host === "letras.mus.br" || host.endsWith(".letras.mus.br")) {
+      return letra.embedUrl;
+    }
+  } catch (e) { /* URL inválida: sem embed */ }
+  return null;
+}
+
+function secaoLetra(faixa) {
+  const secao = el("section", "letra");
+  secao.append(el("h3", "secao", "Letra"));
+  const letra = faixa.letra;
+  if (!letra || !urlSegura(letra.url)) {
+    secao.append(el("p", "musica-nota",
+      "Letra ainda não confirmada para esta faixa. Você pode procurar:"));
+    const busca = encodeURIComponent(
+      [faixa.titulo, faixa.artista].filter(Boolean).join(" "));
+    const acoes = el("div", "musica-acoes-externas");
+    const genius = el("a", "btn-letra", "Buscar letra no Genius ↗");
+    genius.href = "https://genius.com/search?q=" + busca;
+    genius.target = "_blank";
+    genius.rel = "noopener noreferrer";
+    const letras = el("a", "btn-letra", "Buscar letra na Letras.mus.br ↗");
+    letras.href = "https://www.letras.mus.br/?q=" + busca;
+    letras.target = "_blank";
+    letras.rel = "noopener noreferrer";
+    acoes.append(genius, letras);
+    secao.append(acoes);
+    return secao;
+  }
+  const embed = letraEmbedSeguro(letra);
+  if (embed) {
+    const iframe = el("iframe", "letra-iframe");
+    iframe.src = embed;
+    iframe.title = "Letra de " + faixa.titulo + " (" + letra.fonte + ")";
+    iframe.loading = "lazy";
+    secao.append(iframe);
+  } else {
+    const trecho = trechoLetraExibido(letra.trecho);
+    if (trecho) {
+      const caixa = el("div", "letra-trecho");
+      caixa.append(el("p", "letra-texto", trecho));
+      caixa.append(el("p", "letra-fonte",
+        "Trecho inicial via " + letra.fonte + " — a letra completa fica na fonte."));
+      secao.append(caixa);
+    } else {
+      secao.append(el("p", "musica-nota",
+        "A letra completa está na fonte (" + letra.fonte + ")."));
+    }
+  }
+  const completa = el("a", "btn-letra",
+    "Ver letra completa " + (letra.fonte === "Genius" ? "no Genius" : "na " + letra.fonte) + " ↗");
+  completa.href = letra.url;
+  completa.target = "_blank";
+  completa.rel = "noopener noreferrer";
+  const acoes = el("div", "musica-acoes-externas");
+  acoes.append(completa);
+  secao.append(acoes);
+  return secao;
+}
+
+function abrirModalMusica(faixa, manter) {
+  modalAbertoId = faixa.id;
+  const conteudo = el("div", "player-musica");
+  const corpo = el("div", "detalhe-corpo player-corpo");
+
+  corpo.append(capaFaixa(faixa, true));
+
+  const linhaTitulo = el("div", "player-titulo-linha");
+  const textos = el("div", "player-textos");
+  textos.append(el("h2", "player-titulo", faixa.titulo));
+  if (faixa.artista) textos.append(el("p", "player-artista", faixa.artista));
+  linhaTitulo.append(textos, botaoCoracao(faixa, true));
+  corpo.append(linhaTitulo);
+
+  const metaPartes = [faixa.album, faixa.ano ? String(faixa.ano) : null,
+    duracaoRotulo(faixa.duracaoSegundos)].filter(Boolean);
+  if (metaPartes.length) {
+    corpo.append(el("p", "player-meta", metaPartes.join(" · ")));
+  }
+
+  corpo.append(secaoPlayerMusica(faixa));
+  corpo.append(secaoLetra(faixa));
+  const fontes = secaoFontes(faixa);
+  if (fontes) corpo.append(fontes);
+
+  const remover = el("button", "btn btn-contorno btn-pequeno player-remover",
+    "Remover do dashboard");
+  remover.type = "button";
+  remover.addEventListener("click", () => {
+    abrirConfirmacaoRemocao(faixa.titulo, async () => {
+      try {
+        await adapter.removerFaixa(faixa.id);
+        estado.musicas = estado.musicas.filter((f) => f.id !== faixa.id);
+        fecharModal();
+        renderTudo();
+        aviso("Removida do dashboard. O post continua nos seus salvos.");
+      } catch (e) { aviso("Algo não deu certo. Tente de novo."); }
+    });
+  });
+  corpo.append(remover);
+
+  conteudo.append(corpo);
+  abrirModal(conteudo,
+    "Player de " + faixa.titulo + (faixa.artista ? " — " + faixa.artista : ""), manter);
+}
+
 function renderAdicionar() {
   const montar = (raizSel, rotulo, criarForm) => {
     const raiz = $(raizSel);
@@ -2162,23 +2611,29 @@ function renderTudo() {
   $("#painel-inicio").classList.toggle("oculto", area !== "inicio");
   $("#painel-categoria").classList.toggle("oculto", area !== "categoria");
   $("#painel-filmes").classList.toggle("oculto", area !== "filmes");
+  $("#painel-musica").classList.toggle("oculto", area !== "musica");
   $("#painel-receitas").classList.toggle("oculto", area !== "receitas");
   // Busca instantânea só existe nas áreas especiais.
-  const comBusca = area === "filmes" || area === "receitas";
+  const comBusca = area === "filmes" || area === "musica" || area === "receitas";
   $("#btn-busca").classList.toggle("oculto", !comBusca);
   if (!comBusca) {
     $("#busca-caixa").classList.add("oculto");
     $("#busca-linha").classList.add("oculto");
   }
   document.querySelectorAll("#busca, #busca-movel").forEach((input) => {
-    input.placeholder = area === "receitas" ? "Receitas, ingredientes…" : "Títulos, @…";
+    input.placeholder = area === "receitas" ? "Receitas, ingredientes…"
+      : area === "musica" ? "Músicas, artistas…"
+      : "Títulos, @…";
     input.setAttribute("aria-label",
-      area === "receitas" ? "Buscar receita ou ingrediente" : "Buscar filme ou série");
+      area === "receitas" ? "Buscar receita ou ingrediente"
+      : area === "musica" ? "Buscar música ou artista"
+      : "Buscar filme ou série");
   });
   atualizarTopo();
   if (area === "inicio") renderInicio();
   else if (area === "categoria") renderCategoria();
   else if (area === "filmes") renderCatalogo();
+  else if (area === "musica") renderMusica();
   else renderReceitas();
   renderAdicionar();
   renderRodape();
@@ -2221,7 +2676,7 @@ function resultadosBuscaGlobal(termo) {
   caixa.innerHTML = "";
   if (!q) {
     caixa.append(el("p", "busca-global-vazio",
-      "Digite para procurar em filmes e séries, receitas e itens das categorias."));
+      "Digite para procurar em filmes e séries, músicas, receitas e itens das categorias."));
     return;
   }
   const casa = (...campos) => campos.some((c) => (c || "").toLowerCase().includes(q));
@@ -2233,12 +2688,21 @@ function resultadosBuscaGlobal(termo) {
       (r.ingredientes || []).join(" ")))
     .forEach((r) => achados.push({ rotulo: "Receitas", titulo: r.titulo,
       detalhe: r.contaFonte || "", abrir: () => abrirModalReceita(r) }));
-  estado.categorias.filter((c) => c.tipo !== "especial").forEach((cat) => {
-    (cat.itens || []).filter((i) => casa(i.titulo, i.descricao, i.autor))
-      .forEach((i) => achados.push({ rotulo: cat.nome, titulo: i.titulo,
-        detalhe: i.autor || "",
-        abrir: () => { if (i.url) window.open(i.url, "_blank", "noopener"); } }));
-  });
+  estado.musicas.filter((f) => casa(f.titulo, f.artista, f.album, f.contaFonte,
+      ...(f.fontes || []).map((fonte) => fonte.autor)))
+    .forEach((f) => achados.push({ rotulo: "Música", titulo: f.titulo,
+      detalhe: f.musicaConfirmada ? (f.artista || "") : "música a identificar",
+      abrir: () => {
+        if (f.musicaConfirmada) abrirModalMusica(f);
+        else if (f.postOrigemUrl) window.open(f.postOrigemUrl, "_blank", "noopener");
+      } }));
+  estado.categorias.filter((c) => c.tipo !== "especial" && !ehMusicaComumAntiga(c))
+    .forEach((cat) => {
+      (cat.itens || []).filter((i) => casa(i.titulo, i.descricao, i.autor))
+        .forEach((i) => achados.push({ rotulo: cat.nome, titulo: i.titulo,
+          detalhe: i.autor || "",
+          abrir: () => { if (i.url) window.open(i.url, "_blank", "noopener"); } }));
+    });
   if (!achados.length) {
     caixa.append(el("p", "busca-global-vazio", "Nada encontrado para “" + termo + "”."));
     return;
@@ -2329,6 +2793,7 @@ async function iniciar() {
     // Demonstração: breve estado de carregamento para mostrar o spinner.
     await new Promise((r) => setTimeout(r, 550));
     estado.titulos = dados.titulos.map((t) => ({ contaFonte: "@conta.exemplo", ...t }));
+    estado.musicas = (dados.musicas || []).map((f) => ({ contaFonte: "@conta.exemplo", ...f }));
     estado.receitas = dados.receitas.map((r) => ({ contaFonte: "@conta.exemplo", ...r }));
     estado.categorias = dados.categorias || [];
     estado.progresso = dados.progresso;

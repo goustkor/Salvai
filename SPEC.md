@@ -18,11 +18,13 @@ Ao abrir, o espaço "Salvaí" mostra uma **tela inicial de categorias** com
 todas as categorias classificadas dos salvos do Instagram da pessoa — não
 cai direto no catálogo. São três tipos de categoria:
 
-1. **Especiais** — **Filmes e séries** (catálogo estilo streaming) e
-   **Receitas** (área estilo site de receitas). Na tela inicial, cada uma
-   ocupa um **card de largura total, um por linha, com ícone grande à
-   esquerda**, e leva às áreas refinadas descritas nas seções 3 e 4.
-2. **Comuns** — as demais categorias da classificação (Música, Humor e
+1. **Especiais** — **Filmes e séries** (catálogo estilo streaming),
+   **Música** (área estilo Spotify, para ouvir a faixa e acompanhar a
+   letra) e **Receitas** (área estilo site de receitas), nesta ordem.
+   Na tela inicial, cada uma ocupa um **card de largura total, um por
+   linha, com ícone grande à esquerda** e título à direita do ícone, e
+   leva às áreas refinadas descritas nas seções 3, 4 e 5.
+2. **Comuns** — as demais categorias da classificação (Humor e
    memes, Esporte e treino etc.). Aparecem abaixo das especiais, em
    **cards simples e sólidos, sem ícone**, com nome e quantidade de
    salvos, e abrem uma **lista simples** de itens:
@@ -35,16 +37,16 @@ cai direto no catálogo. São três tipos de categoria:
 
 De qualquer categoria dá para **voltar à tela inicial** (botão "←
 Categorias", casinha da barra flutuante ou logo). O **botão voltar do
-aparelho** fecha a camada atual — ficha, depois busca global, depois
-menu, depois categoria, até a tela inicial — e só sai do espaço quando
-não há camada aberta (histórico interno, seção 2). A tela inicial
-também mostra o **progresso da classificação** dos salvos (quantos já
-foram classificados de quantos no total) e o botão **"Classificar
-próximos 50"** — **somente nela**: dentro de categoria e na ficha, a
-faixa de classificação não aparece.
+aparelho** fecha a camada atual — ficha/player, depois busca global,
+depois menu, depois categoria, até a tela inicial — e só sai do espaço
+quando não há camada aberta (histórico interno, seção 2). A tela
+inicial também mostra o **progresso da classificação** dos salvos
+(quantos já foram classificados de quantos no total) e o botão
+**"Classificar próximos 50"** — **somente nela**: dentro de categoria
+e na ficha/player, a faixa de classificação não aparece.
 
 Os salvos também são organizados em **coleções no próprio Instagram** (ver
-seção 6). O dashboard é a vitrine; as coleções são a organização de origem.
+seção 7). O dashboard é a vitrine; as coleções são a organização de origem.
 
 ### Fonte única do front-end
 
@@ -56,7 +58,7 @@ modelo: guarda os dados e a persistência daquela pessoa e **reproduz
 `reference/` fielmente, sem redesenhar**. Toda melhoria visual ou
 comportamental **nasce primeiro neste repositório**, como uma nova versão
 (`VERSION` + `CHANGELOG.md`), e só depois é aplicada aos espaços
-instalados pelo fluxo de atualização (seção 9) — nunca o contrário, e
+instalados pelo fluxo de atualização (seção 10) — nunca o contrário, e
 nunca como ajuste solto dentro de um espaço só.
 
 ## 2. Visual
@@ -79,8 +81,9 @@ necessário à plataforma do espaço e ligando-a à persistência/ações reais 
   Sem abas de área e sem botão de configurações.
 - **Tela inicial de categorias** (primeira tela ao abrir): selo "DOS SEUS
   SALVOS", título "Categorias", faixa de classificação com progresso e
-  botão "Classificar próximos 50" (**só nesta tela**), as duas
-  **categorias especiais uma por linha, em largura total** (fundo sólido
+  botão "Classificar próximos 50" (**só nesta tela**), as três
+  **categorias especiais uma por linha, em largura total** (Filmes e
+  séries, Música e Receitas; fundo sólido
   escuro, ícone grande à esquerda, título à direita do ícone, contagem
   e botão "i") e, abaixo, as **demais categorias em grade de cards
   simples e sólidos, sem ícone** (título, contagem e botão "i"), com as
@@ -99,7 +102,7 @@ necessário à plataforma do espaço e ligando-a à persistência/ações reais 
 - **Voltar à tela inicial** a partir de qualquer categoria: casinha da
   barra flutuante, voltar do aparelho e logo. Botão "← Categorias" só
   na lista simples e no modo grade/vazio de filmes e séries — **não**
-  no hero do catálogo nem no cabeçalho de receitas (1.5.2).
+  no hero do catálogo nem nos cabeçalhos de música e receitas (1.5.2).
 - **Hero grande e limpo** (quase tela cheia) no topo da área de
   filmes/séries: **imagem, título, metadados leves (nota do IMDb com
   estrela, Tomatometer do Rotten Tomatoes quando houver, ano e tipo — só os que existirem), sinopse curta quando
@@ -129,9 +132,44 @@ necessário à plataforma do espaço e ligando-a à persistência/ações reais 
   largos com arte tipográfica quente, contagem de ingredientes/passos e
   ações "Ver receita" / "Marcar já fiz". Na ficha da receita: ingredientes marcáveis
   (checkboxes só da sessão, não persistem) e passos numerados dourados.
-- **Busca e filtros**: busca instantânea (catálogo casa título, sinopse,
-  conta-fonte e plataformas; receitas casam nome, conta-fonte e
-  ingredientes). No catálogo, os filtros são **chips/pílulas lado a
+- **Música estilo Spotify** (1.9.0), no mesmo fundo escuro com acento
+  verde: título "Música", subtítulo com contagens (faixas, favoritas,
+  a identificar), chips "Todas" / "♥ Favoritas" e **lista de faixas**
+  com **capa quadrada** (capa oficial confirmada ou arte tipográfica
+  gerada), **título, artista e duração** (só quando confirmada), com
+  **coração de favorita** à direita de cada faixa identificada —
+  marcação persistente da pessoa, como "visto"/"já fiz". Tocar numa
+  faixa abre o **player** (abaixo). **Faixa sem identificação
+  confirmada** é item simples honesto na mesma lista: descrição
+  provisória fiel do post, selo "Música a identificar", sem artista,
+  capa, duração nem coração inventados — tocar abre o post salvo no
+  Instagram.
+- **Player da faixa**: mesma ficha das outras áreas — **tela cheia no
+  celular**, fechar fixo no canto superior esquerdo, voltar do
+  aparelho fecha só o player (camadas do histórico) — com **capa
+  grande**, título/artista, álbum/ano/duração quando confirmados e
+  coração de favorita (alternar o coração **não reconstrói o
+  player**, para não matar o embed tocando). O áudio/vídeo é o
+  **player embutido oficial** confirmado para a faixa — **Spotify
+  embed ou YouTube oficial**, conforme o que estiver confirmado —
+  atrás de fachada "Ouvir agora" (nada carrega nem toca sem toque),
+  com **botão "Abrir no Spotify/YouTube"** para abrir fora. Sem
+  fullscreen no embed (mesma regra do trailer: trava dentro do
+  espaço); URL oficial não incorporável vira botão visual que abre
+  em nova aba. Sem player confirmado, estado honesto com botões de
+  **busca** no Spotify/YouTube, rotulados como busca (busca não é
+  correspondência). Abaixo, a **letra**: trecho inicial curto em
+  cartão de destaque + **"Ver letra completa" na fonte**
+  (Genius/Letras.mus.br), ou o embed oficial quando a fonte permite
+  incorporar — **nunca a letra completa reproduzida de fonte não
+  licenciada** (decisão e regra completas na seção 5). Sem letra
+  confirmada, estado honesto com link de busca na fonte. Ao fim,
+  "Posts que eu salvei" e remover do dashboard, como nas outras
+  fichas.
+- **Busca e filtros**: busca instantânea nas três áreas especiais
+  (catálogo casa título, sinopse, conta-fonte e plataformas; música
+  casa título, artista, álbum, conta-fonte e autores das fontes;
+  receitas casam nome, conta-fonte e ingredientes). No catálogo, os filtros são **chips/pílulas lado a
   lado numa fileira rolável na horizontal**, discretos sobre o escuro
   com o selecionado em destaque, nesta ordem: **"Todos", "Filmes",
   "Séries", "Não vistos", "Vistos" e um chip por plataforma de
@@ -154,8 +192,9 @@ necessário à plataforma do espaço e ligando-a à persistência/ações reais 
   grade**, com os chips sempre visíveis, "Limpar filtros" e estado
   vazio honesto nomeando a combinação ativa (ex.: "Nenhum título
   combina Filmes + Não vistos + Netflix…").
-- **Ficha de detalhes** de título e receita (arte larga, ações, Escape
-  fecha; no desktop, clique fora também). **Remover** pede confirmação em
+- **Ficha de detalhes** de título e receita e **player de faixa**
+  (arte larga/capa grande, ações, Escape fecha; no desktop, clique
+  fora também). **Remover** pede confirmação em
   **modal próprio no padrão visual do app** — título "Remover do
   dashboard?", nome do item, aviso de que o post continua nos salvos,
   botões **Cancelar / Remover (vermelho)** — nunca `confirm()` nativo nem
@@ -203,25 +242,27 @@ necessário à plataforma do espaço e ligando-a à persistência/ações reais 
   (seção 3).
 - **Posts que eu salvei** (fontes): no lugar do antigo botão "Ver no
   Instagram", a ficha tem — **abaixo do trailer** (receita: ao fim da
-  ficha) — a seção **"Posts que eu salvei"** listando **todos os
-  posts/reels salvos que originaram aquele título/receita** (podem ser
-  3, 4, 5 reels do mesmo filme): cada fonte é um item clicável com
+  ficha; música: abaixo da letra) — a seção **"Posts que eu salvei"**
+  listando **todos os posts/reels salvos que originaram aquele
+  título/receita/faixa** (podem ser 3, 4, 5 reels do mesmo filme ou
+  da mesma música): cada fonte é um item clicável com
   **autor** e **descrição curta** quando conhecidos, abrindo o post no
   Instagram. O modelo guarda a lista em **`fontes`** (`url` + `autor` +
   `descricao`, deduplicada pelo link); sem lista, mostra a única fonte
   conhecida (`post_origem_url`/`contaFonte`). **Nunca inventar fonte.**
 - **Botão voltar do aparelho (histórico interno)**: abrir categoria
   (área especial ou lista simples), menu de ferramentas, busca global
-  ou ficha (filme ou receita) **empilha uma camada no histórico**
-  (`pushState` com a profundidade da pilha). O voltar do celular fecha
-  **só a camada do topo**, na ordem **ficha > busca > menu > categoria >
-  início**, e só sai do espaço quando não há camada aberta. Fechar pelo
-  botão (✕, Escape, casinha, logo, "← Categorias") passa pelo mesmo
-  caminho (`history.back()`/`go(-n)` + `popstate`), para **nunca
-  duplicar entrada** nem dessincronizar interface e pilha; atualizar o
-  conteúdo da ficha aberta (marcar visto, salvar edição) não empilha
-  camada nova. Ficha aberta de um resultado da busca global abre **por
-  cima** da busca: voltar fecha a ficha e revela a busca. Menu aberto +
+  ou ficha (filme, receita ou player de música) **empilha uma camada
+  no histórico** (`pushState` com a profundidade da pilha). O voltar
+  do celular fecha **só a camada do topo**, na ordem **ficha/player >
+  busca > menu > categoria > início**, e só sai do espaço quando não
+  há camada aberta. Fechar pelo botão (✕, Escape, casinha, logo, "←
+  Categorias") passa pelo mesmo caminho (`history.back()`/`go(-n)` +
+  `popstate`), para **nunca duplicar entrada** nem dessincronizar
+  interface e pilha; atualizar o conteúdo da ficha aberta (marcar
+  visto, salvar edição, favoritar faixa) não empilha camada nova.
+  Ficha/player aberto de um resultado da busca global abre **por
+  cima** da busca: voltar fecha a ficha/player e revela a busca. Menu aberto +
   toque fora só fecha o menu, sem acionar o que está embaixo. Se a
   plataforma bloquear `pushState`, o fechamento cai para direto na
   interface, sem histórico.
@@ -233,9 +274,10 @@ necessário à plataforma do espaço e ligando-a à persistência/ações reais 
   flutuante**: botão de três pontinhos no canto inferior direito (com margem
   para não ficar atrás do miniplayer do modo conversa) que abre um menuzinho
   de bolinhas — **casinha** (volta às categorias, desempilhando as camadas)
-  e **pesquisa global** (procura em filmes/séries, receitas e itens das
-  listas simples por título, descrição e autor; resultado clicável abre a
-  ficha por cima da busca ou o post em nova aba). Clicar fora ou escolher
+  e **pesquisa global** (procura em filmes/séries, músicas — título e
+  artista —, receitas e itens das listas simples por título, descrição
+  e autor; resultado clicável abre a ficha/player por cima da busca ou
+  o post em nova aba). Clicar fora ou escolher
   uma ação fecha o menuzinho. A logo também volta às categorias.
 - Responsivo: funciona bem no celular e no computador.
 
@@ -320,7 +362,7 @@ Regras de integridade:
 - Se o post citar um nome que na verdade corresponde a outro título (ex.:
   nome de trabalho, título provisório ou erro do post), corrija para o título
   confirmado e registre a correção.
-- Nota e disponibilidade mudam com o tempo: a atualização diária (seção 8)
+- Nota e disponibilidade mudam com o tempo: a atualização diária (seção 9)
   refresca esses campos sem apagar a marcação de visto.
 
 ## 4. Área de receitas
@@ -343,7 +385,87 @@ Regras de integridade:
 - Preserve as quantidades como a fonte diz; conversões de unidade, se
   feitas, devem ser marcadas como conversão.
 
-## 5. Progresso e botão "Classificar próximos 50"
+## 5. Área de música
+
+Categoria especial estilo Spotify (1.9.0): ouvir a música e ver a
+letra, a partir dos salvos classificados na coleção Música. Cada faixa
+guarda (ver [`schema/faixa.schema.json`](schema/faixa.schema.json)):
+
+- **Título e artista**, somente quando a identificação estiver
+  confirmada (`musica_confirmada`): o post diz o nome/artista
+  (legenda, texto na tela, áudio) ou fonte confiável confirma a
+  correspondência com o que o post mostra. Álbum e ano, quando
+  confirmados.
+- **Capa (`capa_url`)**: capa oficial do álbum/single da gravação
+  confirmada, mostrada na lista e grande no player; sem capa
+  confirmada, arte tipográfica gerada — nunca capa de outra
+  música/versão.
+- **Duração (`duracao_segundos`)**: somente quando confirmada para a
+  gravação; sem confirmação, a lista simplesmente não mostra duração.
+- **Player (`player`: serviço + URL)**: faixa oficial no **Spotify**
+  ou vídeo oficial no **YouTube**, somente com correspondência
+  confirmada para **música + artista + versão compatíveis**. A
+  interface deriva o **embed oficial** dessa URL (Spotify embed a
+  partir de `open.spotify.com/track/<id>`; YouTube via
+  youtube-nocookie com `fs=0`, como o trailer), atrás de fachada
+  "Ouvir agora", e oferece **"Abrir no Spotify/YouTube"** para abrir
+  fora. Qual dos dois serviços entra é o que estiver confirmado para
+  aquela faixa — pode variar de faixa para faixa. URL oficial não
+  incorporável (ex.: álbum/playlist no Spotify) vira botão visual que
+  abre em nova aba. Sem player confirmado, nenhum player aparece: o
+  player da faixa mostra estado honesto com botões de **busca** no
+  Spotify/YouTube, rotulados como busca — busca não afirma
+  correspondência.
+- **Letra (`letra`: fonte + URL + trecho)**: página da letra numa
+  fonte de letras (**Genius** ou **Letras.mus.br**), somente com
+  correspondência confirmada para a música/artista exatos.
+  **Decisão de direitos**: letra é obra protegida e essas fontes não
+  licenciam a reprodução completa dentro do Salvaí — portanto o
+  Salvaí **não reproduz a letra completa** de fonte não licenciada,
+  nem guarda a letra inteira nos dados. Guarda e mostra só um
+  **trecho inicial curto** (poucas linhas, teto de 300 caracteres no
+  esquema e na exibição) para a pessoa reconhecer a música, com
+  crédito da fonte e botão **"Ver letra completa"** que abre a página
+  da fonte. A única exceção é **embed oficial permitido pela própria
+  fonte** (`letra.embed_url`): se a fonte oferece incorporação, a
+  interface mostra o embed dela (só de host da fonte) em vez do
+  trecho. Sem letra confirmada, `letra` fica nulo e o player mostra
+  estado honesto com link de **busca** na fonte (Genius e
+  Letras.mus.br).
+- **Favorita**: coração persistente da pessoa, que sobrevive a
+  atualizações do modelo e a novas classificações, com filtro
+  "♥ Favoritas" na lista. Alternar o coração dentro do player não
+  reconstrói a tela, para não interromper o embed tocando.
+- **Fontes (`fontes`)**: posts/reels salvos da **mesma música**
+  agrupam numa faixa só, listados em "Posts que eu salvei" (seção 2),
+  deduplicados pelo link — como filmes e receitas.
+
+Regras de integridade:
+
+- **Nunca inventar música, artista nem correspondência.** Se o post
+  não permitir identificar a música com confirmação, a faixa entra
+  como **"música a identificar"** (`musica_confirmada: false`):
+  descrição provisória fiel do post, item simples na lista com link
+  do post salvo, **sem** artista, álbum, ano, capa, duração, player,
+  letra nem coração atribuídos. O enriquecimento futuro (botão/diária,
+  seções 7 e 9) pode identificá-la depois, com confirmação.
+- **Versão importa.** Cover, versão ao vivo, remix e gravação de
+  estúdio são gravações diferentes: player, capa e duração só entram
+  se corresponderem à interpretação identificada. Se só existir outra
+  versão, não fingir que é a mesma — deixar o campo nulo e registrar
+  em `observacoes` (ex.: "post é cover ao vivo; sem player oficial
+  dessa interpretação").
+- **Agrupar por faixa**: post novo da mesma música/artista/versão que
+  já tem faixa não duplica — entra em `fontes` da faixa existente,
+  preservando favorita e enriquecimento (seção 7).
+- Uma coleção **preexistente** chamada Música continua sendo da
+  pessoa (seção 1): aparece marcada como dela, só leitura, e **não se
+  funde** com a categoria especial; as faixas nascem dos posts
+  classificados pelo projeto na coleção Música dele.
+- Busca instantânea da área e busca global acham faixas por título e
+  artista (seção 2).
+
+## 6. Progresso e botão "Classificar próximos 50"
 
 Especificação completa (estados, textos, parcial por limite) em
 [`OPERACAO.md`](OPERACAO.md) seção 5. Resumo:
@@ -352,13 +474,13 @@ Especificação completa (estados, textos, parcial por limite) em
   onde Y é o total de salvos da conta no momento da última contagem. A
   faixa de classificação (progresso + botão + status da última leva/
   atualização) fica **somente na tela inicial de categorias**, logo ao
-  abrir — **não aparece dentro de categoria** (catálogo, receitas, lista
-  simples) **nem na ficha**.
+  abrir — **não aparece dentro de categoria** (catálogo, música,
+  receitas, lista simples) **nem na ficha/player**.
 - O botão **"Classificar próximos 50"** é o **caminho manual para
   acelerar o backlog antigo** (a tarefa diária já o sincroniza aos
-  poucos, seção 8): dispara, em segundo plano, a classificação dos
-  próximos até 50 salvos ainda sem coleção (seção 6), atualiza progresso, contagens e
-  listas e traz os novos filmes/séries, receitas e itens simples para o
+  poucos, seção 9): dispara, em segundo plano, a classificação dos
+  próximos até 50 salvos ainda sem coleção (seção 7), atualiza progresso, contagens e
+  listas e traz os novos filmes/séries, faixas de música, receitas e itens simples para o
   dashboard, **sem duplicar** itens que já estejam lá. Rótulo vira
   "Classificar os N que faltam" quando faltam menos de 50 e "✓ Tudo
   classificado" (desabilitado) quando não falta nenhum.
@@ -374,17 +496,17 @@ Especificação completa (estados, textos, parcial por limite) em
   nunca retry automático; ver `OPERACAO.md` seção 3).
 - Classificar mexe na conta do Instagram da pessoa (criar coleções e
   adicionar posts a elas). O backlog anda de dois jeitos: **aos poucos
-  pela tarefa diária**, dentro dos tetos dela (seção 8) — autorização
+  pela tarefa diária**, dentro dos tetos dela (seção 9) — autorização
   dada ao instalar e escolher o horário —, ou **mais rápido pelo clique
   no botão** (ou pedido explícito no chat). Botão e tarefa diária
   **nunca rodam em paralelo**.
 
-## 6. Classificação dos salvos em coleções
+## 7. Classificação dos salvos em coleções
 
 Toda leitura/escrita no Instagram segue o orçamento e as regras de limite
 de [`OPERACAO.md`](OPERACAO.md): no máximo 50 posts por leva do
 botão/instalação; na tarefa diária, até 20 salvos novos/dia e até 30
-posts/dia no total (a cota que sobrar sincroniza o backlog, seção 8);
+posts/dia no total (a cota que sobrar sincroniza o backlog, seção 9);
 uma coleção por vez, reutilizar o que já foi lido, gravar progresso
 parcial item a item e, no primeiro 429, parar tudo sem retry e reportar
 o parcial.
@@ -401,7 +523,7 @@ Fluxo de cada leva:
 2. **Inspecionar cada post** antes de classificar (imagem/vídeo, legenda e
    contexto), em vez de classificar só pelo título ou pela conta que postou.
 3. Atribuir cada post à coleção mais adequada. Coleções típicas (criar só as
-   que forem necessárias): Filmes e séries; Receitas; Música; Humor e memes;
+   que forem necessárias): Filmes e séries; Música; Receitas; Humor e memes;
    Esporte e treino; Carreira e estudos; Tecnologia e IA; Curiosidades e
    dicas; Reflexão e frases; Dança; Compras e presentes; Notícias; Gaming e
    setup; Carros. A lista é um ponto de partida, não uma camisa de força:
@@ -410,21 +532,36 @@ Fluxo de cada leva:
 5. Adicionar o post à coleção **mantendo-o nos Salvos** e em qualquer coleção
    em que ele já esteja. Não remover, não renomear e não apagar nada sem
    pedido explícito da pessoa.
-6. Para posts de filmes/séries e de receitas, criar/atualizar o item
-   correspondente no dashboard (seções 3 e 4), com enriquecimento de IMDb e Rotten Tomatoes,
-   **agrupando por título/receita**: se outro post salvo já gerou ficha do
-   **mesmo filme/série ou da mesma receita**, **não duplicar a ficha** —
-   acrescentar o post à lista **`fontes`** da ficha existente (link +
+6. Para posts de filmes/séries, de música e de receitas,
+   criar/atualizar o item correspondente no dashboard (seções 3, 4
+   e 5), com enriquecimento, **agrupando por título/receita/faixa**:
+   se outro post salvo já gerou ficha do **mesmo filme/série, da
+   mesma receita ou da mesma música**, **não duplicar a ficha/faixa**
+   — acrescentar o post à lista **`fontes`** da existente (link +
    autor + descrição curta quando conhecidos, sem repetir link já
-   presente), preservando marcações e enriquecimento. Vale para a
-   classificação pelo botão e para a tarefa diária.
-   capa, **sinopse curta (`sinopse`)**, **trailer oficial
+   presente), preservando marcações (visto, já fiz, favorita) e
+   enriquecimento. Vale para a classificação pelo botão e para a
+   tarefa diária. Filmes/séries: enriquecimento de IMDb e Rotten
+   Tomatoes, capa, **sinopse curta (`sinopse`)**, **trailer oficial
    (`trailer_url`)** e onde assistir quando confirmados — título novo
    já nasce com sinopse curta e `trailer_url` quando houver fonte/
    trailer oficial confirmados para ele; sem confirmação, ficam nulos
-   (a diária preenche depois, seção 8). Os nomes de plataforma de
+   (a diária preenche depois, seção 9). Os nomes de plataforma de
    "onde assistir" são gravados **já normalizados** e deduplicados
-   por grupo (seção 3). Para posts das **categorias comuns**,
+   por grupo (seção 3). **Música (enriquecimento da faixa, seção
+   5)**: identificar **música e artista** a partir do post (legenda,
+   texto na tela, áudio) só com confirmação; com a identificação,
+   preencher **capa, duração, álbum/ano, player oficial** (Spotify ou
+   YouTube, o que estiver confirmado para música + artista + versão
+   compatíveis) e **letra** (fonte Genius/Letras.mus.br, só trecho
+   inicial curto + link, ou embed oficial permitido — nunca a letra
+   completa de fonte não licenciada), tudo somente quando confirmado
+   para aquela gravação. **Nunca inventar correspondência**: sem
+   identificação confirmada, a faixa entra como **"música a
+   identificar"** (item simples com link do post, sem artista/capa/
+   duração/player/letra); cover/ao vivo/remix sem player daquela
+   interpretação fica sem player, com a observação registrada. Para
+   posts das **categorias comuns**,
    criar/atualizar o **item simples** da categoria (ver
    [`schema/categoria.schema.json`](schema/categoria.schema.json)): título
    curto, **breve descrição resumida fielmente da fonte** (legenda, texto
@@ -440,11 +577,14 @@ Fluxo de cada leva:
    ambíguos, que poderiam ir para outra coleção), para a pessoa corrigir se
    quiser.
 
-## 7. Dados e persistência
+## 8. Dados e persistência
 
 - O espaço guarda seus dados no ambiente do Muse da pessoa (banco próprio do
   espaço), seguindo os esquemas em [`schema/`](schema/):
   - `filme-serie.schema.json` — itens do catálogo;
+  - `faixa.schema.json` — faixas da área de música (identificação,
+    capa, duração, player oficial, letra em trecho + link, favorita,
+    fontes agrupadas);
   - `receita.schema.json` — receitas;
   - `categoria.schema.json` — categorias da tela inicial (especiais,
     comuns e preexistentes), com contagem e itens simples das comuns/
@@ -455,14 +595,14 @@ Fluxo de cada leva:
   - `instalacao.schema.json` — versão instalada do modelo, para o fluxo de
     atualização comparar com a versão do repositório, e o registro da
     tarefa diária (horário e fuso escolhidos pela pessoa).
-- Marcações ("visto", "já fiz"), progresso e itens já classificados são
+- Marcações ("visto", "já fiz", "favorita"), progresso e itens já classificados são
   **dados da pessoa**: atualizações do modelo nunca os apagam nem os
   sobrescrevem. Se uma versão nova mudar o esquema, a atualização migra os
   dados preservando esses campos.
 - Nenhum dado pessoal vai para este repositório. O repositório contém apenas
   o modelo vazio.
 
-## 8. Tarefa agendada diária
+## 9. Tarefa agendada diária
 
 A instalação **cria** uma tarefa agendada diária no Muse da pessoa, em
 **horário escolhido por ela** (padrão sugerido: manhã, ex. 8h) e no fuso
@@ -475,7 +615,7 @@ Todo dia, a tarefa:
   data/hora da última verificação e links conhecidos; nada já conhecido
   é relido).
 - **Classifica os novos primeiro (prioridade 1)**, nas
-  coleções/categorias (seção 6), até **20 novos/dia** — a autorização é
+  coleções/categorias (seção 7), até **20 novos/dia** — a autorização é
   a instalação com o horário escolhido. Excedente de novos continua
   prioridade no dia seguinte ou anda pelo botão.
 - **Usa a cota que sobrar para sincronizar gradualmente o que falta**,
@@ -487,10 +627,12 @@ Todo dia, a tarefa:
   vez, sem reler conhecidos). Cada post inspecionado/coletado conta 1
   no teto; o progresso é gravado item a item para o dia seguinte
   retomar sem duplicar (link do post = chave de deduplicação).
-- Atualiza o dashboard sem duplicar: filmes/séries e receitas dos novos
-  e do backlog sincronizado nas áreas especiais (IMDb/onde assistir
-  quando confirmado), itens simples nas categorias comuns, contagens,
-  total de salvos e progresso.
+- Atualiza o dashboard sem duplicar: filmes/séries, faixas de música
+  e receitas dos novos e do backlog sincronizado nas áreas especiais
+  (IMDb/onde assistir quando confirmado; música identificada com
+  capa/duração/player/letra confirmados, agrupada por faixa — seção
+  5), itens simples nas categorias comuns, contagens, total de
+  salvos e progresso.
 - Refresca nota do IMDb, notas do Rotten Tomatoes, capa, **sinopse curta (`sinopse`)**,
   `trailer_url` (preenche quando um trailer oficial confirmado
   aparecer; nunca inventa) e onde assistir dos títulos existentes —
@@ -499,6 +641,10 @@ Todo dia, a tarefa:
   preservando marcações. Ao gravar "onde assistir", os nomes de
   plataforma vão **já normalizados** e deduplicados por grupo
   (seção 3), o que também corrige aos poucos variantes antigas.
+  Nas faixas de música, completa aos poucos o que faltar e estiver
+  confirmado — identificação de faixa a identificar, capa, duração,
+  player oficial e letra (trecho + link) — sem inventar
+  correspondência e preservando as favoritas.
 - Respeita o orçamento de requisições; **em 429, para imediatamente,
   sem retry**, registra o progresso parcial e retoma no dia seguinte
   sem duplicar, reportando o que entrou e o que faltou.
@@ -515,9 +661,9 @@ Também pode existir um botão "Atualizar agora" que roda a parte de
 atualização na hora. Ele **não** classifica nada: atualizar traz o que
 já foi classificado e refresca o catálogo. Classificar é com a tarefa
 diária (novos + sincronização gradual do backlog, dentro dos tetos) e
-com o botão "Classificar próximos 50" para acelerar (seção 5).
+com o botão "Classificar próximos 50" para acelerar (seção 6).
 
-## 9. Instalação e atualização do modelo
+## 10. Instalação e atualização do modelo
 
 Vale aqui a regra da **fonte única** (seção 1): o repositório é a fonte da
 verdade do front-end e `reference/` é a implementação canônica. Instalar e
@@ -532,10 +678,10 @@ mantém o projeto, que é uma instância como as outras.
   este repositório. O Muse lê esta especificação, o
   [`OPERACAO.md`](OPERACAO.md), a referência visual e os esquemas, cria o
   espaço full-stack equivalente (com persistência e ações dos botões,
-  incluindo o "Classificar próximos 50" com todos os estados da seção 5),
+  incluindo o "Classificar próximos 50" com todos os estados da seção 6),
   conecta o Instagram dela com autorização, grava a versão instalada,
   **pergunta o horário preferido e cria a tarefa agendada diária** nesse
-  horário e fuso (seção 8, texto de
+  horário e fuso (seção 9, texto de
   [`prompts/tarefa-diaria.md`](prompts/tarefa-diaria.md)) e classifica a
   primeira leva de 50 salvos dentro do orçamento de requisições — já
   montando a tela inicial de categorias (especiais, comuns com itens
@@ -549,16 +695,25 @@ mantém o projeto, que é uma instância como as outras.
   classificadas/preexistentes, sem reclassificar nem mover post nenhum —,
   **garante a tarefa agendada diária** (cria perguntando o horário se a
   instalação antiga não tiver; se já tiver, não duplica e só alinha o
-  texto com o modelo atual) e grava a nova versão instalada.
+  texto com o modelo atual) e grava a nova versão instalada. Na
+  atualização para a **1.9.0** (Música vira especial): o registro da
+  categoria Música do projeto migra de comum para especial
+  (`area: "musica"`, preservando nome e contagem) e os itens simples
+  que ela já tinha viram **faixas a identificar** (título provisório,
+  autor e descrição preservados como fonte, link do post como chave,
+  sem inventar música/artista) — a identificação e o enriquecimento
+  (capa, duração, player, letra) acontecem depois, pelo botão e pela
+  tarefa diária, dentro dos tetos. Coleção preexistente chamada
+  Música não é migrada nem alterada.
 - A implementação em [`reference/`](reference/) roda com dados fictícios de
   demonstração e marcações só na memória: ela fixa visual e comportamento,
   mas quem instala deve **reutilizá-la como base** do espaço de verdade,
   ligando o `adapter` de `app.js` às ações reais (carregar, marcar
-  visto/já fiz persistente, classificar, atualizar, adicionar/editar/
-  remover) e ao agendamento — não entregar uma página estática nem
-  redesenhar a interface.
+  visto/já fiz/favorita persistente, classificar, atualizar,
+  adicionar/editar/remover) e ao agendamento — não entregar uma página
+  estática nem redesenhar a interface.
 
-## 10. O que este projeto não faz
+## 11. O que este projeto não faz
 
 - Não baixa nem republica o conteúdo dos posts; guarda apenas os dados
   extraídos e o link para o post original.
@@ -566,6 +721,12 @@ mantém o projeto, que é uma instância como as outras.
   são lidas para aparecer na tela inicial marcadas como dela.
 - Não inventa título nem descrição de item simples: resume fielmente o que
   a fonte mostra.
+- Não inventa música, artista, capa, duração, player nem letra: sem
+  correspondência confirmada, a faixa fica "a identificar" ou sem o
+  campo. Não baixa nem republica áudio: ouvir é pelo player embutido
+  oficial (Spotify/YouTube). Não reproduz letra completa de fonte não
+  licenciada: só trecho inicial curto + link para a fonte, salvo
+  embed oficial permitido pela própria fonte (seção 5).
 - Não classifica além dos tetos da tarefa diária (20 novos/dia; 30
   posts/dia no total, com a cota restante sincronizando o backlog aos
   poucos) sem a pessoa pedir: acelerar o backlog é pelo botão ou pelo
